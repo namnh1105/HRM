@@ -12,10 +12,12 @@ interface MenuItem {
   badge?: string;
 }
 
+import { useRole } from './useRole';
+
 export const useProfile = () => {
   const navigation = useNavigation<any>();
   const dispatch = useDispatch();
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, roles, isManager } = useRole();
   const { data: profileData, isLoading, error, refetch } = useGetMyProfileQuery(undefined);
   const profile = profileData?.data;
 
@@ -37,6 +39,14 @@ export const useProfile = () => {
       color: '#F59E0B',
       onPress: () => navigation.navigate('WorkSchedule'),
     },
+    ...(isManager ? [
+      {
+        icon: 'bar-chart',
+        label: 'Báo cáo & Thống kê',
+        color: '#EC4899',
+        onPress: () => navigation.navigate('Reports'),
+      },
+    ] : []),
     {
       icon: 'wallet',
       label: 'Lương & phúc lợi',
@@ -76,6 +86,8 @@ export const useProfile = () => {
 
   return {
     user,
+    roles,
+    isManager,
     profile,
     isLoading,
     error,
@@ -85,3 +97,4 @@ export const useProfile = () => {
     handleLogout,
   };
 };
+

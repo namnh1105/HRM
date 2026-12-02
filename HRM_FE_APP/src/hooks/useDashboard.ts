@@ -7,9 +7,11 @@ import { useGetMyLeaveRequestsQuery } from '../store/api/leaveApi';
 import { useGetMyPayrollsQuery } from '../store/api/payrollApi';
 import { useGetMyNotificationsQuery, useGetUnreadCountQuery } from '../store/api/notificationApi';
 
+import { useRole } from './useRole';
+
 export const useDashboard = () => {
   const navigation = useNavigation<any>();
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, isManager } = useRole();
 
   const { data: notificationRes, refetch: refetchNotifications } = useGetMyNotificationsQuery({ page: 0, size: 5 });
   const { data: unreadCountRes, refetch: refetchUnreadCount } = useGetUnreadCountQuery();
@@ -57,11 +59,7 @@ export const useDashboard = () => {
     }
   };
 
-  
-
   const recentNotifications = notifications.filter((n) => !n.isRead).slice(0, 3);
-
-  const isManager = user?.roles?.includes('MANAGER');
 
   const allActions = [
     {
@@ -93,9 +91,26 @@ export const useDashboard = () => {
       bg: '#FFFBEB',
       onPress: () => navigation.navigate('WorkSchedule'),
     },
+    ...(isManager ? [
+      {
+        icon: 'people' as const,
+        label: 'Nhân viên',
+        color: '#6366F1',
+        bg: '#EEF2FF',
+        onPress: () => navigation.navigate('EmployeeList'),
+      },
+      {
+        icon: 'bar-chart' as const,
+        label: 'Báo cáo',
+        color: '#EC4899',
+        bg: '#FDF2F8',
+        onPress: () => navigation.navigate('Reports'),
+      },
+    ] : []),
   ];
 
   const quickActions = allActions;
+
 
   const getNotificationIcon = (type: string) => {
     switch (type) {

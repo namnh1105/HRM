@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store';
+import { useRole } from '../hooks/useRole';
 import { useGetUnreadCountQuery } from '../store/api/notificationApi';
 
 interface TabConfig {
@@ -40,9 +41,10 @@ const ACTIVE_COLOR = '#3B82F6';
 const INACTIVE_COLOR = '#94A3B8';
 
 const BottomNavbar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
-  const { isAuthenticated, roles } = useSelector((s: RootState) => s.auth);
-  const isManager = roles.includes('MANAGER');
+  const { isAuthenticated } = useSelector((s: RootState) => s.auth);
+  const { isManager } = useRole();
   const tabs = isManager ? MANAGER_TABS : EMPLOYEE_TABS;
+
 
   const { data: unreadCountData } = useGetUnreadCountQuery(undefined, { skip: !isAuthenticated });
   const unreadCount = unreadCountData?.data ?? 0;

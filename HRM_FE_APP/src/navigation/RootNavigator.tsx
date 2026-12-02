@@ -19,12 +19,14 @@ import {
   EmployeeDetail,
   Reports,
 } from '../screens';
+import { useRole } from '../hooks/useRole';
 
 const Stack = createNativeStackNavigator();
 
 const RootNavigator: React.FC = () => {
-  const { isAuthenticated, roles } = useSelector((state: RootState) => state.auth);
-  const isManager = roles.includes('MANAGER');
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { isManager } = useRole();
+
   const [isInitializing, setIsInitializing] = React.useState(true);
 
   React.useEffect(() => {
