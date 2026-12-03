@@ -1,11 +1,6 @@
-import { test, expect } from '@playwright/test';
-import * as path from 'path';
-
-const ADMIN_STATE_PATH = path.join(__dirname, '../.auth/admin.json');
+import { test, expect } from '../fixtures/admin.fixture';
 
 test.describe('TC02 - Trang Admin Dashboard', () => {
-  test.use({ storageState: ADMIN_STATE_PATH });
-
   // ─── TC02.1: Giao diện ───────────────────────────────────────────────────────
   test('TC02.1.1 - Kiểm tra giao diện hiển thị tổng quan của trang Admin Dashboard', async ({ page }) => {
     await page.goto('/admin/dashboard');
