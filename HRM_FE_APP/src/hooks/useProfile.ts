@@ -1,8 +1,7 @@
 import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState } from '../store';
-import { logout } from '../store/slices/authSlice';
+import { useSelector } from 'react-redux';
+import { RootState, performCompleteLogout } from '../store';
 import { useGetMyProfileQuery } from '../store/api/employeeApi';
 
 interface MenuItem {
@@ -15,7 +14,6 @@ interface MenuItem {
 
 export const useProfile = () => {
   const navigation = useNavigation<any>();
-  const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.auth);
   const { data: profileData, isLoading, error, refetch } = useGetMyProfileQuery(undefined);
   const profile = profileData?.data;
@@ -26,7 +24,9 @@ export const useProfile = () => {
       {
         text: 'Đăng xuất',
         style: 'destructive',
-        onPress: () => dispatch(logout()),
+        onPress: () => {
+          void performCompleteLogout();
+        },
       },
     ]);
   };
