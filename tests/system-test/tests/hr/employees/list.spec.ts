@@ -11,7 +11,7 @@ test.describe('TC07 - Danh sách và tạo nhân viên', () => {
     await expect(page.getByRole('heading', { name: 'Nhân viên' })).toBeVisible();
     await expect(page.getByText('Quản lý danh sách nhân viên và hồ sơ')).toBeVisible();
     await expect(page.getByRole('button', { name: /Thêm nhân viên/i })).toBeVisible();
-    await expect(page.getByText('Danh sách nhân viên')).toBeVisible();
+    await expect(page.getByText('Danh sách nhân viên', { exact: true })).toBeVisible();
     await expect(page.getByPlaceholder('Tìm tên, email...')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tất cả' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Đang làm' })).toBeVisible();

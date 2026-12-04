@@ -7,13 +7,11 @@ export function getEmployeeDetailsModal(page: Page): Locator {
 }
 
 export function getTopModal(page: Page, title: string): Locator {
-  return page.locator('.modal').filter({ hasText: title }).last();
+  return page.locator(`.modal:has(> .modal-header > .modal-title:text-is(${JSON.stringify(title)}))`).last();
 }
 
 export function getField(modal: Locator, label: string): Locator {
-  const group = modal.locator('.field-group').filter({
-    has: modal.getByText(label, { exact: true }),
-  });
+  const group = modal.locator('.field-group').filter({ hasText: label });
   return group.locator('input, select, textarea').first();
 }
 
