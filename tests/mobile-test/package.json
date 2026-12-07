@@ -1,0 +1,28 @@
+{
+  "name": "hrm-mobile-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android Mobile Automation Tests (Appium + WebdriverIO) for HRM APK - TC17",
+  "scripts": {
+    "appium": "appium",
+    "driver:install": "appium driver install uiautomator2@3",
+    "test:tc14": "mocha --require ts-node/register --timeout 120000 tests/tc14-login.spec.ts",
+    "test:tc17": "mocha --require ts-node/register --timeout 120000 tests/tc17-attendance.spec.ts",
+    "test:tc17:auto": "mocha --require ts-node/register --timeout 120000 --grep \"@auto\" tests/tc17-attendance.spec.ts",
+    "test:tc17:device": "mocha --require ts-node/register --timeout 120000 --grep \"@device\" tests/tc17-attendance.spec.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.0",
+    "appium": "^2.15.0",
+    "appium-uiautomator2-driver": "^3.10.0",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.7",
+    "mocha": "^11.1.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3",
+    "webdriverio": "^9.10.0"
+  }
+}

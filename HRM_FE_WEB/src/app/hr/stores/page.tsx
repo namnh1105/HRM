@@ -16,6 +16,7 @@ import { FilterPills, SearchBox } from '@/components/ui/ToolbarControls';
 import { useToast } from '@/hooks/useToast';
 import ToastStack from '@/components/ToastStack';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 type StoreRow = {
     id: string;
@@ -98,8 +99,8 @@ export default function StoresPage() {
             }
             refetch();
             setFormModal({ open: false });
-        } catch {
-            pushToast('Thao tác thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err), 'error');
         }
     };
 
@@ -221,6 +222,7 @@ export default function StoresPage() {
                     initial={formModal.store}
                     onClose={() => setFormModal({ open: false })}
                     onSubmit={handleSubmit}
+                    onError={(msg: string) => pushToast(msg, 'error')}
                 />
             )}
 
@@ -249,7 +251,7 @@ export default function StoresPage() {
     );
 }
 
-function StoreFormModal({ initial, onClose, onSubmit }: any) {
+function StoreFormModal({ initial, onClose, onSubmit, onError }: any) {
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         name: initial?.name || '',
@@ -261,9 +263,49 @@ function StoreFormModal({ initial, onClose, onSubmit }: any) {
     });
 
     const handleSubmit = async () => {
-        if (!formData.name || (!initial && !formData.code)) return;
+        if (formData.name.length === 0) {
+            onError('Vui lòng điền tên chi nhánh');
+            return;
+        }
+        if (!formData.name.trim()) {
+            onError('Tên chi nhánh không được để trống hoặc chỉ chứa khoảng trắng');
+            return;
+        }
+        if (!initial) {
+            if (formData.code.length === 0) {
+                onError('Vui lòng điền mã chi nhánh');
+                return;
+            }
+            if (!formData.code.trim()) {
+                onError('Mã chi nhánh không được để trống hoặc chỉ chứa khoảng trắng');
+                return;
+            }
+            if (!/^[A-Za-z0-9_]+$/.test(formData.code.trim())) {
+                onError('Mã chi nhánh chỉ được chứa chữ cái, số và dấu gạch dưới, không chứa khoảng trắng hay ký tự đặc biệt');
+                return;
+            }
+        }
+        if (formData.phone.trim() && !/^\d{10,11}$/.test(formData.phone.trim())) {
+            onError('Số điện thoại không đúng định dạng (phải từ 10 - 11 chữ số)');
+            return;
+        }
+        if (formData.email.length > 0 && !formData.email.trim()) {
+            onError('Email không hợp lệ');
+            return;
+        }
+        if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+            onError('Vui lòng nhập địa chỉ email đúng định dạng');
+            return;
+        }
         setLoading(true);
-        await onSubmit(formData, initial);
+        await onSubmit({
+            ...formData,
+            name: formData.name.trim(),
+            code: formData.code.trim(),
+            address: formData.address.trim(),
+            phone: formData.phone.trim(),
+            email: formData.email.trim(),
+        }, initial);
         setLoading(false);
     };
 

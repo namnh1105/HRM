@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useLoginMutation, LoginResponse } from '../store/api/authApi';
 import { setCredentials, mapToUserInfo } from '../store/slices/authSlice';
+import { resetAllApiStates } from '../store';
 import { saveTokens } from '../services/tokenStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -69,6 +70,9 @@ export const useAuthLogin = (navigation: any) => {
           } catch (storageErr) {
             console.warn('[useAuthLogin] Warning persisting auth data:', storageErr);
           }
+
+          // Clear any stale RTK Query cache from previous account before setting new credentials
+          resetAllApiStates();
 
           // Update Redux state - this triggers RootNavigator to switch to MainTabs
           dispatch(setCredentials({
