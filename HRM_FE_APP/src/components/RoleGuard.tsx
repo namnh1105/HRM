@@ -1,5 +1,5 @@
 import React from 'react';
-import { useRole } from '../hooks/useRole';
+import { useRole, hasRole } from '../hooks/useRole';
 
 interface RoleGuardProps {
   children: React.ReactNode;
@@ -23,11 +23,12 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
     return <>{fallback}</>;
   }
 
-  if (allowedRoles && !allowedRoles.some((role) => roles.includes(role))) {
+  if (allowedRoles && !hasRole(roles, allowedRoles)) {
     return <>{fallback}</>;
   }
 
   return <>{children}</>;
 };
+
 
 export default RoleGuard;

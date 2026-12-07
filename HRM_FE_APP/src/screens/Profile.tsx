@@ -15,6 +15,7 @@ import InfoRow from '../components/InfoRow';
 const Profile: React.FC = () => {
   const {
     user,
+    roles,
     profile,
     isLoading,
     error,
@@ -23,6 +24,7 @@ const Profile: React.FC = () => {
     menuItems,
     handleLogout,
   } = useProfile();
+
 
   if (isLoading) {
     return (
@@ -67,12 +69,22 @@ const Profile: React.FC = () => {
           </View>
           <Text style={styles.userName}>{displayName}</Text>
           <Text style={styles.userEmail}>{profile?.email || user?.email || profile?.phone || ''}</Text>
-          {profile?.employeeCode && (
-            <View style={styles.idBadge}>
-              <Text style={styles.idText}>{profile.employeeCode}</Text>
-            </View>
-          )}
+          <View style={{ flexDirection: 'row', gap: 6, marginTop: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
+            {profile?.employeeCode && (
+              <View style={styles.idBadge}>
+                <Text style={styles.idText}>{profile.employeeCode}</Text>
+              </View>
+            )}
+            {roles && roles.length > 0 && (
+              <View style={[styles.idBadge, { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE', borderWidth: 1 }]}>
+                <Text style={[styles.idText, { color: '#2563EB', fontWeight: '600' }]}>
+                  {roles.map((r: string) => r.toUpperCase()).join(', ')}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
+
 
         {/* Employee Info */}
         <View style={styles.infoCard}>
