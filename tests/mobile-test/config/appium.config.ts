@@ -24,6 +24,10 @@ export const MOBILE_CONFIG = {
       email: process.env.NO_SHIFT_EMP_EMAIL || '',
       password: process.env.NO_SHIFT_EMP_PASSWORD || '',
     },
+    locked: {
+      email: process.env.LOCKED_EMP_EMAIL || '',
+      password: process.env.LOCKED_EMP_PASSWORD || '',
+    },
   },
   storeLocation: {
     lat: Number(process.env.STORE_LAT || 21.028511),
