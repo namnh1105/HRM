@@ -43,7 +43,7 @@
     },
     "newArchEnabled": true,
     "extra": {
-      "apiBaseUrl": "http://136.85.57.5/api/v1",
+      "apiBaseUrl": "http://136.85.82.55/api/v1",
       "eas": {
         "projectId": "081887d9-0ecf-41e7-bfa2-13571d4be4b4"
       }
