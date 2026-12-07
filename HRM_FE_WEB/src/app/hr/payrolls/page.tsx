@@ -13,6 +13,7 @@ import {
 } from '@/store/api/hrApi';
 import type { PayrollSummary } from '@/types/payroll';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 function formatMoney(val?: number) {
     if (val === null || val === undefined) return '—';
@@ -51,6 +52,14 @@ export default function PayrollsPage() {
     const rows: PayrollSummary[] = (data as any)?.data ?? [];
 
     const stats = useMemo(() => {
+        if (rows.length === 0) {
+            return {
+                totalNet: undefined,
+                totalLatePenalty: undefined,
+                totalAllowance: undefined,
+                count: 0,
+            };
+        }
         const totalNet = rows.reduce((sum, r) => sum + (r.netSalary ?? 0), 0);
         const totalLatePenalty = rows.reduce((sum, r) => sum + (r.latePenalty ?? 0), 0);
         const totalAllowance = rows.reduce((sum, r) => sum + (r.allowance ?? 0), 0);
@@ -78,8 +87,8 @@ export default function PayrollsPage() {
             }).unwrap();
             pushToast('Đã tạo bảng lương');
             refetch();
-        } catch {
-            pushToast('Tạo bảng lương thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err, 'Tạo bảng lương thất bại'), 'error');
         }
     };
 

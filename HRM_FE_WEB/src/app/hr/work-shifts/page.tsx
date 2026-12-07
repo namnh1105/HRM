@@ -16,6 +16,7 @@ import { FilterPills, SearchBox } from '@/components/ui/ToolbarControls';
 import { useToast } from '@/hooks/useToast';
 import ToastStack from '@/components/ToastStack';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 type WorkShiftRow = {
     id: string;
@@ -248,22 +249,57 @@ function WorkShiftFormModal({ initial, onClose, onSaved, pushToast }: any) {
         isNightShift: initial?.isNightShift ?? false,
     });
 
+    const toMinutes = (hhmm: string) => {
+        const [h, m] = hhmm.split(':').map(Number);
+        return (h || 0) * 60 + (m || 0);
+    };
+
     const handleSubmit = async () => {
-        if (!formData.name) return pushToast('Vui lòng nhập tên ca', 'error');
-        if (!initial?.id && !formData.code) return pushToast('Vui lòng nhập mã ca', 'error');
+        if (formData.name.length === 0) return pushToast('Vui lòng nhập tên ca', 'error');
+        if (!formData.name.trim()) return pushToast('Tên ca không được để trống hoặc chỉ chứa khoảng trắng', 'error');
+        if (!initial?.id) {
+            if (formData.code.length === 0) return pushToast('Vui lòng nhập mã ca', 'error');
+            if (!formData.code.trim()) return pushToast('Mã ca không được để trống hoặc chỉ chứa khoảng trắng', 'error');
+            if (!/^[A-Za-z0-9_]+$/.test(formData.code.trim())) {
+                return pushToast('Mã ca chỉ được chứa chữ cái, số và dấu gạch dưới, không chứa khoảng trắng hay ký tự đặc biệt', 'error');
+            }
+        }
+        const startMin = toMinutes(formData.startTime);
+        const endMin = toMinutes(formData.endTime);
+        if (!formData.isNightShift && endMin <= startMin) {
+            return pushToast('Đối với ca ngày thông thường, giờ ra phải lớn hơn giờ vào (hoặc tích chọn Ca đêm nếu làm việc qua đêm)', 'error');
+        }
+        const totalMinutes = formData.isNightShift && endMin <= startMin
+            ? 24 * 60 - startMin + endMin
+            : endMin - startMin;
+        const totalHours = totalMinutes / 60;
+        const breakDuration = Number.isNaN(formData.breakDuration) ? 0 : formData.breakDuration;
+        if (breakDuration < 0) {
+            return pushToast('Thời gian nghỉ giữa ca không được nhỏ hơn 0', 'error');
+        }
+        if (breakDuration >= totalHours) {
+            return pushToast('Thời gian nghỉ giữa ca không được vượt quá tổng thời gian của ca làm việc', 'error');
+        }
+
+        const payload = {
+            ...formData,
+            name: formData.name.trim(),
+            code: formData.code.trim(),
+            breakDuration,
+        };
         setLoading(true);
         try {
             if (initial?.id) {
-                await update({ id: initial.id, body: formData }).unwrap();
+                await update({ id: initial.id, body: payload }).unwrap();
                 pushToast('Cập nhật thành công');
             } else {
-                await create(formData).unwrap();
+                await create(payload).unwrap();
                 pushToast('Thêm mới thành công');
             }
             onSaved();
             onClose();
-        } catch {
-            pushToast('Thao tác thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err), 'error');
         } finally {
             setLoading(false);
         }
