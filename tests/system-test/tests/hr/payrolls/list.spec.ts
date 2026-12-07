@@ -63,7 +63,6 @@ test.describe('TC13 - Trang Bảng lương', () => {
   });
 
   test('TC13.3.2 - Hiển thị giá trị mặc định khi chưa có dữ liệu (Tổng phụ cấp)', async ({ page }) => {
-    test.fail(true, 'Lệch đặc tả: khi rỗng trang hiển thị "0 VNĐ" (reduce → 0 → formatMoney) thay vì "—"');
     await mockPayrollsApi(page, EMPTY());
     await page.goto(URL_PATH);
 
@@ -81,7 +80,6 @@ test.describe('TC13 - Trang Bảng lương', () => {
   });
 
   test('TC13.4.2 - Hiển thị giá trị mặc định khi chưa có dữ liệu (Tổng phạt đi muộn)', async ({ page }) => {
-    test.fail(true, 'Lệch đặc tả: khi rỗng trang hiển thị "0 VNĐ" thay vì "—"');
     await mockPayrollsApi(page, EMPTY());
     await page.goto(URL_PATH);
 
@@ -99,7 +97,6 @@ test.describe('TC13 - Trang Bảng lương', () => {
   });
 
   test('TC13.5.2 - Hiển thị giá trị mặc định khi chưa có dữ liệu (Tổng thực lãnh)', async ({ page }) => {
-    test.fail(true, 'Lệch đặc tả: khi rỗng trang hiển thị "0 VNĐ" thay vì "—"');
     await mockPayrollsApi(page, EMPTY());
     await page.goto(URL_PATH);
 

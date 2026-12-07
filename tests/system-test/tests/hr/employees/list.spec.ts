@@ -146,7 +146,6 @@ test.describe('TC07 - Danh sách và tạo nhân viên', () => {
   for (const scenario of createValidationCases) {
     test(`${scenario.id} - Tạo nhân viên thất bại khi ${scenario.title}`, async ({ page }) => {
       if (scenario.expectedFailure) {
-        test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       }
 
       await mockEmployeesApi(page, { createError: scenario.createError });

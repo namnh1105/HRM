@@ -64,7 +64,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.3 - Thêm chi nhánh thất bại khi để trống Tên chi nhánh', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa hiển thị toast "Vui lòng điền tên chi nhánh"');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -79,7 +78,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.4 - Thêm chi nhánh thất bại khi Email sai định dạng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: nút Lưu không dùng form submit nên HTML5 email validation không kích hoạt');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -95,7 +93,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.5 - Thêm chi nhánh thất bại khi để trống Mã chi nhánh', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa hiển thị toast "Vui lòng điền mã chi nhánh"');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -110,7 +107,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.6 - Thêm chi nhánh thất bại khi nhập trùng Mã chi nhánh', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: frontend chỉ hiển thị "Thao tác thất bại" thay vì thông báo chi tiết');
     await page.route('**/stores', async (route) => {
       if (route.request().resourceType() === 'document') return route.continue();
     if (route.request().resourceType() === 'document') return route.continue();
@@ -138,7 +134,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.7 - Thêm chi nhánh thất bại khi nhập trùng email', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: frontend chỉ hiển thị "Thao tác thất bại" thay vì thông báo chi tiết');
     await page.route('**/stores', async (route) => {
       if (route.request().resourceType() === 'document') return route.continue();
     if (route.request().resourceType() === 'document') return route.continue();
@@ -166,7 +161,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.8 - Thêm chi nhánh thất bại khi Tên chi nhánh chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate tên chỉ chứa khoảng trắng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -182,7 +176,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.9 - Thêm chi nhánh thất bại khi Mã chi nhánh chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate mã chỉ chứa khoảng trắng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -198,7 +191,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.10 - Thêm chi nhánh thất bại khi Mã chi nhánh chứa khoảng trắng hoặc ký tự đặc biệt', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate ký tự đặc biệt trong mã chi nhánh');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -216,7 +208,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.11 - Thêm chi nhánh thất bại khi Số điện thoại sai định dạng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate định dạng số điện thoại');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -231,7 +222,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.12 - Thêm chi nhánh thất bại khi nhập trùng Số điện thoại đã tồn tại', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: frontend chỉ hiển thị "Thao tác thất bại"');
     await page.route('**/stores', async (route) => {
       if (route.request().resourceType() === 'document') return route.continue();
     if (route.request().resourceType() === 'document') return route.continue();
@@ -258,7 +248,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.5.13 - Thêm chi nhánh thất bại khi Email chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate email chỉ có khoảng trắng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
