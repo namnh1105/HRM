@@ -89,7 +89,7 @@ test.describe('TC08 - Trang Chi nhánh', () => {
     await getModalInputByLabel(page, 'Email').fill('caugiay');
     await getModal(page).getByRole('button', { name: 'Lưu' }).click();
 
-    await expect(page.getByText(/Vui lòng bao gồm '@' trong địa chỉ email/i)).toBeVisible({ timeout: 2000 });
+    await expect(page.getByText('Vui lòng nhập địa chỉ email đúng định dạng')).toBeVisible({ timeout: 2000 });
   });
 
   test('TC08.5.5 - Thêm chi nhánh thất bại khi để trống Mã chi nhánh', async ({ page }) => {
