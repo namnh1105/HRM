@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useLoginMutation, LoginResponse } from '../store/api/authApi';
 import { setCredentials, mapToUserInfo } from '../store/slices/authSlice';
+import { resetAllApiStates } from '../store';
 import { saveTokens } from '../services/tokenStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -66,6 +67,9 @@ export const useAuthLogin = (navigation: any) => {
           // Save mapped user to AsyncStorage (so restore reads the same format)
           await saveAuthData(result.data.accessToken, result.data.refreshToken, mappedUser);
           
+          // Clear any stale RTK Query cache from previous account before setting new credentials
+          resetAllApiStates();
+
           // Update Redux state - this triggers RootNavigator
           dispatch(setCredentials({
             accessToken: result.data.accessToken,
