@@ -1,7 +1,5 @@
-import { test, expect, Page } from '@playwright/test';
-import * as path from 'path';
-
-const HR_STATE_PATH = path.join(__dirname, '../.auth/hr.json');
+import { test, expect } from '../fixtures/hr.fixture';
+import type { Page } from '@playwright/test';
 
 interface MockHrDashboardOptions {
   empStats?: { total?: number; active?: number; inactive?: number; deleted?: number } | null;
@@ -59,8 +57,6 @@ function getQuickLinkCard(page: Page, label: string) {
 }
 
 test.describe('TC06 - Trang HR Dashboard', () => {
-  test.use({ storageState: HR_STATE_PATH });
-
   // ─── TC06.1: Giao diện ───────────────────────────────────────────────────────
   test('TC06.1.1 - Kiểm tra giao diện hiển thị tổng quan của trang HR Dashboard', async ({
     page,
@@ -293,11 +289,15 @@ test.describe('TC06 - Trang HR Dashboard', () => {
       const card = getQuickLinkCard(page, label);
       await card.hover();
 
-      const hoverState = await card.evaluate((el: HTMLElement) => ({
+      const hoverState = (await card.evaluate((el: HTMLElement) => ({
         inlineBorderColor: el.style.borderColor,
         inlineBackground: el.style.background,
         cursor: window.getComputedStyle(el).cursor,
-      }));
+      }))) as {
+        inlineBorderColor: string;
+        inlineBackground: string;
+        cursor: string;
+      };
 
       expect(hoverState.inlineBorderColor).toContain('var(--border-accent)');
       expect(hoverState.inlineBackground).toContain('var(--bg-card-hover)');
@@ -305,3 +305,4 @@ test.describe('TC06 - Trang HR Dashboard', () => {
     }
   });
 });
+

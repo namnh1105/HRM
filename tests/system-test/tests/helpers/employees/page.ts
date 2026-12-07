@@ -1,4 +1,4 @@
-import { expect, Locator, Page } from '@playwright/test';
+import { expect, Locator, Page, Request } from '@playwright/test';
 
 export const EMPLOYEE_PAGE = '/hr/employees';
 
@@ -33,11 +33,23 @@ export async function expectNoApiRequest(
   pathSuffix: string,
   action: () => Promise<unknown>
 ): Promise<void> {
-  const request = page.waitForRequest(
-    (candidate) =>
-      candidate.method() === method && new URL(candidate.url()).pathname.endsWith(pathSuffix),
-    { timeout: 300 }
-  );
-  await action();
-  await expect(request).rejects.toThrow();
+  let matchedRequestUrl: string | null = null;
+  const onRequest = (candidate: Request) => {
+    if (
+      candidate.method() === method &&
+      new URL(candidate.url()).pathname.endsWith(pathSuffix)
+    ) {
+      matchedRequestUrl = candidate.url();
+    }
+  };
+
+  page.on('request', onRequest);
+  try {
+    await action();
+    await page.waitForTimeout(300);
+  } finally {
+    page.off('request', onRequest);
+  }
+
+  expect(matchedRequestUrl).toBeNull();
 }

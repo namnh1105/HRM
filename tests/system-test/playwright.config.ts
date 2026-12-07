@@ -10,7 +10,7 @@ export default defineConfig({
 
   use: {
     baseURL: process.env.BASE_URL || 'http://136.85.82.55',
-    headless: false,
+    headless: true,
     launchOptions: {
       slowMo: 300,
     },

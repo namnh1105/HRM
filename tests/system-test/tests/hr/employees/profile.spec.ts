@@ -178,7 +178,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
   });
 
   test('TC07.11.2 - Cập nhật thông tin công việc', async ({ page }) => {
-    test.fail(true, 'Workbook TC-07 ghi nhận FAIL khi cập nhật thông tin công việc');
     const state = await mockEmployeesApi(page);
     await page.goto(EMPLOYEE_PAGE);
     const modal = await openSectionForEditing(page, 'Công việc');
@@ -223,7 +222,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
   }
 
   test('TC07.11.7 - Cập nhật trạng thái làm việc', async ({ page }) => {
-    test.fail(true, 'Workbook TC-07 ghi nhận FAIL khi thay đổi trạng thái nhân sự');
     const state = await mockEmployeesApi(page);
     await page.goto(EMPLOYEE_PAGE);
     const modal = await openSectionForEditing(page, 'Công việc');

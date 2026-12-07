@@ -180,7 +180,8 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
     await modal.getByRole('button', { name: 'Hủy' }).click();
     await expect(modal).toBeHidden();
 
-    modal = await openDegreeForm(page);
+    await getEmployeeDetailsModal(page).getByRole('button', { name: 'Thêm bằng cấp' }).click();
+    modal = getTopModal(page, 'Thêm bằng cấp');
     await getField(modal, 'Tên bằng').fill('Bằng chưa lưu');
     await modal.locator('.modal-header button').click();
     await expect(modal).toBeHidden();
@@ -372,7 +373,8 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
     await modal.getByRole('button', { name: 'Hủy' }).click();
     await expect(modal).toBeHidden();
 
-    modal = await openContractForm(page);
+    await getEmployeeDetailsModal(page).getByRole('button', { name: 'Thêm hợp đồng' }).click();
+    modal = getTopModal(page, 'Thêm hợp đồng');
     await getField(modal, 'Lương cơ bản').fill('9000000');
     await modal.locator('.modal-header button').click();
     await expect(modal).toBeHidden();
@@ -493,9 +495,9 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
     await openEmployeeTab(modal, 'Công việc');
     await expect(modal.getByText('Trưởng phòng Kỹ thuật')).toBeVisible();
-    await expect(modal.getByText('Không hoạt động')).toBeVisible();
     await openEmployeeTab(modal, 'Điều chuyển');
     await expect(modal.getByText('Chi nhánh Hồ Chí Minh')).toBeVisible();
+    await expect(modal.getByText('Không hoạt động')).toBeVisible();
 
     await modal.getByRole('button', { name: 'Đóng' }).click();
     const row = page.locator('tbody tr').filter({ hasText: 'Trần Thị Mai' });
