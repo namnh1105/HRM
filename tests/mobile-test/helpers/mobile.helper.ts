@@ -64,17 +64,13 @@ export async function waitForAlertResult(driver: Browser, timeout = 25000) {
 
 export async function dismissAlertIfPresent(driver: Browser) {
   for (let round = 0; round < 3; round++) {
-    let clicked = false;
-    for (const label of ['Sau', 'Không phải bây giờ', 'Not now', 'OK', 'Đóng', 'Hủy', 'HỦY']) {
-      const btn = await byText(driver, label);
-      if (await btn.isDisplayed().catch(() => false)) {
-        await btn.click();
-        await driver.pause(600);
-        clicked = true;
-        break;
-      }
-    }
-    if (!clicked) break;
+    const btn = await driver.$(
+      '//*[@text="Sau" or @text="Không phải bây giờ" or @text="Not now" or @text="OK" or @text="Đóng" or @text="Hủy" or @text="HỦY"]'
+    );
+    const visible = await btn.isDisplayed().catch(() => false);
+    if (!visible) break;
+    await btn.click().catch(() => {});
+    await driver.pause(400);
   }
 }
 
