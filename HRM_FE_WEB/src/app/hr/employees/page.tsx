@@ -541,11 +541,11 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
             if (
                 payload.bankAccountNumber &&
                 String(payload.bankAccountNumber).trim() &&
-                (!/^[A-Za-z0-9]+$/.test(String(payload.bankAccountNumber).trim()) || String(payload.bankAccountNumber).trim().length > 30)
+                (!/^\d+$/.test(String(payload.bankAccountNumber).trim()) || String(payload.bankAccountNumber).trim().length > 30)
             ) {
                 return pushToast?.('Số tài khoản không hợp lệ', 'error');
             }
-            if (payload.taxCode && String(payload.taxCode).trim() && !/^\d{10}(\d{3})?$/.test(String(payload.taxCode).trim())) {
+            if (payload.taxCode !== undefined && String(payload.taxCode).length > 0 && !/^\d{10}(\d{3})?$/.test(String(payload.taxCode).trim())) {
                 return pushToast?.('Mã số thuế không hợp lệ', 'error');
             }
         } else if (section === 'insurance') {
@@ -555,7 +555,7 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
             if (
                 payload.socialInsuranceNumber &&
                 String(payload.socialInsuranceNumber).trim() &&
-                (!/^[A-Za-z0-9]+$/.test(String(payload.socialInsuranceNumber).trim()) || String(payload.socialInsuranceNumber).trim().length > 20)
+                (!/^\d+$/.test(String(payload.socialInsuranceNumber).trim()) || String(payload.socialInsuranceNumber).trim().length > 20)
             ) {
                 return pushToast?.('Mã số BHXH không hợp lệ', 'error');
             }
@@ -571,7 +571,7 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
             }
         } else if (section === 'transfer') {
             if (employee.employmentStatus === 'TERMINATED') {
-                return pushToast?.('Không thể điều chuyển nhân viên đã nghỉ việc', 'error');
+                return pushToast?.('Không thể điều chuyển chi nhánh cho nhân viên đã thôi việc', 'error');
             }
             if (!payload.storeId) {
                 return pushToast?.('Vui lòng chọn chi nhánh điều chuyển', 'error');

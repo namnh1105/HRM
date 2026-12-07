@@ -124,7 +124,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.8 - Cập nhật thất bại khi sửa Đến ngày đứng trước Từ ngày', async ({ page }) => {
-    test.fail(true, BUG + 'FE chưa validate; backend trả thông báo tiếng Anh và FE chỉ hiển thị "Thao tác thất bại"');
     const msg = 'Ngày kết thúc không được trước ngày bắt đầu';
     await setupEdit(page, msg);
 
@@ -135,7 +134,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.9 - Cập nhật thất bại khi xóa trắng Đến ngày ở HĐ có thời hạn', async ({ page }) => {
-    test.fail(true, BUG + 'chưa bắt buộc Đến ngày với hợp đồng có thời hạn');
     const msg = 'Hợp đồng có thời hạn bắt buộc phải có ngày kết thúc';
     await setupEdit(page, msg);
 
@@ -146,7 +144,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.10 - Cập nhật thất bại khi sửa Ngày ký sau Ngày kết thúc hợp đồng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate ngày ký > ngày kết thúc');
     const msg = 'Ngày ký không được sau ngày kết thúc hợp đồng';
     await setupEdit(page, msg);
 
@@ -158,7 +155,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.11 - Cập nhật thất bại khi sửa thời hạn trùng lặp với hợp đồng hiệu lực khác', async ({ page }) => {
-    test.fail(true, BUG + 'chưa kiểm tra chồng chéo thời gian với hợp đồng hiệu lực khác');
     const msg = 'Nhân viên đã có hợp đồng lao động đang còn hiệu lực trong khoảng thời gian này';
     await setupEdit(page, msg);
 
@@ -170,7 +166,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.12 - Cập nhật thất bại khi xóa trống Lương cơ bản', async ({ page }) => {
-    test.fail(true, BUG + 'modal Sửa không kiểm tra lương cơ bản rỗng (chỉ modal Thêm có kiểm tra)');
     const msg = 'Vui lòng nhập lương cơ bản';
     await setupEdit(page, msg);
 
@@ -181,7 +176,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.13 - Cập nhật thất bại khi sửa Lương cơ bản < mức tối thiểu 2.340.000 VNĐ', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate lương cơ bản tối thiểu');
     const msg = 'Lương cơ bản tối thiểu là 2.340.000 VNĐ';
     await setupEdit(page, msg);
 
@@ -192,7 +186,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.14 - Cập nhật thất bại khi sửa Hệ số lương <= 0', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate hệ số lương > 0');
     const msg = 'Hệ số lương phải lớn hơn 0';
     await setupEdit(page, msg);
 
@@ -203,7 +196,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.15 - Cập nhật thất bại khi sửa Phụ cấp là số âm', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate phụ cấp >= 0');
     const msg = 'Tiền phụ cấp phải lớn hơn hoặc bằng 0';
     await setupEdit(page, msg);
 
@@ -214,7 +206,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.16 - Cập nhật thất bại khi đính kèm file mới sai định dạng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate định dạng file đính kèm');
     const msg = 'Định dạng tệp không được hỗ trợ (chỉ chấp nhận PDF, DOC, DOCX, JPG, PNG)';
     await setupEdit(page, msg);
 
@@ -225,7 +216,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.9.17 - Cập nhật thất bại khi file đính kèm mới vượt quá dung lượng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate dung lượng file đính kèm (tối đa 10MB)');
     const msg = 'Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB)';
     await setupEdit(page, msg);
 

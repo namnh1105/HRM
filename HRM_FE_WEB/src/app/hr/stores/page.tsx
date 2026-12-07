@@ -335,7 +335,7 @@ function StoreFormModal({ initial, onClose, onSubmit, onError }: any) {
                     </div>
                     <div className="field-group">
                         <label className="field-label">Email</label>
-                        <input className="field-input" type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
+                        <input className="field-input" type="text" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
                     </div>
                     {initial && (
                         <div className="field-group">

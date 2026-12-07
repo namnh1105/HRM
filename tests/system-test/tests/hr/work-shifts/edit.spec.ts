@@ -90,7 +90,6 @@ test.describe('TC10 - Trang Ca làm', () => {
   });
 
   test('TC10.9.5 - Cập nhật thất bại khi sửa Tên ca chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC10.csv: chưa validate tên ca chỉ chứa khoảng trắng');
     await mockWorkShiftsApi(page);
     await page.goto('/hr/work-shifts');
 
@@ -102,7 +101,6 @@ test.describe('TC10 - Trang Ca làm', () => {
   });
 
   test('TC10.9.6 - Cập nhật thất bại khi Giờ ra <= Giờ vào ở ca ngày thông thường', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC10.csv: chưa validate giờ ra <= giờ vào cho ca ngày');
     await mockWorkShiftsApi(page);
     await page.goto('/hr/work-shifts');
 
@@ -141,7 +139,6 @@ test.describe('TC10 - Trang Ca làm', () => {
   });
 
   test('TC10.9.8 - Cập nhật thất bại khi sửa Thời gian nghỉ giữa ca là số âm', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC10.csv: chưa validate thời gian nghỉ giữa ca < 0');
     await mockWorkShiftsApi(page);
     await page.goto('/hr/work-shifts');
 
@@ -153,7 +150,6 @@ test.describe('TC10 - Trang Ca làm', () => {
   });
 
   test('TC10.9.9 - Cập nhật thất bại khi Thời gian nghỉ giữa ca >= Tổng thời lượng ca', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC10.csv: chưa validate thời gian nghỉ >= tổng thời lượng ca');
     await mockWorkShiftsApi(page);
     await page.goto('/hr/work-shifts');
 

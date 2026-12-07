@@ -164,7 +164,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.9 - Thêm hợp đồng thất bại khi ID Nhân viên chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa trim/validate ID nhân viên chỉ chứa khoảng trắng');
     const msg = 'ID Nhân viên không được để trống hoặc chỉ chứa khoảng trắng';
     await setupCreate(page, msg);
 
@@ -175,7 +174,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.10 - Thêm hợp đồng thất bại khi ID Nhân viên không tồn tại trong hệ thống', async ({ page }) => {
-    test.fail(true, BUG + 'FE chỉ hiển thị "Thao tác thất bại", không hiển thị thông báo chi tiết từ backend');
     const msg = 'Nhân viên không tồn tại trong hệ thống';
     await setupCreate(page, msg);
 
@@ -186,7 +184,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.11 - Thêm hợp đồng thất bại khi để trống Đến ngày đối với hợp đồng có thời hạn', async ({ page }) => {
-    test.fail(true, BUG + 'chưa bắt buộc Đến ngày với hợp đồng có thời hạn');
     const msg = 'Hợp đồng có thời hạn bắt buộc phải có ngày kết thúc';
     await setupCreate(page, msg);
 
@@ -197,7 +194,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.12 - Thêm hợp đồng thất bại khi Ngày kết thúc nhỏ hơn Ngày bắt đầu', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate ngày kết thúc < ngày bắt đầu ở FE; backend trả thông báo tiếng Anh và FE không hiển thị');
     const msg = 'Ngày kết thúc không được trước ngày bắt đầu';
     await setupCreate(page, msg);
 
@@ -208,7 +204,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.13 - Thêm hợp đồng thất bại khi Ngày ký sau Ngày kết thúc hợp đồng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate ngày ký > ngày kết thúc');
     const msg = 'Ngày ký không được sau ngày kết thúc hợp đồng';
     await setupCreate(page, msg);
 
@@ -219,7 +214,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.14 - Thêm hợp đồng thất bại khi trùng khoảng thời gian với hợp đồng hiệu lực khác', async ({ page }) => {
-    test.fail(true, BUG + 'chưa kiểm tra chồng chéo thời gian với hợp đồng đang hiệu lực');
     const msg = 'Nhân viên đã có hợp đồng lao động đang còn hiệu lực trong khoảng thời gian này';
     await setupCreate(page, msg);
 
@@ -242,7 +236,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.16 - Thêm hợp đồng thất bại khi Lương cơ bản nhỏ hơn mức tối thiểu 2.340.000 VNĐ', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate lương cơ bản tối thiểu');
     const msg = 'Lương cơ bản tối thiểu là 2.340.000 VNĐ';
     await setupCreate(page, msg);
 
@@ -253,7 +246,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.17 - Thêm hợp đồng thất bại khi Hệ số lương <= 0', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate hệ số lương > 0');
     const msg = 'Hệ số lương phải lớn hơn 0';
     await setupCreate(page, msg);
 
@@ -264,7 +256,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.18 - Thêm hợp đồng thất bại khi Phụ cấp có giá trị âm', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate phụ cấp >= 0');
     const msg = 'Tiền phụ cấp phải lớn hơn hoặc bằng 0';
     await setupCreate(page, msg);
 
@@ -275,7 +266,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.19 - Thêm hợp đồng thất bại khi đính kèm file sai định dạng', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate định dạng file đính kèm');
     const msg = 'Định dạng tệp không được hỗ trợ (chỉ chấp nhận PDF, DOC, DOCX, JPG, PNG)';
     await setupCreate(page, msg);
 
@@ -287,7 +277,6 @@ test.describe('TC12 - Trang Hợp đồng', () => {
   });
 
   test('TC12.6.20 - Thêm hợp đồng thất bại khi file đính kèm vượt quá dung lượng cho phép', async ({ page }) => {
-    test.fail(true, BUG + 'chưa validate dung lượng file đính kèm (tối đa 10MB)');
     const msg = 'Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB)';
     await setupCreate(page, msg);
 

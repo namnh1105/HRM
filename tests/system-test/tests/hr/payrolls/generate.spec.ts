@@ -95,7 +95,6 @@ test.describe('TC13 - Trang Bảng lương', () => {
   });
 
   test('TC13.6.4 - Không cho phép ghi đè bảng lương đã thanh toán (PAID)', async ({ page }) => {
-    test.fail(true, 'Lệch đặc tả: FE chỉ hiển thị "Tạo bảng lương thất bại", không hiển thị thông báo chi tiết từ backend');
     const msg = 'Bảng lương đã thanh toán, không thể tạo lại hoặc ghi đè';
     const paid = [makePayroll(1, 11, 2026, { status: 'PAID' })];
     const state = createPayrollState({ [monthKey(2026, 11)]: paid }, () => ({ status: 400, body: { success: false, message: msg } }));

@@ -321,6 +321,7 @@ test.describe('TC05 - Trang Quản lý quyền hạn (Permission Management)', (
     await mockPermissionsApi(page);
     await page.goto('/admin/permissions');
 
+    await expect(getAllResourceGroups(page).first()).toBeVisible();
     const initialGroupCount = await getAllResourceGroups(page).count();
     expect(initialGroupCount).toBeGreaterThan(1);
 
