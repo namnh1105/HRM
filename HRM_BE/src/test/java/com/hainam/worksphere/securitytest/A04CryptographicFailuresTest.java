@@ -1,9 +1,11 @@
 package com.hainam.worksphere.securitytest;
 
 import com.hainam.worksphere.shared.persistence.encryption.AesGcmStringEncryptor;
+import com.hainam.worksphere.auth.config.PasswordEncoderConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -11,14 +13,14 @@ import java.util.Base64;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DisplayName("A04 Cryptographic Failures")
+@DisplayName("A04 cryptographic implementation unit tests")
 class A04CryptographicFailuresTest {
 
     private static final String AES_KEY = Base64.getEncoder().encodeToString(
             "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8));
 
     @Test
-    @DisplayName("A04.1 AES-GCM encrypts the same plaintext with a different IV")
+    @DisplayName("AES-GCM uses a fresh IV and round-trips plaintext")
     void aesGcmUsesRandomIvAndRoundTrips() {
         AesGcmStringEncryptor encryptor = new AesGcmStringEncryptor(AES_KEY);
 
@@ -31,7 +33,7 @@ class A04CryptographicFailuresTest {
     }
 
     @Test
-    @DisplayName("A04.2 AES-GCM rejects an invalid key size")
+    @DisplayName("AES-GCM rejects an invalid key size")
     void aesGcmRejectsInvalidKeySize() {
         String invalidKey = Base64.getEncoder().encodeToString("too-short".getBytes(StandardCharsets.UTF_8));
 
@@ -40,7 +42,7 @@ class A04CryptographicFailuresTest {
     }
 
     @Test
-    @DisplayName("A04.3 AES-GCM tampering is not decrypted")
+    @DisplayName("AES-GCM detects ciphertext tampering")
     void aesGcmDetectsTampering() {
         AesGcmStringEncryptor encryptor = new AesGcmStringEncryptor(AES_KEY);
         byte[] encrypted = Base64.getDecoder().decode(encryptor.encrypt("sensitive"));
@@ -51,16 +53,17 @@ class A04CryptographicFailuresTest {
     }
 
     @Test
-    @DisplayName("A04.4 Passwords are stored with BCrypt and mismatches fail")
+    @DisplayName("Production password encoder stores BCrypt hashes")
     void passwordsUseBCrypt() {
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        String hash = encoder.encode("A02-Test-Password-!@#");
-        String secondHash = encoder.encode("A02-Test-Password-!@#");
+        PasswordEncoder encoder = new PasswordEncoderConfig().passwordEncoder();
+        String hash = encoder.encode("A04-Test-Password-!@#");
+        String secondHash = encoder.encode("A04-Test-Password-!@#");
 
+        assertThat(encoder).isInstanceOf(BCryptPasswordEncoder.class);
         assertThat(hash).startsWith("$2");
-        assertThat(hash).isNotEqualTo("A02-Test-Password-!@#");
+        assertThat(hash).isNotEqualTo("A04-Test-Password-!@#");
         assertThat(secondHash).isNotEqualTo(hash);
-        assertThat(encoder.matches("A02-Test-Password-!@#", hash)).isTrue();
+        assertThat(encoder.matches("A04-Test-Password-!@#", hash)).isTrue();
         assertThat(encoder.matches("wrong-password", hash)).isFalse();
     }
 }

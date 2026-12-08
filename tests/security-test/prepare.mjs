@@ -19,25 +19,18 @@ async function main() {
     config = JSON.parse(await readFile(configPath, 'utf8'));
   } catch (error) {
     if (error.code === 'ENOENT') {
-      const target = validateTarget(
-        process.env.BASE_URL,
-        process.env.SECURITY_TEST_ENV?.toLowerCase(),
-        process.env.SECURITY_TEST_APPROVED === 'YES',
-      );
-      config = {
-        version: 1,
-        environment: process.env.SECURITY_TEST_ENV.toLowerCase(),
-        baseUrl: target.origin,
-        approved: true,
-        roles: {},
-        fixtures: {},
-      };
+      console.log('No approved disposable test configuration; runtime cases will skip.');
+      return;
     } else {
       throw new Error(`Cannot read local setup (${error.message}). Run "npm run setup" again.`);
     }
   }
 
   if (config.version !== 1) throw new Error('Unsupported setup file version. Run "npm run setup" again.');
+  if (config.disposableDatabase !== true || config.teardown !== 'discard-database') {
+    console.log('Disposable database is not confirmed; runtime cases will skip without sending requests.');
+    return;
+  }
   const target = validateTarget(config.baseUrl, config.environment, config.approved);
   console.log(`Security test target: ${config.environment} ${target.origin}`);
   const accounts = await loadGeneratedAccounts(accountsPath);

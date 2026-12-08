@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import {
-  apiRequest,
-  skipReason,
-} from './runtime-test-helpers.mjs';
 
-for (const role of ['HR', 'MANAGER', 'USER_A']) {
-  test(`A09.3.1 ${role} cannot read audit logs`, {
-    skip: skipReason(role),
-  }, async () => {
-    const { status } = await apiRequest('/api/v1/audit/logs', { role });
-    assert.ok([403, 404].includes(status), `Audit log endpoint returned HTTP ${status} for ${role}.`);
-  });
-}
+const repositoryRoot = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+
+test('A09.2.1 authentication service does not log submitted credentials', () => {
+  const path = resolve(
+    repositoryRoot,
+    'HRM_BE/src/main/java/com/hainam/worksphere/auth/service/AuthenticationService.java',
+  );
+  const source = readFileSync(path, 'utf8');
+
+  assert.doesNotMatch(source, /log\.(?:trace|debug|info|warn|error)\([^;\n]*(?:password|refreshToken|accessToken|clientSecret)/i);
+});

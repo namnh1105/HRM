@@ -1,35 +1,35 @@
 import assert from 'node:assert/strict';
-import { loadSecurityConfig } from './security-test-config.mjs';
+import { allowedTestOrigins, loadSecurityConfig } from './security-test-config.mjs';
+export { allowedTestOrigins };
 
 export const config = loadSecurityConfig();
 const { baseUrl: rawBaseUrl, environment } = config;
 let suiteSkipReason;
 
 if (!rawBaseUrl) {
-  suiteSkipReason = 'Set BASE_URL to an explicitly approved local or staging API.';
-} else if (!['local', 'staging'].includes(environment)) {
-  suiteSkipReason = 'Set SECURITY_TEST_ENV to "local" or "staging".';
+  suiteSkipReason = 'Set BASE_URL to an origin in the test allowlist.';
+} else if (environment !== 'test') {
+  suiteSkipReason = 'Set SECURITY_TEST_ENV to "test".';
 } else if (!config.approved) {
   suiteSkipReason = 'Set SECURITY_TEST_APPROVED=YES only after confirming the target and test data.';
+} else if (config.disposableDatabase !== true || config.teardown !== 'discard-database') {
+  suiteSkipReason = 'Runtime tests require a disposable test database that will be discarded after the run.';
 }
 
 export let baseUrl;
 if (!suiteSkipReason) {
   baseUrl = new URL(rawBaseUrl);
+  assert.ok(allowedTestOrigins.has(baseUrl.origin), 'BASE_URL must exactly match an origin in the test allowlist.');
   assert.equal(baseUrl.username, '', 'BASE_URL must not contain credentials.');
   assert.equal(baseUrl.password, '', 'BASE_URL must not contain credentials.');
   assert.equal(baseUrl.search, '', 'BASE_URL must not contain query parameters.');
   assert.equal(baseUrl.hash, '', 'BASE_URL must not contain a fragment.');
   assert.ok(baseUrl.pathname === '/' || baseUrl.pathname === '', 'BASE_URL must be an API origin.');
-
-  const isLoopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(baseUrl.hostname);
-  if (environment === 'local') assert.ok(isLoopback, 'Local target must use loopback.');
-  else assert.equal(baseUrl.protocol, 'https:', 'Staging target must use HTTPS.');
 }
 
 export function skipReason(role) {
   if (suiteSkipReason) return suiteSkipReason;
-  if (role && !config.roles[role]) return `No ${role} token; run "npm run setup".`;
+  if (role && !config.roles[role]) return `No ${role} token; run "npm run setup" for generated test accounts.`;
   return false;
 }
 

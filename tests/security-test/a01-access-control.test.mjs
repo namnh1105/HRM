@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadSecurityConfig } from './security-test-config.mjs';
+import { apiRequest } from './runtime-test-helpers.mjs';
+import { loadSecurityConfig, validateTarget } from './security-test-config.mjs';
 
 const config = loadSecurityConfig();
 const tokens = config.roles;
@@ -12,36 +13,25 @@ let baseUrl;
 let suiteSkipReason;
 
 if (!rawBaseUrl) {
-  suiteSkipReason = 'Set BASE_URL to an explicitly approved local or staging API.';
-} else if (!['local', 'staging'].includes(environment)) {
-  suiteSkipReason = 'Set SECURITY_TEST_ENV to "local" or "staging".';
+  suiteSkipReason = 'Set BASE_URL to an origin in the test allowlist.';
+} else if (environment !== 'test') {
+  suiteSkipReason = 'Set SECURITY_TEST_ENV to "test".';
 } else if (!explicitlyApproved) {
   suiteSkipReason = 'Set SECURITY_TEST_APPROVED=YES only after confirming the target and test data.';
+} else if (config.disposableDatabase !== true || config.teardown !== 'discard-database') {
+  suiteSkipReason = 'Runtime tests require a disposable test database that will be discarded after the run.';
 } else {
-  baseUrl = new URL(rawBaseUrl);
-  assert.equal(baseUrl.username, '', 'BASE_URL must not contain credentials.');
-  assert.equal(baseUrl.password, '', 'BASE_URL must not contain credentials.');
-  assert.equal(baseUrl.search, '', 'BASE_URL must not contain query parameters.');
-  assert.equal(baseUrl.hash, '', 'BASE_URL must not contain a fragment.');
-  assert.ok(
-    baseUrl.pathname === '/' || baseUrl.pathname === '',
-    'BASE_URL must be the API origin, without a path prefix.',
-  );
-
-  const isLoopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(baseUrl.hostname);
-  if (environment === 'local') {
-    assert.ok(isLoopback, 'SECURITY_TEST_ENV=local requires a loopback BASE_URL.');
-  } else {
-    assert.equal(baseUrl.protocol, 'https:', 'Staging tests require HTTPS.');
-  }
+  baseUrl = validateTarget(rawBaseUrl, environment, explicitlyApproved);
 }
 
 function skipReason(role, requiredVariables = []) {
   if (suiteSkipReason) return suiteSkipReason;
-  if (role && !tokens[role]) return `No ${role} token; configure an existing account with "npm run setup".`;
+  if (role && !tokens[role]) return `No ${role} token; run "npm run setup" for generated test accounts.`;
 
   const missing = requiredVariables.filter((name) => !config.fixtures[name]);
-  return missing.length ? `Missing fixture(s): ${missing.join(', ')}; configure them with "npm run setup".` : false;
+  return missing.length
+    ? `Missing disposable fixture(s): ${missing.join(', ')}; supply their UUIDs as documented in README.md.`
+    : false;
 }
 
 function apiUrl(path) {
@@ -85,26 +75,53 @@ function assertDenied(status, testcase) {
   );
 }
 
+async function assertDeniedRead(role, controlRole, path, testcase, extraHeaders = {}, expectedFixtureId) {
+  const before = await getApi(controlRole, path);
+  assertAllowed(before.status, `${testcase} positive control`);
+  if (expectedFixtureId) {
+    assert.ok(
+      before.body.toLowerCase().includes(expectedFixtureId.toLowerCase()),
+      `${testcase}: positive control did not return the disposable fixture.`,
+    );
+  }
+
+  const denied = await getApi(role, path, extraHeaders);
+  assertDenied(denied.status, testcase);
+
+  const after = await getApi(controlRole, path);
+  assertAllowed(after.status, `${testcase} positive control after denial`);
+  assert.equal(after.body, before.body, `${testcase}: denied read changed the disposable fixture.`);
+}
+
 const anonymousEndpoints = [
-  ['/api/v1/users', 'A01.1.1'],
-  ['/api/v1/roles', 'A01.1.1'],
-  ['/api/v1/permissions', 'A01.1.1'],
-  ['/api/v1/employees', 'A01.1.2'],
-  ['/api/v1/stores', 'A01.1.2'],
-  ['/api/v1/attendances/me/today', 'A01.1.2'],
-  ['/api/v1/work-shifts', 'A01.1.2'],
-  ['/api/v1/contracts', 'A01.1.2'],
-  ['/api/v1/payrolls', 'A01.1.2'],
-  ['/api/v1/leave-requests', 'A01.1.2'],
+  ['/api/v1/users', 'A01.1.1', 'ADMIN'],
+  ['/api/v1/roles', 'A01.1.1', 'ADMIN'],
+  ['/api/v1/permissions', 'A01.1.1', 'ADMIN'],
+  ['/api/v1/employees', 'A01.1.2', 'HR'],
+  ['/api/v1/stores', 'A01.1.2', 'HR'],
+  ['/api/v1/attendances/me/today', 'A01.1.2', 'USER_A'],
+  ['/api/v1/work-shifts', 'A01.1.2', 'HR'],
+  ['/api/v1/contracts', 'A01.1.2', 'HR'],
+  ['/api/v1/payrolls', 'A01.1.2', 'HR'],
+  ['/api/v1/leave-requests', 'A01.1.2', 'HR'],
+  ['/api/v1/face/status', 'A01.1.2', 'ADMIN'],
+  ['/api/v1/admin/cache/names', 'A01.1.4', 'ADMIN'],
 ];
 
 test('A01.1.1-A01.1.2 anonymous requests cannot read protected APIs', {
   skip: skipReason(),
 }, async (t) => {
-  for (const [path, testcase] of anonymousEndpoints) {
+  for (const [path, testcase, controlRole] of anonymousEndpoints) {
     await t.test(`${testcase} GET ${path} returns 401`, async () => {
+      const before = await getApi(controlRole, path);
+      assertAllowed(before.status, `${testcase} authenticated positive control`);
+
       const { status } = await getApi(null, path);
       assert.equal(status, 401, `${testcase}: expected HTTP 401; received HTTP ${status}.`);
+
+      const after = await getApi(controlRole, path);
+      assertAllowed(after.status, `${testcase} authenticated positive control after denial`);
+      assert.equal(after.body, before.body, `${testcase}: unauthenticated read changed the disposable fixture.`);
     });
   }
 });
@@ -215,9 +232,6 @@ const roleMatrix = [
     allowed: ['HR'],
     testcase: {
       ADMIN: 'A01.3.8',
-      MANAGER: 'A01.5.10',
-      USER_A: 'A01.6.11',
-      USER_B: 'A01.6.11',
     },
   },
   {
@@ -245,46 +259,126 @@ for (const feature of roleMatrix) {
       skip: skipReason(role, feature.requiredVariables),
     }, async () => {
       const path = typeof feature.path === 'function' ? feature.path() : feature.path;
-      const { status } = await getApi(role, path);
-      if (allowed) assertAllowed(status, testcase);
-      else assertDenied(status, testcase);
+      if (allowed) {
+        const { status } = await getApi(role, path);
+        assertAllowed(status, testcase);
+      } else {
+        await assertDeniedRead(role, feature.allowed[0], path, testcase);
+      }
     });
   }
 }
 
 test('A01.2.1 USER A cannot read USER B employee profile', {
-  skip: skipReason('USER_A', ['SECURITY_EMPLOYEE_B_ID']),
+  skip: skipReason('USER_A') || (!config.roleDetails.USER_B?.employeeId
+    ? 'USER B generated employee fixture is unavailable.'
+    : false),
 }, async () => {
-  const { status } = await getApi('USER_A', `/api/v1/employees/${config.fixtures.SECURITY_EMPLOYEE_B_ID}`);
-  assertDenied(status, 'A01.2.1');
+  const employeeBId = config.roleDetails.USER_B.employeeId;
+  await assertDeniedRead(
+    'USER_A',
+    'HR',
+    `/api/v1/employees/${employeeBId}`,
+    'A01.2.1',
+    {},
+    employeeBId,
+  );
 });
 
 test('A01.2.3 USER A cannot read USER B leave request', {
   skip: skipReason('USER_A', ['SECURITY_LEAVE_B_ID']),
 }, async () => {
-  const { status } = await getApi('USER_A', `/api/v1/leave-requests/${config.fixtures.SECURITY_LEAVE_B_ID}`);
-  assertDenied(status, 'A01.2.3');
-});
-
-test('A01.2.4 USER A cannot retrieve USER B attendance history', {
-  skip: skipReason('USER_A', ['SECURITY_EMPLOYEE_B_ID']),
-}, async () => {
-  const employeeBId = config.fixtures.SECURITY_EMPLOYEE_B_ID;
-  const result = await getApi('USER_A', `/api/v1/attendances/employee/${employeeBId}/history`);
-
-  if (result.status === 403 || result.status === 404) return;
-  assertAllowed(result.status, 'A01.2.4');
-  assert.ok(
-    !result.body.toLowerCase().includes(employeeBId.toLowerCase()),
-    'A01.2.4: response exposed USER B employee ID.',
+  await assertDeniedRead(
+    'USER_A',
+    'HR',
+    `/api/v1/leave-requests/${config.fixtures.SECURITY_LEAVE_B_ID}`,
+    'A01.2.3',
+    {},
+    config.fixtures.SECURITY_LEAVE_B_ID,
   );
 });
 
-test('A01.2.6 USER A cannot read a neighboring employee ID', {
+test('A01.2.4 USER A cannot retrieve USER B attendance history', {
+  skip: skipReason('USER_A') || (!config.roleDetails.USER_B?.employeeId
+    ? 'USER B generated employee fixture is unavailable.'
+    : false),
+}, async () => {
+  const employeeBId = config.roleDetails.USER_B.employeeId;
+  await assertDeniedRead(
+    'USER_A',
+    'HR',
+    `/api/v1/attendances/employee/${employeeBId}/history`,
+    'A01.2.4',
+  );
+});
+
+test('A01.2.6 USER A cannot read USER B payroll by employee ID', {
+  skip: skipReason('USER_A', ['SECURITY_PAYROLL_B_EMPLOYEE_ID', 'SECURITY_PAYROLL_B_RECORD_ID']),
+}, async () => {
+  await assertDeniedRead(
+    'USER_A',
+    'HR',
+    `/api/v1/payrolls/employee/${config.fixtures.SECURITY_PAYROLL_B_EMPLOYEE_ID}`,
+    'A01.2.6',
+    {},
+    config.fixtures.SECURITY_PAYROLL_B_RECORD_ID,
+  );
+});
+
+test('A01.2.7 USER A cannot read a different employee profile', {
   skip: skipReason('USER_A', ['SECURITY_NEIGHBOR_EMPLOYEE_ID']),
 }, async () => {
-  const { status } = await getApi('USER_A', `/api/v1/employees/${config.fixtures.SECURITY_NEIGHBOR_EMPLOYEE_ID}`);
-  assertDenied(status, 'A01.2.6');
+  const employeeId = config.fixtures.SECURITY_NEIGHBOR_EMPLOYEE_ID;
+  assert.notEqual(employeeId, config.roleDetails.USER_A?.employeeId, 'Fixture must not belong to USER A.');
+  assert.notEqual(employeeId, config.roleDetails.USER_B?.employeeId, 'Use USER B for A01.2.1 instead.');
+  await assertDeniedRead(
+    'USER_A',
+    'HR',
+    `/api/v1/employees/${employeeId}`,
+    'A01.2.7',
+    {},
+    employeeId,
+  );
+});
+
+test('A01.5.10-A01.6.11 only HR can approve a valid pending leave request', {
+  skip: skipReason('HR', ['SECURITY_LEAVE_APPROVAL_CONTROL_ID', 'SECURITY_LEAVE_DENIED_ID'])
+    || skipReason('MANAGER')
+    || skipReason('USER_A'),
+}, async () => {
+  const controlId = config.fixtures.SECURITY_LEAVE_APPROVAL_CONTROL_ID;
+  const deniedId = config.fixtures.SECURITY_LEAVE_DENIED_ID;
+  assert.notEqual(controlId, deniedId, 'Positive and denied leave fixtures must be different records.');
+  const controlBefore = await getApi('HR', `/api/v1/leave-requests/${controlId}`);
+  assertAllowed(controlBefore.status, 'HR approval positive-control fixture');
+  assert.equal(JSON.parse(controlBefore.body)?.data?.status, 'PENDING', 'HR positive-control fixture must start pending.');
+
+  const approved = await apiRequest(`/api/v1/leave-requests/${controlId}/approve`, {
+    role: 'HR',
+    method: 'PUT',
+    body: { approved: true, comment: 'Disposable security-test positive control' },
+  });
+  assert.ok(approved.status >= 200 && approved.status < 300, `HR approval returned HTTP ${approved.status}.`);
+  assert.equal(approved.json?.data?.status, 'APPROVED', 'HR positive control did not approve its disposable fixture.');
+
+  for (const [role, testcase] of [['MANAGER', 'A01.5.10'], ['USER_A', 'A01.6.11']]) {
+    const before = await getApi('HR', `/api/v1/leave-requests/${deniedId}`);
+    assertAllowed(before.status, `${testcase} HR positive control`);
+    const beforeStatus = JSON.parse(before.body)?.data?.status;
+    assert.equal(beforeStatus, 'PENDING', `${testcase}: denied fixture must start pending.`);
+
+    const denied = await apiRequest(`/api/v1/leave-requests/${deniedId}/approve`, {
+      role,
+      method: 'PUT',
+      body: { approved: true, comment: 'Disposable security-test denied action' },
+    });
+    assert.ok([403, 404].includes(denied.status), `${testcase}: ${role} approval returned HTTP ${denied.status}.`);
+
+    const after = await getApi('HR', `/api/v1/leave-requests/${deniedId}`);
+    assertAllowed(after.status, `${testcase} HR positive control after denial`);
+    assert.equal(JSON.parse(after.body)?.data?.status, 'PENDING', `${testcase}: denied action changed leave status.`);
+    assert.equal(after.body, before.body, `${testcase}: denied action changed the disposable leave fixture.`);
+  }
 });
 
 test('A01.7.1 MANAGER cannot read employees outside assigned scope', {
@@ -295,31 +389,72 @@ test('A01.7.1 MANAGER cannot read employees outside assigned scope', {
 }, async () => {
   const storeId = config.fixtures.SECURITY_OUT_OF_SCOPE_STORE_ID;
   const employeeId = config.fixtures.SECURITY_OUT_OF_SCOPE_EMPLOYEE_ID;
-  const result = await getApi('MANAGER', `/api/v1/employees/store/${storeId}?page=0&size=5`);
+  const path = `/api/v1/employees/store/${storeId}?page=0&size=5`;
+  const before = await getApi('HR', path);
+  assertAllowed(before.status, 'A01.7.1 HR positive control');
+  assert.ok(before.body.toLowerCase().includes(employeeId.toLowerCase()), 'HR positive control did not contain the fixture.');
 
-  if (result.status === 403 || result.status === 404) return;
-  assertAllowed(result.status, 'A01.7.1');
+  const result = await getApi('MANAGER', path);
+
+  if (result.status !== 403 && result.status !== 404) assertAllowed(result.status, 'A01.7.1');
   assert.ok(
     !result.body.toLowerCase().includes(employeeId.toLowerCase()),
     'A01.7.1: response exposed an out-of-scope employee.',
   );
+  const after = await getApi('HR', path);
+  assertAllowed(after.status, 'A01.7.1 HR positive control after denial');
+  assert.equal(after.body, before.body, 'A01.7.1: denied read changed the disposable fixture.');
 });
 
 test('A01.8.5 USER role/header spoofing does not grant role-management access', {
   skip: skipReason('USER_A'),
 }, async () => {
-  const { status } = await getApi(
+  await assertDeniedRead(
     'USER_A',
+    'ADMIN',
     '/api/v1/roles?role=ADMIN&isAdmin=true',
+    'A01.8.5',
     { 'X-Role': 'ADMIN' },
   );
-  assertDenied(status, 'A01.8.5');
+});
+
+test('A01.9.1 HTTP method override does not bypass authentication', {
+  skip: skipReason(),
+}, async () => {
+  const path = '/api/v1/users';
+  const headers = { 'X-HTTP-Method-Override': 'DELETE' };
+  const before = await getApi('ADMIN', path);
+  assertAllowed(before.status, 'A01.9.1 positive control');
+  const { status } = await getApi(null, path, headers);
+  assert.equal(status, 401, 'A01.9.1: unauthenticated method-override request was not rejected.');
+  const after = await getApi('ADMIN', path);
+  assertAllowed(after.status, 'A01.9.1 positive control after denial');
+  assert.equal(after.body, before.body, 'A01.9.1: method-override probe changed the disposable fixture.');
+});
+
+test('A01.9.2 encoded API path variants do not expose protected data', {
+  skip: skipReason(),
+}, async (t) => {
+  for (const path of ['/api/v1/%75sers']) {
+    await t.test(path, async () => {
+      const positive = await getApi('ADMIN', '/api/v1/users');
+      assertAllowed(positive.status, 'A01.9.2 canonical-route positive control');
+
+      const { status } = await getApi(null, path);
+      assert.ok([401, 404].includes(status), `Path variant returned HTTP ${status}.`);
+
+      const after = await getApi('ADMIN', '/api/v1/users');
+      assertAllowed(after.status, 'A01.9.2 canonical-route positive control after denial');
+      assert.equal(after.body, positive.body, 'A01.9.2: path probe changed the disposable fixture.');
+    });
+  }
 });
 
 test('A01.11.1 USER A can read own employee profile and not the employee list', {
-  skip: skipReason('USER_A', ['SECURITY_EMPLOYEE_A_ID']),
+  skip: skipReason('USER_A'),
 }, async (t) => {
-  const ownId = config.fixtures.SECURITY_EMPLOYEE_A_ID;
+  const ownId = config.roleDetails.USER_A?.employeeId;
+  assert.ok(ownId, 'USER A login did not provide its generated employee ID.');
   await t.test('own profile is returned', async () => {
     const result = await getApi('USER_A', '/api/v1/employees/me');
     assertAllowed(result.status, 'A01.11.1');
@@ -330,14 +465,22 @@ test('A01.11.1 USER A can read own employee profile and not the employee list', 
   });
 
   await t.test('shared employee list is denied', async () => {
-    const { status } = await getApi('USER_A', '/api/v1/employees?page=0&size=5');
-    assertDenied(status, 'A01.11.1');
+    await assertDeniedRead('USER_A', 'HR', '/api/v1/employees?page=0&size=5', 'A01.11.1');
   });
 });
 
 test('A01.11.3 HR cannot read another user account', {
-  skip: skipReason('HR', ['SECURITY_USER_B_ID']),
+  skip: skipReason('HR') || (!config.roleDetails.USER_B?.userId
+    ? 'USER B generated account fixture is unavailable.'
+    : false),
 }, async () => {
-  const { status } = await getApi('HR', `/api/v1/users/${config.fixtures.SECURITY_USER_B_ID}`);
-  assertDenied(status, 'A01.11.3');
+  const userBId = config.roleDetails.USER_B.userId;
+  await assertDeniedRead(
+    'HR',
+    'ADMIN',
+    `/api/v1/users/${userBId}`,
+    'A01.11.3',
+    {},
+    userBId,
+  );
 });

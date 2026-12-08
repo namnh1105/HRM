@@ -1,19 +1,30 @@
-# OWASP Security tests A01-A10
+# OWASP Security Tests A01-A10
 
-Bộ test độc lập, không cần cài package ngoài, chạy bằng Node.js 20+. Đa số request chỉ đọc; một số test gọi login sai hoặc gửi body không hợp lệ để xác nhận input bị từ chối, không chủ ý tạo/xóa dữ liệu.
+This suite combines source checks, Java unit tests, and opt-in API tests. API tests are restricted to the exact loopback origins in `security-test-config.mjs`; every runtime run requires explicit target approval and confirmation that the database is disposable.
 
-## Tạo tài khoản kiểm thử một lần
+## Safe runtime setup
 
-Seeder backend chỉ chạy khi bật profile riêng và xác nhận rõ ràng. Nó từ chối mọi DB không loopback; profile mặc định không tạo tài khoản:
+Do not point this suite at a developer database containing reusable business data. Start the backend with a dedicated disposable database, enable the `security-test` profile and account seeder, then stop the backend after testing so the database is discarded. The seeder refuses non-loopback databases, but that restriction alone does not make an existing database disposable.
+
+For an in-memory H2 database, from PowerShell:
 
 ```powershell
 cd D:\GitRepo\HRM\HRM_BE
-$env:SPRING_PROFILES_ACTIVE = "development,security-test"
+$env:SPRING_PROFILES_ACTIVE = "security-test"
+$env:SPRING_DATASOURCE_URL = "jdbc:h2:mem:hrm_security_test;DB_CLOSE_DELAY=-1"
+$env:SPRING_DATASOURCE_DRIVER_CLASS_NAME = "org.h2.Driver"
+$env:SPRING_DATASOURCE_USERNAME = "sa"
+$env:SPRING_DATASOURCE_PASSWORD = ""
+$env:SPRING_JPA_DATABASE_PLATFORM = "org.hibernate.dialect.H2Dialect"
+$env:SPRING_CACHE_TYPE = "simple"
+$env:DDL_AUTO = "create-drop"
 $env:APP_SECURITY_TEST_SEED_ENABLED = "true"
 .\gradlew.bat bootRun
 ```
 
-Khởi động backend trên DB local `localhost`, đợi seeder báo tài khoản A01 sẵn sàng. Sau đó, ở một PowerShell khác:
+This in-memory startup configuration was attempted during the recorded run, but the backend exited with code 1 before the loopback health endpoint became available. The exception was not emitted in the captured console output, so runtime API behavior remains unverified. If startup still fails, resolve the backend startup issue before trying another database; do not substitute the default development database.
+
+In another PowerShell window:
 
 ```powershell
 cd D:\GitRepo\HRM\tests\security-test
@@ -21,51 +32,92 @@ npm run setup
 npm test
 ```
 
-`npm run setup` chỉ hỏi target và yêu cầu gõ `YES` để xác nhận. Nó đăng nhập tự động bằng năm tài khoản đã seed, không cần nhập email/mật khẩu từng role. Tài khoản kiểm thử và mật khẩu ngẫu nhiên được lưu ngoài repository tại `%USERPROFILE%\.hrm-security-test\a01-accounts.json`; token được lưu riêng trong `a01-config.json`. Khi chạy `npm test`, bước `pretest` dùng chung các tài khoản/token cho mọi bộ test: token còn hạn được giữ, token sắp hết hạn được refresh, còn token thiếu/hết hạn sẽ đăng nhập lại bằng thông tin xác thực local. Cần backend đang chạy và target đã được xác nhận. Các file chứa thông tin xác thực, không chia sẻ hoặc đưa vào source control. Trên Windows, quyền file kế thừa từ thư mục hồ sơ người dùng.
+Setup accepts only the configured loopback test origins, requires typing `YES` to approve the target and `DISPOSABLE` to confirm that the database will be discarded, then logs in with the generated security-test accounts. It does not enumerate or use existing stores, leave requests, payroll, or employee records. Tokens and generated credentials are stored outside the repository in `%USERPROFILE%\.hrm-security-test\`; do not share those files.
 
-Các testcase mới dùng chung loader, không tự đăng nhập hoặc tự giữ token riêng:
+Only generated accounts are available automatically. Cases requiring a leave, payroll, store-scope, or other domain record skip unless its UUID is supplied from a disposable fixture in the isolated database. For example:
 
-```js
-import { loadSecurityConfig } from './security-test-config.mjs';
-
-const security = loadSecurityConfig();
-const adminToken = security.roles.ADMIN;
-const adminEmail = security.roleDetails.ADMIN.email;
+```powershell
+$env:SECURITY_LEAVE_B_ID = "<UUID of a disposable USER B leave request>"
+$env:SECURITY_PAYROLL_B_EMPLOYEE_ID = "<UUID of a disposable USER B employee>"
+$env:SECURITY_PAYROLL_B_RECORD_ID = "<UUID of a payroll row for that employee>"
+$env:SECURITY_PAYROLL_A_RECORD_ID = "<UUID of a disposable USER A payroll row>"
+$env:SECURITY_LEAVE_APPROVAL_CONTROL_ID = "<UUID of a disposable pending leave request>"
+$env:SECURITY_LEAVE_DENIED_ID = "<UUID of a different disposable pending leave request>"
+$env:SECURITY_OUT_OF_SCOPE_STORE_ID = "<UUID of a disposable out-of-scope store>"
+$env:SECURITY_OUT_OF_SCOPE_EMPLOYEE_ID = "<UUID of an employee in that store>"
 ```
 
-`npm test` chạy `pretest` trước nên token đã được nạp/refresh/lấy lại rồi mới chạy các file test.
+All fixture IDs must be UUIDs from the isolated database. Never copy IDs from a shared or real dataset. The approved teardown is to stop the backend and discard the entire isolated database; the approval workflow intentionally changes only the dedicated positive-control leave fixture before that teardown.
 
-Seeder chỉ hoạt động với profile `security-test`, cần `APP_SECURITY_TEST_SEED_ENABLED=true` và chỉ chấp nhận H2 in-memory hoặc PostgreSQL loopback. Nó không dùng tài khoản ADMIN hiện có và không thay đổi role/permission `ADMIN` hoặc `USER`. Nếu role HR chưa có, seeder tạo HR với các quyền đọc tương ứng ma trận; role MANAGER được tạo nếu chưa có. Nếu đã có HR/HR_MANAGER hoặc MANAGER, seeder dùng role hiện tại và không sửa quyền của role đó. Tài khoản cố định đã tồn tại nhưng thiếu file credentials thì seeder dừng, không reset mật khẩu hay ghi đè tài khoản.
+`npm test` runs the logged preflight first, then the suite. It refreshes shared role tokens only when the saved setup confirms the disposable database. Without a saved approved setup, runtime tests are skipped and static checks still run. The target must remain on the exact origin approved during setup. Terminal output and test exit status are also written to `results/npm-test.log`; the file is overwritten each run and git-ignored.
 
-Các bản ghi được giữ trong DB local cả sau khi tắt profile. Chỉ bật profile trên DB dùng riêng cho kiểm thử. Nếu app dùng Gradle, lưu ý dự án hiện yêu cầu JDK 17 toolchain.
+## Target policy tests
 
-## Fixture ID
+The allowlist is intentionally fixed:
 
-Setup tự lấy ID tài khoản và employee cho USER B/A, store đầu tiên nếu HR được phép xem, và leave request đầu tiên của USER B nếu có. Nó hỏi một lần các fixture không thể xác định an toàn: employee ID lân cận cho A01.2.6, store/employee ngoài phạm vi MANAGER. Có thể bỏ trống; ca tương ứng sẽ skip, không tính là pass.
+- `http://127.0.0.1:8080`, `http://localhost:8080`, `http://[::1]:8080`
+- `https://127.0.0.1:8443`, `https://localhost:8443`, `https://[::1]:8443`
 
-`npm test` tự làm mới access token khi còn dưới 5 phút; nếu refresh token hết hạn/bị thu hồi (backend cấu hình khoảng 10,4 ngày), chạy lại `npm run setup`.
+`security-test-config.test.mjs` verifies that other hosts, ports, paths, credentials, unapproved targets, and non-test environment labels are rejected.
 
-## Role và giới hạn ma trận
+## Test commands
 
-Backend runtime initializer tạo `SUPER_ADMIN`, `ADMIN`, `USER`; chưa tự tạo HR/MANAGER. File `HRM_BE/database-sample-data.sql` có role mẫu khác (`HR_MANAGER`, `MANAGER`, `EMPLOYEE`), nhưng không đảm bảo đã nạp. Seeder không sửa role sẵn có. Vì vậy, test có thể báo sai khác so với workbook, đặc biệt ADMIN hiện có thể được cấp nhiều quyền hơn ma trận workbook mong đợi; đó là kết quả cần xem xét, không phải lỗi seeder.
+```powershell
+# Static checks and API tests; runtime tests skip unless disposable setup is approved
+npm test
 
-- Tự động: truy cập anonymous; ma trận role chỉ đọc F1-F4, F6-F11, F14, F16; IDOR read (A01.2.1, A01.2.3, A01.2.4, A01.2.6); manager scope (A01.7.1); role/header spoofing (A01.8.5); profile và user-account read (A01.11.1, A01.11.3).
-- Setup gửi POST chỉ tới login và (khi cần) refresh token; fixture discovery dùng GET. Backend seeder tạo user/role trực tiếp trong DB local khi profile được bật.
-- Backend dùng `stores` cho branches, `work-shifts` cho shifts và `leave-requests` cho leaves. Hiện chưa có route `/api/v1/reports` hoặc `/api/v1/schedules` như workbook.
-- Nếu login trả HTTP 500, setup hiển thị `code`/`message`; kiểm tra console backend để xem stack trace. Không chia sẻ mật khẩu, token hoặc file credentials.
+# npm dependency advisories
+npm run security:audit:npm
 
-## A02-A10
+# Configured high-confidence secret patterns; candidate values are redacted
+npm run security:audit:secrets
 
-`npm test` chạy A01-A10:
+# Generate CycloneDX SBOMs for both npm apps into tests/security-test/results
+npm run security:sbom:npm
 
-- **A02 Misconfiguration**: actuator nhạy cảm, H2 console, file cấu hình, security headers, CORS origin lạ, TRACE và lỗi production. HTTPS chỉ được kiểm tra trên staging.
-- **A03 Supply Chain**: lockfile front-end khớp dependency manifest, pin phiên bản dependency face service, tag image không dùng `latest`, container chạy non-root. Scan CVE/SBOM, quyền CI và branch protection cần pipeline/quyền repository, chưa tự động hóa.
-- **A04 Cryptographic Failures**: TLS trên staging, API profile không trả password/token/secret; unit test AES-GCM và BCrypt tại `HRM_BE/src/test/java/com/hainam/worksphere/securitytest/A04CryptographicFailuresTest.java`.
-- **A05 Injection**: login/search/sort với input SQL-like, chỉ request đọc hoặc login sai; kiểm tra lỗi DB và mức dữ liệu trả về.
-- **A06 Insecure Design**: USER/MANAGER bị từ chối khi duyệt UUID không tồn tại; kiểm tra header rate limit bằng một lần login sai. Quy trình cần tạo/duyệt bản ghi thật không tự chạy.
-- **A07 Authentication**: so sánh lỗi login tài khoản có/không tồn tại, header/token sai, query/cookie giả và JWT payload/alg bị sửa.
-- **A08 Integrity**: body leave request enum sai kèm các trường server-owned phải bị validation chặn trước khi lưu.
-- **A09 Logging**: kiểm tra USER/MANAGER/HR không đọc được audit log. Nội dung log, cảnh báo, audit của thao tác ghi cần quyền truy cập log/hệ thống nên để kiểm tra thủ công.
-- **A10 Exceptional Conditions**: UUID sai/không tồn tại, body rỗng/JSON sai phải trả lỗi kiểm soát, không lộ stack trace.
+# Opt-in rate-limit test, only with the approved disposable test database
+$env:SECURITY_TEST_RATE_LIMIT_STRESS = "YES"
+npm test
+Remove-Item Env:SECURITY_TEST_RATE_LIMIT_STRESS
 
-Các testcase cần tạo/sửa/xóa bản ghi hợp lệ, upload video, thử nhiều lần đăng nhập để khóa tài khoản, giả lập outage PostgreSQL/Redis/face service, kiểm tra production infrastructure, browser cache hoặc log pipeline được đánh dấu thủ công và không nằm trong vòng `npm test` để tránh side effect.
+# Backend cryptography unit tests; do not require a running API
+cd D:\GitRepo\HRM\HRM_BE
+.\gradlew.bat test --tests "com.hainam.worksphere.securitytest.A04CryptographicFailuresTest"
+```
+
+The rate-limit test sends at most 12 failed login requests to a synthetic `.invalid` email. It is not enabled by default.
+
+## Latest recorded run
+
+The recorded run in `security-test-results.csv` (2026-12-08) executed 135 Node tests: 14 passed, 7 failed as security/configuration findings, and 114 were skipped. Runtime API tests did not send requests: the disposable-database marker was not set, and the isolated backend startup attempt exited before the health endpoint became available. The seven static findings are the JWT fallback secret, public Swagger paths, public H2 console path, wildcard CORS configuration, rate limiting disabled by default, raw refresh-token persistence, and 16 unpinned face-service dependencies. The web HTTPS-origin check also skipped because `NEXT_PUBLIC_API_BASE_URL` was not configured. The targeted Java cryptography suite passed all 4 tests, and the secret-pattern scan found no configured patterns in 673 repository files. The failures are findings, not assertions weakened to produce a pass.
+
+## Current automated coverage
+
+| Area | Automated checks | Limitations |
+|---|---|---|
+| A01 Access Control | Anonymous/private read access; role-matrix read checks with same-route positive controls and before/after response comparison; valid employee/payroll/leave IDOR cases; HR-only leave approval with separate positive and denied disposable records; header/method spoofing. | Domain-record cases skip until valid disposable fixture IDs are provided. No write-denial assertion uses an empty or malformed body. |
+| A02 Security Misconfiguration | Actuator/docs/H2/config-file exposure, security headers, CORS, TRACE, malformed-ID errors, and opt-in HTTPS/TLS/HSTS/redirect checks. | TLS and redirect checks require the allowlisted HTTPS listener and, for redirect, an allowlisted HTTP listener on the same host. |
+| A03 Software Supply Chain | npm lockfile consistency, pinned face-service dependencies, Docker tag checks, non-root container checks, npm advisories, configured secret-pattern scan, and CycloneDX SBOM generation for both npm apps. | No full Gradle/Python/image scan. The web SBOM can fail when the installed dependency tree does not match its lockfile; the generator preserves successful output and reports the failing app. |
+| A04 Cryptographic Failures | Profile response redaction, HR payroll access vs USER general-list denial, USER own-payslip positive control, manager data-field redaction, token-header source check, refresh-token persistence source check, HTTPS target check, Java AES-GCM/BCrypt unit tests. | Payroll runtime case requires disposable payroll rows for USER A and USER B. |
+| A05 Injection | SQL-like login/search/sort and invalid payroll date inputs; checks for controlled errors and unexpected record counts. | Read-only probes only; does not replace database/query review. |
+| A06 Insecure Design | Login rate-limit policy header and opt-in bounded failed-login test. | Approval workflow is covered under A01; business rules without a valid disposable fixture are blocked. |
+| A07 Authentication | Invalid header/query/cookie/JWT checks, token tampering/signature/expiry cases, logout/revocation/rotation/session checks, password-change rejection, and web/mobile token-storage source checks. | Token timeout and lockout thresholds must match configured values; no guessed duration assertions are used. |
+| A08 Software/Data Integrity | Static check that leave creation derives employee ownership from the authenticated principal and does not bind server-owned identity/status fields from the request DTO. | Runtime mass-assignment and update integrity require valid disposable records and read-back; invalid IDs/payloads are not counted as authorization proof. |
+| A09 Logging and Alerting | Static check that the authentication service does not log submitted credentials. | No audit-log API tests. Event delivery, redaction across all sinks, and alert routing require an approved observable test sink and are not automated here. |
+| A10 Exceptional Conditions | Malformed UUID/body handling and checks for internal error disclosure. | Service outages, resource exhaustion, and infrastructure failure modes require isolated fault-injection infrastructure. |
+
+Static checks are not equivalent to browser/mobile runtime tests. The face registration/upload workflow, Excel import, MFA, reset-password flows, report/schedule endpoints not present in the backend, and audit-log APIs are outside this run. No endpoint is invented to fill a workbook gap.
+
+## Workbook traceability and blockers
+
+The revised 193-case workbook described in the task was not present in the available files. The available adjusted workbook contains 201 leaf cases, while an earlier workbook contains 203; those revisions use different identifiers and some different cases. The exact 193-row mapping and a complete workbook-derived CSV therefore remain blocked. Tests use the latest explicit ID mappings from the task where those mappings are unambiguous and do not claim mismatched checks as coverage.
+
+Specific implementation boundaries:
+
+- Only HR approves/rejects leave. Manager/User denial is tested only with two distinct valid pending disposable requests, an HR positive control, and before/after state verification.
+- Manager employee scope is the assigned store. A valid employee in a different disposable store is required.
+- HR manages payroll; User may read only their own payslip. General payroll list denial and a USER own-payslip control are covered; cross-employee payroll IDOR requires a disposable payroll record.
+- No departments are assumed. Reports/schedules routes were not found in the backend and are not fabricated.
+- The backend refresh endpoint accepts a refresh token in the request body; browser local-storage and mobile SecureStore behavior is checked separately. Cookie-specific workbook expectations do not match this implementation.
+- The revised task maps an earlier A07.1.5 browser-storage case to A07.1.4, but those assertions describe different behaviors. The suite keeps the storage check labeled by its existing semantics and adds an A07.1.4 HTTPS-origin check that skips when `NEXT_PUBLIC_API_BASE_URL` is unset; it does not relabel one behavior as the other.
+- No audit-log endpoints are probed, no non-test targets are accepted, and no stress/availability scan runs without explicit opt-in and an isolated disposable database.

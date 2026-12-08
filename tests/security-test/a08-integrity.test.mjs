@@ -1,27 +1,22 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import {
-  apiRequest,
-  assertNoInternalError,
-  skipReason,
-} from './runtime-test-helpers.mjs';
 
-test('A08.1.1-A08.1.3 invalid leave payload with server-owned fields is rejected before persistence', {
-  skip: skipReason('USER_A'),
-}, async () => {
-  const { status, text } = await apiRequest('/api/v1/leave-requests', {
-    role: 'USER_A',
-    method: 'POST',
-    body: {
-      leaveType: 'NOT_A_VALID_LEAVE_TYPE',
-      startDate: '2026-12-10',
-      endDate: '2026-12-12',
-      reason: 'security-test invalid enum',
-      status: 'APPROVED',
-      userId: '00000000-0000-4000-8000-000000000002',
-      createdBy: '00000000-0000-4000-8000-000000000002',
-    },
-  });
-  assert.equal(status, 400);
-  assertNoInternalError(status, text, 'A08.1');
+const repositoryRoot = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+
+function readRepositoryFile(path) {
+  return readFileSync(resolve(repositoryRoot, path), 'utf8');
+}
+
+test('A08.1.1 leave creation derives ownership from the authenticated user', () => {
+  const dto = readRepositoryFile('HRM_BE/src/main/java/com/hainam/worksphere/leave/dto/request/CreateLeaveRequestDto.java');
+  const controller = readRepositoryFile('HRM_BE/src/main/java/com/hainam/worksphere/leave/controller/LeaveRequestController.java');
+  const service = readRepositoryFile('HRM_BE/src/main/java/com/hainam/worksphere/leave/service/LeaveRequestService.java');
+
+  assert.doesNotMatch(dto, /\b(employeeId|userId|createdBy|status|approverId)\b/);
+  assert.match(controller, /employeeService\.getEmployeeByUserId\(userPrincipal\.getId\(\)\)/);
+  assert.match(controller, /leaveRequestService\.createLeaveRequest\(employee\.getId\(\), request\)/);
+  assert.match(service, /\.employee\(employee\)[\s\S]*?\.createdBy\(employeeId\)/);
 });

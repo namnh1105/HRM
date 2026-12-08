@@ -54,3 +54,47 @@ test('A05.1.5 employee sort parameter cannot inject SQL', {
   assert.ok([200, 400].includes(status), `Sort probe returned HTTP ${status}.`);
   assertNoInternalError(status, text, 'A05.1.5');
 });
+
+test('A05.1.3 user search treats SQL-like input as data', {
+  skip: skipReason('ADMIN'),
+}, async () => {
+  const baseline = await apiRequest(
+    '/api/v1/users/search?keyword=security-test-no-match-92741&page=0&size=1',
+    { role: 'ADMIN' },
+  );
+  const probe = await apiRequest(
+    `/api/v1/users/search?keyword=${encodeURIComponent("admin' OR 1=1 --")}&page=0&size=1`,
+    { role: 'ADMIN' },
+  );
+  assert.ok([200, 400].includes(probe.status), `User search returned HTTP ${probe.status}.`);
+  assertNoInternalError(probe.status, probe.text, 'A05.1.3');
+  if (baseline.status === 200 && probe.status === 200) {
+    const before = baseline.json?.pagination?.totalItems;
+    const after = probe.json?.pagination?.totalItems;
+    if (typeof before === 'number' && typeof after === 'number') {
+      assert.ok(after <= before, 'SQL-like query returned more accounts than a no-match query.');
+    }
+  }
+});
+
+test('A05.1.4 invalid payroll month and year do not cause server errors', {
+  skip: skipReason('HR'),
+}, async () => {
+  const { status, text } = await apiRequest('/api/v1/payrolls/month/not-a-month/year/not-a-year', {
+    role: 'HR',
+  });
+  assert.ok([400, 404].includes(status), `Invalid month/year returned HTTP ${status}.`);
+  assertNoInternalError(status, text, 'A05.1.4');
+});
+
+test('A05.4.4 long Unicode search input is handled without internal errors', {
+  skip: skipReason('HR'),
+}, async () => {
+  const input = `${'界😀'.repeat(2500)}'`;
+  const { status, text } = await apiRequest(
+    `/api/v1/employees/search?keyword=${encodeURIComponent(input)}&page=0&size=1`,
+    { role: 'HR' },
+  );
+  assert.ok([200, 400, 414].includes(status), `Long input returned HTTP ${status}.`);
+  assertNoInternalError(status, text, 'A05.4.4');
+});
