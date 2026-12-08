@@ -2,6 +2,7 @@ export const API_BASE_URL = (process.env.API_BASE_URL || 'http://136.85.82.55/ap
 
 export const ENDPOINTS = {
   auth: {
+    register: `${API_BASE_URL}/auth/register`,
     login: `${API_BASE_URL}/auth/login`,
     refreshToken: `${API_BASE_URL}/auth/refresh-token`,
     logout: `${API_BASE_URL}/auth/logout`,
@@ -15,6 +16,10 @@ export const ENDPOINTS = {
   },
   stores: {
     base: `${API_BASE_URL}/stores`,
+  },
+  departments: {
+    base: `${API_BASE_URL}/departments`,
+    byId: (id: string) => `${API_BASE_URL}/departments/${id}`,
   },
   employees: {
     base: `${API_BASE_URL}/employees`,
@@ -44,6 +49,15 @@ export const ENDPOINTS = {
   },
   notifications: {
     base: `${API_BASE_URL}/notifications`,
+    stream: `${API_BASE_URL}/notifications/stream`,
+    unreadCount: `${API_BASE_URL}/notifications/unread-count`,
+    markRead: (id: string) => `${API_BASE_URL}/notifications/${id}/read`,
+    readAll: `${API_BASE_URL}/notifications/read-all`,
+  },
+  face: {
+    status: `${API_BASE_URL}/face/status`,
+    register: `${API_BASE_URL}/face/register`,
+    jobStatus: (jobId: string) => `${API_BASE_URL}/face/register/status/${jobId}`,
   },
   payrolls: {
     autoGenerate: `${API_BASE_URL}/payrolls/auto-generate`,

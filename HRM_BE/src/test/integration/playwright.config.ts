@@ -43,11 +43,13 @@ export default defineConfig({
       name: 'backend-db',
       testDir: './tests/backend-db',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
     },
     {
       name: 'third-party',
       testDir: './tests/third-party',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
     },
   ],
 });
