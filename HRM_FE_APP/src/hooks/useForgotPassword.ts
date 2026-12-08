@@ -24,10 +24,19 @@ export const useForgotPassword = (navigation: any) => {
   }, []);
 
   const handleSubmit = () => {
-    if (!email.trim()) {
+    const trimmed = email.trim();
+    if (!trimmed) {
       Alert.alert('Lỗi', 'Vui lòng nhập email hoặc số điện thoại.');
       return;
     }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^(0|\+84)[35789][0-9]{8}$/;
+    if (!emailRegex.test(trimmed) && !phoneRegex.test(trimmed)) {
+      Alert.alert('Lỗi', 'Email hoặc số điện thoại không đúng định dạng.');
+      return;
+    }
+
     setIsSubmitted(true);
   };
 
