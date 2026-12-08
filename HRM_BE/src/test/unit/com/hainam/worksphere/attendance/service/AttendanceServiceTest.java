@@ -257,8 +257,8 @@ class AttendanceServiceTest extends BaseUnitTest {
     @DisplayName("Should get today attendance successfully")
     void shouldGetTodayAttendanceSuccessfully() {
         // Given
-        when(attendanceRepository.findActiveByEmployeeIdAndWorkDate(eq(employeeId), any(LocalDate.class)))
-                .thenReturn(Optional.of(testAttendance));
+        when(attendanceRepository.findAllActiveByEmployeeIdAndWorkDateOrderByCreatedAtDesc(eq(employeeId), any(LocalDate.class)))
+                .thenReturn(List.of(testAttendance));
         when(attendanceMapper.toAttendanceResponse(testAttendance)).thenReturn(testAttendanceResponse);
 
         // When
@@ -268,7 +268,7 @@ class AttendanceServiceTest extends BaseUnitTest {
         assertAll(
             () -> assertThat(result).isPresent(),
             () -> assertThat(result.get().getEmployeeId()).isEqualTo(employeeId),
-            () -> verify(attendanceRepository).findActiveByEmployeeIdAndWorkDate(eq(employeeId), any(LocalDate.class)),
+            () -> verify(attendanceRepository).findAllActiveByEmployeeIdAndWorkDateOrderByCreatedAtDesc(eq(employeeId), any(LocalDate.class)),
             () -> verify(attendanceMapper).toAttendanceResponse(testAttendance)
         );
     }

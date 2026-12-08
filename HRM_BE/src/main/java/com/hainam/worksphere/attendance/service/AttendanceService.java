@@ -224,10 +224,19 @@ public class AttendanceService {
                 .map(attendanceMapper::toAttendanceResponse);
     }
 
-    @Cacheable(value = CacheConfig.ATTENDANCE_CACHE, key = "'today:' + #employeeId")
+    @Transactional(readOnly = true)
     public Optional<AttendanceResponse> getTodayAttendance(UUID employeeId) {
-        return attendanceRepository.findActiveByEmployeeIdAndWorkDate(employeeId, LocalDate.now())
-                .map(attendanceMapper::toAttendanceResponse);
+        List<Attendance> todayAttendances = attendanceRepository
+                .findAllActiveByEmployeeIdAndWorkDateOrderByCreatedAtDesc(employeeId, LocalDate.now());
+        if (todayAttendances.isEmpty()) {
+            return Optional.empty();
+        }
+        // Ưu tiên bản ghi đang mở (đã check-in, chưa check-out), nếu không có thì lấy bản ghi mới nhất trong ngày
+        Attendance target = todayAttendances.stream()
+                .filter(a -> a.getCheckInTime() != null && a.getCheckOutTime() == null)
+                .findFirst()
+                .orElse(todayAttendances.get(0));
+        return Optional.of(attendanceMapper.toAttendanceResponse(target));
     }
 
     public Page<AttendanceResponse> getAttendancesByStore(UUID storeId, Pageable pageable) {
