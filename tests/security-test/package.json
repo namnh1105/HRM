@@ -1,0 +1,14 @@
+{
+  "name": "hrm-security-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A01/A02 security checks for explicitly approved HRM test environments",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "pretest": "node prepare.mjs",
+    "test": "node --test --test-reporter=spec a01-access-control.test.mjs a02-cryptographic-failures.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,332 @@
+package com.hainam.worksphere.securitytest;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.hainam.worksphere.authorization.domain.Permission;
+import com.hainam.worksphere.authorization.domain.Role;
+import com.hainam.worksphere.authorization.domain.RolePermission;
+import com.hainam.worksphere.authorization.domain.UserRole;
+import com.hainam.worksphere.authorization.repository.PermissionRepository;
+import com.hainam.worksphere.authorization.repository.RolePermissionRepository;
+import com.hainam.worksphere.authorization.repository.RoleRepository;
+import com.hainam.worksphere.authorization.repository.UserRoleRepository;
+import com.hainam.worksphere.employee.domain.Employee;
+import com.hainam.worksphere.employee.repository.EmployeeRepository;
+import com.hainam.worksphere.shared.constant.PermissionType;
+import com.hainam.worksphere.user.domain.User;
+import com.hainam.worksphere.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@Component
+@Profile("security-test")
+@Order(2)
+@RequiredArgsConstructor
+@Slf4j
+public class A01SecurityTestDataSeeder implements CommandLineRunner {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final List<AccountDefinition> ACCOUNTS = List.of(
+            new AccountDefinition("ADMIN", "a01-admin@security-test.invalid", "A01", "Admin"),
+            new AccountDefinition("HR", "a01-hr@security-test.invalid", "A01", "HR"),
+            new AccountDefinition("MANAGER", "a01-manager@security-test.invalid", "A01", "Manager"),
+            new AccountDefinition("USER_A", "a01-user-a@security-test.invalid", "A01", "User A"),
+            new AccountDefinition("USER_B", "a01-user-b@security-test.invalid", "A01", "User B")
+    );
+
+    private static final List<String> HR_PERMISSIONS = List.of(
+            PermissionType.VIEW_EMPLOYEE,
+            PermissionType.VIEW_STORE,
+            PermissionType.VIEW_ATTENDANCE,
+            PermissionType.VIEW_WORK_SHIFT,
+            PermissionType.VIEW_CONTRACT,
+            PermissionType.VIEW_PAYROLL,
+            PermissionType.VIEW_LEAVE_REQUEST,
+            PermissionType.APPROVE_LEAVE_REQUEST,
+            PermissionType.VIEW_PROFILE
+    );
+
+    private static final List<String> MANAGER_PERMISSIONS = List.of(
+            PermissionType.VIEW_EMPLOYEE,
+            PermissionType.VIEW_ATTENDANCE,
+            PermissionType.VIEW_PROFILE
+    );
+
+    private final Environment environment;
+    private final ObjectMapper objectMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final EmployeeRepository employeeRepository;
+    private final RoleRepository roleRepository;
+    private final PermissionRepository permissionRepository;
+    private final RolePermissionRepository rolePermissionRepository;
+    private final UserRoleRepository userRoleRepository;
+
+    @Override
+    @Transactional
+    public void run(String... args) throws Exception {
+        if (!Boolean.parseBoolean(environment.getProperty("app.security-test.seed.enabled", "false"))) {
+            throw new IllegalStateException(
+                    "The security-test profile is active, but APP_SECURITY_TEST_SEED_ENABLED is not true.");
+        }
+        verifyLocalDataSource();
+
+        Path credentialsPath = Path.of(
+                System.getProperty("user.home"), ".hrm-security-test", "a01-accounts.json");
+        boolean credentialsExist = Files.exists(credentialsPath);
+        ObjectNode credentials = loadOrCreateCredentials(credentialsPath);
+        if (!credentialsExist) {
+            verifyNoAccountCollision();
+            writeCredentials(credentialsPath, credentials);
+        }
+
+        Role adminRole = requireActiveRole("ADMIN");
+        Role userRole = requireActiveRole("USER");
+        Role hrRole = findOrCreateHrRole();
+        Role managerRole = findOrCreateRole("MANAGER", "Manager", MANAGER_PERMISSIONS);
+
+        Map<String, Role> assignedRoles = new LinkedHashMap<>();
+        assignedRoles.put("ADMIN", adminRole);
+        assignedRoles.put("HR", hrRole);
+        assignedRoles.put("MANAGER", managerRole);
+        assignedRoles.put("USER_A", userRole);
+        assignedRoles.put("USER_B", userRole);
+
+        for (AccountDefinition account : ACCOUNTS) {
+            seedAccount(account, credentials.path("accounts").path(account.key()).path("password").asText(),
+                    assignedRoles.get(account.key()));
+        }
+
+        log.info("A01 local security test accounts are ready. Credentials file: {}", credentialsPath);
+    }
+
+    private ObjectNode loadOrCreateCredentials(Path credentialsPath) throws IOException {
+        if (Files.exists(credentialsPath)) {
+            JsonNode existing = objectMapper.readTree(credentialsPath.toFile());
+            if (!existing.isObject()
+                    || existing.path("project").asText().equals("HRM") == false
+                    || existing.path("version").asInt() != 1
+                    || !existing.path("accounts").isObject()) {
+                throw new IllegalStateException("The local A01 credentials file has an unsupported format.");
+            }
+
+            for (AccountDefinition account : ACCOUNTS) {
+                JsonNode saved = existing.path("accounts").path(account.key());
+                if (!account.email().equals(saved.path("email").asText())
+                        || saved.path("password").asText().length() < 32) {
+                    throw new IllegalStateException(
+                            "The local A01 credentials file is incomplete. Do not delete it while seeded accounts exist.");
+                }
+            }
+            return (ObjectNode) existing;
+        }
+
+        ObjectNode root = objectMapper.createObjectNode();
+        root.put("project", "HRM");
+        root.put("version", 1);
+        ObjectNode accounts = root.putObject("accounts");
+        for (AccountDefinition account : ACCOUNTS) {
+            ObjectNode saved = accounts.putObject(account.key());
+            saved.put("email", account.email());
+            saved.put("password", generatePassword());
+        }
+        return root;
+    }
+
+    private void verifyNoAccountCollision() {
+        for (AccountDefinition account : ACCOUNTS) {
+            if (userRepository.existsByEmail(account.email())) {
+                throw new IllegalStateException(
+                        "A reserved A01 account email already exists but its credentials file is missing. "
+                                + "No accounts were modified.");
+            }
+        }
+    }
+
+    private void writeCredentials(Path credentialsPath, ObjectNode credentials) throws IOException {
+        Files.createDirectories(credentialsPath.getParent());
+        restrictDirectoryPermissions(credentialsPath.getParent());
+        objectMapper.writerWithDefaultPrettyPrinter().writeValue(credentialsPath.toFile(), credentials);
+        restrictFilePermissions(credentialsPath);
+    }
+
+    private void restrictDirectoryPermissions(Path path) throws IOException {
+        try {
+            Files.setPosixFilePermissions(path, EnumSet.of(
+                    PosixFilePermission.OWNER_READ,
+                    PosixFilePermission.OWNER_WRITE,
+                    PosixFilePermission.OWNER_EXECUTE));
+        } catch (UnsupportedOperationException ignored) {
+            // Windows applies the user profile directory's inherited ACL.
+        }
+    }
+
+    private void restrictFilePermissions(Path path) throws IOException {
+        try {
+            Files.setPosixFilePermissions(path, EnumSet.of(
+                    PosixFilePermission.OWNER_READ,
+                    PosixFilePermission.OWNER_WRITE));
+        } catch (UnsupportedOperationException ignored) {
+            // Windows applies the user profile directory's inherited ACL.
+        }
+    }
+
+    private void verifyLocalDataSource() {
+        String jdbcUrl = environment.getProperty("spring.datasource.url", "");
+        if (jdbcUrl.startsWith("jdbc:h2:mem:")) return;
+        if (!jdbcUrl.startsWith("jdbc:")) {
+            throw new IllegalStateException("A01 seeding requires a local database; no supported JDBC URL was found.");
+        }
+
+        try {
+            URI databaseUri = URI.create(jdbcUrl.substring("jdbc:".length()));
+            String host = databaseUri.getHost();
+            if (!"postgresql".equalsIgnoreCase(databaseUri.getScheme())
+                    || host == null
+                    || !Set.of("localhost", "127.0.0.1", "::1", "[::1]").contains(host)) {
+                throw new IllegalStateException("A01 seeding is restricted to a loopback PostgreSQL database.");
+            }
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalStateException("A01 seeding could not verify that the database is local.", ex);
+        }
+    }
+
+    private Role requireActiveRole(String code) {
+        Role role = roleRepository.findByCode(code)
+                .orElseThrow(() -> new IllegalStateException("Required role is missing: " + code));
+        if (!Boolean.TRUE.equals(role.getIsActive()) || Boolean.TRUE.equals(role.getIsDeleted())) {
+            throw new IllegalStateException("Required role is not active: " + code);
+        }
+        return role;
+    }
+
+    private Role findOrCreateHrRole() {
+        return roleRepository.findByCode("HR")
+                .or(() -> roleRepository.findByCode("HR_MANAGER"))
+                .map(role -> {
+                    if (!Boolean.TRUE.equals(role.getIsActive()) || Boolean.TRUE.equals(role.getIsDeleted())) {
+                        throw new IllegalStateException("Existing HR role is not active.");
+                    }
+                    return role;
+                })
+                .orElseGet(() -> findOrCreateRole("HR", "Human Resources", HR_PERMISSIONS));
+    }
+
+    private Role findOrCreateRole(String code, String displayName, List<String> permissionCodes) {
+        Role existing = roleRepository.findByCode(code).orElse(null);
+        if (existing != null) {
+            if (!Boolean.TRUE.equals(existing.getIsActive()) || Boolean.TRUE.equals(existing.getIsDeleted())) {
+                throw new IllegalStateException("Existing role is not active: " + code);
+            }
+            return existing;
+        }
+
+        Role role = roleRepository.save(Role.builder()
+                .code(code)
+                .displayName(displayName)
+                .description("A01 local security-test role")
+                .isSystem(false)
+                .isActive(true)
+                .isDeleted(false)
+                .build());
+
+        List<RolePermission> assignments = new ArrayList<>();
+        for (String permissionCode : permissionCodes) {
+            Permission permission = permissionRepository.findByCode(permissionCode)
+                    .filter(value -> Boolean.TRUE.equals(value.getIsActive())
+                            && !Boolean.TRUE.equals(value.getIsDeleted()))
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Required permission is missing or inactive: " + permissionCode));
+            assignments.add(RolePermission.builder()
+                    .role(role)
+                    .permission(permission)
+                    .isActive(true)
+                    .build());
+        }
+        rolePermissionRepository.saveAll(assignments);
+        log.info("Created local A01 role {}", code);
+        return role;
+    }
+
+    private void seedAccount(AccountDefinition account, String password, Role role) {
+        User user = userRepository.findByEmail(account.email()).orElse(null);
+        if (user == null) {
+            user = userRepository.save(User.builder()
+                    .email(account.email())
+                    .password(passwordEncoder.encode(password))
+                    .isEnabled(true)
+                    .isDeleted(false)
+                    .build());
+            user.setCreatedBy(user.getId());
+            user = userRepository.save(user);
+            log.info("Created local A01 account for role {}", account.key());
+        } else if (!Boolean.TRUE.equals(user.getIsEnabled()) || Boolean.TRUE.equals(user.getIsDeleted())) {
+            throw new IllegalStateException("A reserved A01 account is inactive: " + account.key());
+        }
+
+        Employee employee = employeeRepository.findActiveByUserId(user.getId()).orElse(null);
+        if (employee == null) {
+            employeeRepository.save(Employee.builder()
+                    .employeeCode("A01-" + account.key())
+                    .user(user)
+                    .firstName(account.firstName())
+                    .lastName(account.lastName())
+                    .fullName(account.firstName() + " " + account.lastName())
+                    .email(account.email())
+                    .createdBy(user.getId())
+                    .build());
+        }
+
+        List<UserRole> activeAssignments = userRoleRepository.findByUserIdAndIsActiveTrue(user.getId());
+        if (activeAssignments.stream().anyMatch(assignment -> !assignment.getRole().getId().equals(role.getId()))) {
+            throw new IllegalStateException("A reserved A01 account has an unexpected active role: " + account.key());
+        }
+
+        UserRole assignment = userRoleRepository.findByUserIdAndRoleId(user.getId(), role.getId()).orElse(null);
+        if (assignment == null) {
+            userRoleRepository.save(UserRole.builder()
+                    .userId(user.getId())
+                    .role(role)
+                    .isActive(true)
+                    .build());
+        } else if (!Boolean.TRUE.equals(assignment.getIsActive())) {
+            assignment.setIsActive(true);
+            userRoleRepository.save(assignment);
+        }
+    }
+
+    private String generatePassword() {
+        byte[] random = new byte[32];
+        SECURE_RANDOM.nextBytes(random);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+    }
+
+    private record AccountDefinition(
+            String key,
+            String email,
+            String firstName,
+            String lastName) {
+    }
+}
