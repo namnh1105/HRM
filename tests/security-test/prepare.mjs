@@ -39,7 +39,7 @@ async function main() {
 
   if (config.version !== 1) throw new Error('Unsupported setup file version. Run "npm run setup" again.');
   const target = validateTarget(config.baseUrl, config.environment, config.approved);
-  console.log(`A01/A02 target: ${config.environment} ${target.origin}`);
+  console.log(`Security test target: ${config.environment} ${target.origin}`);
   const accounts = await loadGeneratedAccounts(accountsPath);
   let changed = false;
   let refreshedCount = 0;

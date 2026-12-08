@@ -2,11 +2,11 @@
   "name": "hrm-security-test",
   "version": "1.0.0",
   "private": true,
-  "description": "A01/A02 security checks for explicitly approved HRM test environments",
+  "description": "OWASP security checks for explicitly approved HRM test environments",
   "scripts": {
     "setup": "node setup.mjs",
     "pretest": "node prepare.mjs",
-    "test": "node --test --test-reporter=spec a01-access-control.test.mjs a02-cryptographic-failures.test.mjs"
+    "test": "node --test --test-reporter=spec a01-access-control.test.mjs a02-security-misconfiguration.test.mjs a03-supply-chain.test.mjs a04-cryptographic-failures.test.mjs a05-injection.test.mjs a06-insecure-design.test.mjs a07-authentication.test.mjs a08-integrity.test.mjs a09-logging.test.mjs a10-exceptional-conditions.test.mjs"
   },
   "engines": {
     "node": ">=20"

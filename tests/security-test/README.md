@@ -1,6 +1,6 @@
-# A01/A02 Security tests
+# OWASP Security tests A01-A10
 
-Bộ test độc lập, không cần cài package ngoài, chạy bằng Node.js 20+. Các request kiểm thử là GET cố định, không ghi/xóa dữ liệu.
+Bộ test độc lập, không cần cài package ngoài, chạy bằng Node.js 20+. Đa số request chỉ đọc; một số test gọi login sai hoặc gửi body không hợp lệ để xác nhận input bị từ chối, không chủ ý tạo/xóa dữ liệu.
 
 ## Tạo tài khoản kiểm thử một lần
 
@@ -54,14 +54,18 @@ Backend runtime initializer tạo `SUPER_ADMIN`, `ADMIN`, `USER`; chưa tự t�
 - Backend dùng `stores` cho branches, `work-shifts` cho shifts và `leave-requests` cho leaves. Hiện chưa có route `/api/v1/reports` hoặc `/api/v1/schedules` như workbook.
 - Nếu login trả HTTP 500, setup hiển thị `code`/`message`; kiểm tra console backend để xem stack trace. Không chia sẻ mật khẩu, token hoặc file credentials.
 
-## A02 Cryptographic Failures
+## A02-A10
 
-Mặc định `npm test` chạy cả A01 và A02. A02 gồm kiểm tra runtime:
+`npm test` chạy A01-A10:
 
-- staging bắt buộc HTTPS;
-- bearer token sai hoặc bị sửa phải trả HTTP 401;
-- phản hồi đăng nhập sai mật khẩu không có token, mật khẩu hoặc stack trace;
-- hồ sơ người dùng không trả password hoặc OAuth secret;
-- phản hồi hồ sơ nhạy cảm phải có cache policy `no-store`.
+- **A02 Misconfiguration**: actuator nhạy cảm, H2 console, file cấu hình, security headers, CORS origin lạ, TRACE và lỗi production. HTTPS chỉ được kiểm tra trên staging.
+- **A03 Supply Chain**: lockfile front-end khớp dependency manifest, pin phiên bản dependency face service, tag image không dùng `latest`, container chạy non-root. Scan CVE/SBOM, quyền CI và branch protection cần pipeline/quyền repository, chưa tự động hóa.
+- **A04 Cryptographic Failures**: TLS trên staging, API profile không trả password/token/secret; unit test AES-GCM và BCrypt tại `HRM_BE/src/test/java/com/hainam/worksphere/securitytest/A04CryptographicFailuresTest.java`.
+- **A05 Injection**: login/search/sort với input SQL-like, chỉ request đọc hoặc login sai; kiểm tra lỗi DB và mức dữ liệu trả về.
+- **A06 Insecure Design**: USER/MANAGER bị từ chối khi duyệt UUID không tồn tại; kiểm tra header rate limit bằng một lần login sai. Quy trình cần tạo/duyệt bản ghi thật không tự chạy.
+- **A07 Authentication**: so sánh lỗi login tài khoản có/không tồn tại, header/token sai, query/cookie giả và JWT payload/alg bị sửa.
+- **A08 Integrity**: body leave request enum sai kèm các trường server-owned phải bị validation chặn trước khi lưu.
+- **A09 Logging**: kiểm tra USER/MANAGER/HR không đọc được audit log. Nội dung log, cảnh báo, audit của thao tác ghi cần quyền truy cập log/hệ thống nên để kiểm tra thủ công.
+- **A10 Exceptional Conditions**: UUID sai/không tồn tại, body rỗng/JSON sai phải trả lỗi kiểm soát, không lộ stack trace.
 
-Backend unit test nằm tại `src/test/java/com/hainam/worksphere/securitytest/A02CryptographicFailuresTest.java`, kiểm tra AES-GCM dùng IV ngẫu nhiên, phát hiện tampering, từ chối key sai độ dài và BCrypt không lưu plaintext.
+Các testcase cần tạo/sửa/xóa bản ghi hợp lệ, upload video, thử nhiều lần đăng nhập để khóa tài khoản, giả lập outage PostgreSQL/Redis/face service, kiểm tra production infrastructure, browser cache hoặc log pipeline được đánh dấu thủ công và không nằm trong vòng `npm test` để tránh side effect.

@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  apiRequest,
+  config,
+  skipReason,
+} from './runtime-test-helpers.mjs';
+
+test('A07.1.1 valid and nonexistent account login failures do not reveal account existence', {
+  skip: skipReason('ADMIN'),
+}, async () => {
+  const realEmail = config.roleDetails.ADMIN?.email;
+  assert.ok(realEmail, 'Shared setup did not save the test-account email.');
+
+  const known = await apiRequest('/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: realEmail, password: 'known-account-wrong-password' },
+  });
+  const unknown = await apiRequest('/api/v1/auth/login', {
+    method: 'POST',
+    body: { email: `missing-${Date.now()}@example.invalid`, password: 'known-account-wrong-password' },
+  });
+
+  assert.equal(known.status, unknown.status, 'Login status reveals whether the account exists.');
+  assert.equal(known.json?.message, unknown.json?.message, 'Login message reveals whether the account exists.');
+  assert.ok([400, 401].includes(known.status), `Known-account login returned HTTP ${known.status}.`);
+});
+
+test('A07.2.2 invalid Authorization header formats do not authenticate', {
+  skip: skipReason(),
+}, async (t) => {
+  const authorizationValues = ['Bearer', 'Bearer abc', 'Basic abc'];
+  for (const authorization of authorizationValues) {
+    await t.test(`${authorization} is rejected`, async () => {
+      const { status } = await apiRequest('/api/v1/users/me', {
+        headers: { Authorization: authorization },
+      });
+      assert.equal(status, 401);
+    });
+  }
+});
+
+test('A07.2.3 login-looking query parameters and cookies do not authenticate', {
+  skip: skipReason(),
+}, async () => {
+  const { status } = await apiRequest('/api/v1/employees?loggedIn=true&userId=1', {
+    headers: { Cookie: 'loggedIn=true; userId=1' },
+  });
+  assert.equal(status, 401);
+});
+
+test('A07.3.2 changing JWT claims without resigning does not authenticate', {
+  skip: skipReason('USER_A'),
+}, async () => {
+  const token = config.roles.USER_A;
+  const parts = token.split('.');
+  assert.equal(parts.length, 3);
+
+  const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  payload.roles = ['ADMIN'];
+  parts[1] = Buffer.from(JSON.stringify(payload)).toString('base64url');
+
+  const { status } = await apiRequest('/api/v1/roles', {
+    headers: { Authorization: `Bearer ${parts.join('.')}` },
+  });
+  assert.equal(status, 401);
+});
+
+test('A07.3.3 unsigned JWT is rejected', {
+  skip: skipReason(),
+}, async () => {
+  const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({
+    sub: 'a07-unsigned@example.invalid',
+    exp: Math.floor(Date.now() / 1000) + 60,
+  })).toString('base64url');
+  const { status } = await apiRequest('/api/v1/users/me', {
+    headers: { Authorization: `Bearer ${header}.${payload}.` },
+  });
+  assert.equal(status, 401);
+});
