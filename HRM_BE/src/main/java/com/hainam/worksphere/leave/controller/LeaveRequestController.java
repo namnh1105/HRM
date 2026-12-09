@@ -21,11 +21,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,13 +54,15 @@ public class LeaveRequestController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all leave requests with optional status filter")
+    @Operation(summary = "Get all leave requests with optional status and date range filter")
     @RequirePermission(PermissionType.VIEW_LEAVE_REQUEST)
     public ResponseEntity<PaginatedApiResponse<LeaveRequestResponse>> getAllLeaveRequests(
             @RequestParam(required = false) LeaveRequestStatus status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<LeaveRequestResponse> response = leaveRequestService.getAllLeaveRequests(status, pageable);
+        Page<LeaveRequestResponse> response = leaveRequestService.getAllLeaveRequests(status, startDate, endDate, pageable);
         return ResponseEntity.ok(PaginatedApiResponse.success(response));
     }
 

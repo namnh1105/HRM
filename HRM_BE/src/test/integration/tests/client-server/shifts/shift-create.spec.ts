@@ -69,7 +69,7 @@ test.describe('TC05.1 - Thiết lập cấu hình khung ca làm việc', () => {
     ]);
 
     expect([400, 409]).toContain(res.status());
-    await shiftPage.toast.expectVisible(MESSAGES.toast.failed);
+    await shiftPage.toast.expectErrorVisible();
   });
 
   test('TC05.1.4 - Cập nhật thông tin ca làm việc thành công', async ({ page, shiftPage }) => {

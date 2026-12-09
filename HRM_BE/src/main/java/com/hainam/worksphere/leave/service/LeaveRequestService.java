@@ -107,12 +107,17 @@ public class LeaveRequestService {
             String title = request.getApproved() ? "Leave Request Approved" : "Leave Request Rejected";
             String approverName = approver.getFullName();
             
+            String message = String.format("Your leave request for %s to %s has been %s by %s.",
+                    saved.getStartDate(), saved.getEndDate(), request.getApproved() ? "approved" : "rejected", approverName);
+            if (!request.getApproved() && request.getComment() != null && !request.getComment().isBlank()) {
+                message = message + " Reason: " + request.getComment().trim();
+            }
+
             notificationService.sendNotification(
                 saved.getEmployee().getUser().getId(),
                 notifType,
                 title,
-                String.format("Your leave request for %s to %s has been %s by %s.", 
-                    saved.getStartDate(), saved.getEndDate(), request.getApproved() ? "approved" : "rejected", approverName)
+                message
             );
         }
 
@@ -164,6 +169,19 @@ public class LeaveRequestService {
     }
 
     public Page<LeaveRequestResponse> getAllLeaveRequests(LeaveRequestStatus status, Pageable pageable) {
+        return getAllLeaveRequests(status, null, null, pageable);
+    }
+
+    public Page<LeaveRequestResponse> getAllLeaveRequests(
+            LeaveRequestStatus status,
+            LocalDate startDate,
+            LocalDate endDate,
+            Pageable pageable
+    ) {
+        if (startDate != null && endDate != null) {
+            return leaveRequestRepository.findActiveByStatusAndDateRange(status, startDate, endDate, pageable)
+                    .map(leaveRequestMapper::toLeaveRequestResponse);
+        }
         if (status != null) {
             return leaveRequestRepository.findActiveByStatus(status, pageable)
                     .map(leaveRequestMapper::toLeaveRequestResponse);

@@ -148,6 +148,9 @@ export default function PayrollsPage() {
                                     const [y, m] = value.split('-');
                                     setYear(Number(y));
                                     setMonth(Number(m));
+                                } else {
+                                    setYear(0);
+                                    setMonth(0);
                                 }
                             }}
                             style={{ width: 170 }}

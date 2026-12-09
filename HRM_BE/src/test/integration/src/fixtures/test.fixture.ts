@@ -55,7 +55,8 @@ export const test = base.extend<IntegrationFixtures>({
 /**
  * Fixture đã nạp sẵn phiên HR (.auth/hr.json) + toàn bộ API Clients & Page Objects.
  */
-export const hrTest = test.extend({});
-hrTest.use({ storageState: path.join(__dirname, '../../.auth/hr.json') });
+export const hrTest = test.extend({
+  storageState: path.join(__dirname, '../../.auth/hr.json'),
+});
 
 export { expect };

@@ -22,9 +22,19 @@ export class EmployeeApi {
   }
 
   async create(token: string, payload: CreateEmployeePayload) {
-    return this.request.post(ENDPOINTS.employees.hrCreate, {
+    const parts = (payload.fullName || 'Test User').trim().split(/\s+/);
+    const firstName = parts[0] || 'Test';
+    const lastName = parts.slice(1).join(' ') || 'User';
+    const employeeCode = `IT${Date.now().toString().slice(-8)}`;
+    return this.request.post(ENDPOINTS.employees.base, {
       headers: authHeaders(token),
-      data: { employmentStatus: 'ACTIVE', ...payload },
+      data: {
+        employeeCode,
+        firstName,
+        lastName,
+        email: payload.email,
+        phone: payload.phone,
+      },
     });
   }
 

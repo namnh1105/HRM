@@ -9,6 +9,7 @@ export class PayrollApi {
   async autoGenerate(token: string, payload: AutoGeneratePayrollPayload) {
     return this.request.post(ENDPOINTS.payrolls.autoGenerate, {
       headers: authHeaders(token),
+      timeout: 30_000,
       data: {
         latePenaltyPerShift: 0,
         latePenaltyPerHour: 0,

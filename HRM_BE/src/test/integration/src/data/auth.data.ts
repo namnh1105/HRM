@@ -11,6 +11,14 @@ export const TEST_ACCOUNTS = {
     email: process.env.EMP_EMAIL || 'tester2@worksphere.com',
     password: process.env.EMP_PASSWORD || '123456789',
   },
+  employeeNoShift: {
+    email: process.env.EMP_NO_SHIFT_EMAIL || process.env.EMP_EMAIL || 'tester2@worksphere.com',
+    password: process.env.EMP_NO_SHIFT_PASSWORD || process.env.EMP_PASSWORD || '123456789',
+  },
+  employeeLate: {
+    email: process.env.EMP_LATE_EMAIL || process.env.EMP_EMAIL || 'tester2@worksphere.com',
+    password: process.env.EMP_LATE_PASSWORD || process.env.EMP_PASSWORD || '123456789',
+  },
   locked: {
     email: process.env.LOCKED_EMAIL || 'locked_user@hrm.com',
     password: process.env.LOCKED_PASSWORD || 'Password@123',

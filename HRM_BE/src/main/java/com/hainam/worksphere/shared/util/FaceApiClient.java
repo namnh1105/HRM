@@ -2,6 +2,7 @@ package com.hainam.worksphere.shared.util;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hainam.worksphere.shared.exception.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -68,17 +69,26 @@ public class FaceApiClient {
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
                 JsonNode root = objectMapper.readTree(response.getBody());
+                if (!root.path("success").asBoolean(true)) {
+                    String errMsg = root.path("message").asText("");
+                    if (errMsg.contains("Không tìm thấy khuôn mặt") || errMsg.contains("giải mã ảnh")) {
+                        throw new ValidationException("Không nhận diện được khuôn mặt hợp lệ, vui lòng chụp lại rõ nét");
+                    }
+                    return false;
+                }
                 JsonNode data = root.path("data");
                 return data.path("matched").asBoolean(false);
             }
 
             return false;
+        } catch (ValidationException e) {
+            throw e;
         } catch (RestClientException e) {
             log.error("Failed to call face verification API: {}", e.getMessage());
             throw new RuntimeException("Không thể kết nối đến dịch vụ nhận diện khuôn mặt", e);
         } catch (IOException e) {
             log.error("Failed to read photo file: {}", e.getMessage());
-            throw new RuntimeException("Không thể đọc file ảnh khuôn mặt", e);
+            throw new ValidationException("Không thể đọc file ảnh khuôn mặt");
         }
     }
 

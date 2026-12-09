@@ -6,6 +6,7 @@ test.describe('TC06.4 - Lọc và theo dõi trạng thái đơn nghỉ phép', (
       page.waitForResponse(
         (r) =>
           r.url().includes('/api/v1/leave-requests') &&
+          !r.url().includes('/stats') &&
           r.request().method() === 'GET' &&
           r.status() === 200
       ),

@@ -80,10 +80,12 @@ export default function AttendancesPage() {
     const attendances: AttendanceRow[] = (attendanceData as any)?.data ?? [];
 
     const { data: approvedLeavesData } = useGetLeaveRequestsQuery(
-        { page: 0, size: 1000, status: 'APPROVED' },
-        { skip: !storeId }
+        { page: 0, size: 1000, status: 'APPROVED', startDate, endDate },
+        { skip: !storeId || !startDate || !endDate, refetchOnMountOrArgChange: true }
     );
-    const approvedLeaves: any[] = (approvedLeavesData as any)?.data ?? [];
+    const approvedLeaves: any[] = Array.isArray((approvedLeavesData as any)?.data)
+        ? (approvedLeavesData as any).data
+        : (approvedLeavesData as any)?.data?.content ?? [];
 
     const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 

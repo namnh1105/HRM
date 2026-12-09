@@ -19,9 +19,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -98,7 +100,7 @@ public class EmployeeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Employee created successfully", response));
     }
 
-    @PutMapping("/{employeeId}")
+    @PutMapping(value = "/{employeeId}", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Update employee")
     @RequirePermission(PermissionType.UPDATE_EMPLOYEE)
     public ResponseEntity<ApiResponse<EmployeeResponse>> updateEmployee(
@@ -108,6 +110,18 @@ public class EmployeeController {
     ) {
         EmployeeResponse response = employeeService.updateEmployee(employeeId, request, userPrincipal.getId());
         return ResponseEntity.ok(ApiResponse.success("Employee updated successfully", response));
+    }
+
+    @PutMapping(value = "/{employeeId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload employee portrait / avatar via multipart")
+    @RequirePermission(PermissionType.UPDATE_EMPLOYEE)
+    public ResponseEntity<ApiResponse<EmployeeResponse>> updateEmployeeAvatar(
+            @PathVariable UUID employeeId,
+            @RequestPart("file") MultipartFile file,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
+    ) {
+        EmployeeResponse response = employeeService.updateEmployeeAvatar(employeeId, file, userPrincipal.getId());
+        return ResponseEntity.ok(ApiResponse.success("Employee portrait updated successfully", response));
     }
 
     @DeleteMapping("/{employeeId}")

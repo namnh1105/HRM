@@ -61,6 +61,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     Page<Employee> searchActive(@Param("keyword") String keyword, Pageable pageable);
 
     long countByIsDeletedFalse();
+    long countByDepartmentIdAndIsDeletedFalse(UUID departmentId);
     long countByEmploymentStatusAndIsDeletedFalse(EmploymentStatus status);
     long countByIsDeletedTrue();
 }

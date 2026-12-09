@@ -33,10 +33,11 @@ export const authApi = baseApi.injectEndpoints({
             }),
         }),
 
-        logout: builder.mutation<ApiResponse<null>, void>({
-            query: () => ({
+        logout: builder.mutation<ApiResponse<null>, { refreshToken?: string } | void>({
+            query: (body) => ({
                 url: 'auth/logout',
                 method: 'POST',
+                body: body ?? {},
             }),
         }),
     }),

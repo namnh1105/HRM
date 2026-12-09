@@ -6,6 +6,7 @@ test.describe('TC04.4 - Lọc, tra cứu & Xóa mềm hợp đồng lao động'
       page.waitForResponse(
         (r) =>
           r.url().includes('/api/v1/contracts') &&
+          !r.url().includes('/stats') &&
           r.request().method() === 'GET' &&
           r.status() === 200
       ),

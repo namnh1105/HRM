@@ -78,6 +78,11 @@ tasks.named('test') {
     useJUnitPlatform()
     // Exclude integration tests from regular test runs unless explicitly enabled
     systemProperty 'integration.tests.enabled', System.getProperty('integration.tests.enabled', 'false')
+    def dockerApiVer = System.getenv('DOCKER_API_VERSION') ?: System.getProperty('api.version')
+    if (dockerApiVer) {
+        systemProperty 'api.version', dockerApiVer
+        environment 'DOCKER_API_VERSION', dockerApiVer
+    }
 }
 
 // Task to run integration tests
