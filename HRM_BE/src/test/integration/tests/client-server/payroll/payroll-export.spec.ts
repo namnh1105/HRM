@@ -16,17 +16,28 @@ test.describe('TC07.4 - Tra cứu phiếu lương cá nhân & Xóa mềm bảng 
 
   test('TC07.4.2 - Xóa mềm bản ghi bảng lương ở trạng thái Nháp', async ({
     authApi,
+    employeeApi,
     payrollApi,
   }) => {
     const { accessToken } = await authApi.login('hr');
-    const listRes = await payrollApi.getByMonthYear(accessToken, PAYROLL_DATA.month, PAYROLL_DATA.year);
-    const draft = ((await listRes.json()).data ?? []).find((p: any) => p.status === 'DRAFT');
+    const { payroll: draft, createdEmployeeId } = await payrollApi.ensureDraft(
+      accessToken,
+      employeeApi,
+      PAYROLL_DATA.month,
+      PAYROLL_DATA.year
+    );
 
-    test.skip(!draft, 'Không có bảng lương DRAFT nào để test xóa mềm');
+    expect(draft, 'Không tạo/tìm được bảng lương DRAFT để test xóa mềm').toBeTruthy();
 
-    const delRes = await payrollApi.delete(accessToken, draft.id);
-    expect(delRes.status()).toBe(200);
-    const body = await delRes.json();
-    expect(body.message || '').toMatch(/deleted successfully|thành công/i);
+    try {
+      const delRes = await payrollApi.delete(accessToken, draft.id);
+      expect(delRes.status()).toBe(200);
+      const body = await delRes.json();
+      expect(body.message || '').toMatch(/deleted successfully|thành công/i);
+    } finally {
+      if (createdEmployeeId) {
+        await employeeApi.delete(accessToken, createdEmployeeId).catch(() => {});
+      }
+    }
   });
 });
