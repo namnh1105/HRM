@@ -1,18 +1,7 @@
-// Mock React Native modules that use native code
-jest.mock('react-native', () => {
-  const RN = jest.requireActual('react-native');
-  return {
-    ...RN,
-    Alert: {
-      alert: jest.fn(),
-    },
-    Share: {
-      share: jest.fn(() => Promise.resolve({ action: 'sharedAction' })),
-      sharedAction: 'sharedAction',
-      dismissedAction: 'dismissedAction',
-    },
-  };
-});
+// Mock React Native Alert & Share without spreading lazy TurboModule getters (RN 0.81+)
+import { Alert, Share } from 'react-native';
+jest.spyOn(Alert, 'alert').mockImplementation(jest.fn());
+jest.spyOn(Share, 'share').mockImplementation(jest.fn(() => Promise.resolve({ action: 'sharedAction' })));
 
 // Mock AsyncStorage
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -85,6 +74,29 @@ jest.mock('expo-constants', () => ({
         apiBaseUrl: 'http://localhost:3000/api/v1',
       },
     },
+  },
+}));
+
+// Mock expo-secure-store
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(() => Promise.resolve('mock-jwt-token')),
+  setItemAsync: jest.fn(() => Promise.resolve()),
+  deleteItemAsync: jest.fn(() => Promise.resolve()),
+}));
+
+// Mock expo-camera
+jest.mock('expo-camera', () => ({
+  CameraView: 'CameraView',
+  useCameraPermissions: jest.fn(() => [{ granted: true }, jest.fn()]),
+  useMicrophonePermissions: jest.fn(() => [{ granted: true }, jest.fn()]),
+}));
+
+// Mock react-native-toast-message
+jest.mock('react-native-toast-message', () => ({
+  __esModule: true,
+  default: {
+    show: jest.fn(),
+    hide: jest.fn(),
   },
 }));
 
