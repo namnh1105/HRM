@@ -48,7 +48,7 @@ jobs:
         run: ./gradlew test --no-daemon
         env:
           SPRING_PROFILES_ACTIVE: test
-          JWT_SECRET: test-secret-key-for-ci-testing-purposes-only-32chars
+          JWT_SECRET: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
           JWT_ACCESS_TOKEN_EXPIRATION: 3600000
           GOOGLE_OAUTH2_CLIENT_ID: test-client-id
           GOOGLE_OAUTH2_CLIENT_SECRET: test-client-secret

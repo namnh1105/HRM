@@ -180,12 +180,13 @@ public class FaceApiClient {
      * Get the status of a face registration job.
      */
     @SuppressWarnings("unchecked")
-    public Map<String, Object> getRegistrationJobStatus(String jobId) {
+    public Map<String, Object> getRegistrationJobStatus(String jobId, String employeeId) {
         try {
             ResponseEntity<String> response = restTemplate.getForEntity(
-                    baseUrl + "/face/register/status/{jobId}",
+                    baseUrl + "/face/register/status/{jobId}?employee_id={employeeId}",
                     String.class,
-                    jobId
+                    jobId,
+                    employeeId
             );
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {

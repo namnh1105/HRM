@@ -28,6 +28,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +54,13 @@ public class EmployeeService {
         return employeeMapper.toEmployeeResponse(employee);
     }
 
+    @Transactional(readOnly = true)
+    public EmployeeResponse getEmployeeByIdForManager(UUID employeeId, UUID managerId) {
+        Employee employee = employeeRepository.findActiveByIdAndDepartmentManagerId(employeeId, managerId)
+                .orElseThrow(() -> new AccessDeniedException("Employee is outside your managed departments"));
+        return employeeMapper.toEmployeeResponse(employee);
+    }
+
     public EmployeeResponse getEmployeeByUserId(UUID userId) {
         Employee employee = employeeRepository.findActiveByUserId(userId)
                 .orElseThrow(() -> EmployeeNotFoundException.byUserId(userId.toString()));
@@ -64,8 +72,27 @@ public class EmployeeService {
                 .map(employeeMapper::toEmployeeResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Page<EmployeeResponse> getActiveEmployeesForManager(UUID managerId, Pageable pageable) {
+        return employeeRepository.findActiveByDepartmentManagerId(managerId, pageable)
+                .map(employeeMapper::toEmployeeResponse);
+    }
+
     public Page<EmployeeResponse> getEmployeesByDepartment(UUID departmentId, Pageable pageable) {
         return employeeRepository.findActiveByDepartmentId(departmentId, pageable)
+                .map(employeeMapper::toEmployeeResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<EmployeeResponse> getEmployeesByDepartmentForManager(
+            UUID departmentId, UUID managerId, Pageable pageable
+    ) {
+        boolean managesDepartment = departmentRepository.findActiveByManagerId(managerId).stream()
+                .anyMatch(department -> department.getId().equals(departmentId));
+        if (!managesDepartment) {
+            throw new AccessDeniedException("Department is outside your management scope");
+        }
+        return employeeRepository.findActiveByDepartmentIdAndManagerId(departmentId, managerId, pageable)
                 .map(employeeMapper::toEmployeeResponse);
     }
 
@@ -74,8 +101,26 @@ public class EmployeeService {
                 .map(employeeMapper::toEmployeeResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Page<EmployeeResponse> getEmployeesByStoreForManager(UUID storeId, UUID managerId, Pageable pageable) {
+        boolean managesStore = departmentRepository.findActiveByManagerId(managerId).stream()
+                .anyMatch(department -> department.getStore() != null
+                        && department.getStore().getId().equals(storeId));
+        if (!managesStore) {
+            throw new AccessDeniedException("Store is outside your management scope");
+        }
+        return employeeRepository.findActiveByDepartmentStoreIdAndManagerId(storeId, managerId, pageable)
+                .map(employeeMapper::toEmployeeResponse);
+    }
+
     public Page<EmployeeResponse> searchEmployees(String keyword, Pageable pageable) {
         return employeeRepository.searchActive(keyword, pageable)
+                .map(employeeMapper::toEmployeeResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<EmployeeResponse> searchEmployeesForManager(String keyword, UUID managerId, Pageable pageable) {
+        return employeeRepository.searchActiveByDepartmentManagerId(keyword, managerId, pageable)
                 .map(employeeMapper::toEmployeeResponse);
     }
 
@@ -224,6 +269,23 @@ public class EmployeeService {
                 .inactive(employeeRepository.countByEmploymentStatusAndIsDeletedFalse(EmploymentStatus.ON_LEAVE) +
                         employeeRepository.countByEmploymentStatusAndIsDeletedFalse(EmploymentStatus.PROBATION))
                 .deleted(terminated + resigned + softDeleted)
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public ResourceStatsResponse getEmployeeStatsForManager(UUID managerId) {
+        long total = employeeRepository.countActiveByDepartmentManagerId(managerId);
+        long active = employeeRepository.countActiveByDepartmentManagerIdAndEmploymentStatus(
+                managerId, EmploymentStatus.ACTIVE);
+        long inactive = employeeRepository.countActiveByDepartmentManagerIdAndEmploymentStatus(
+                managerId, EmploymentStatus.ON_LEAVE)
+                + employeeRepository.countActiveByDepartmentManagerIdAndEmploymentStatus(
+                managerId, EmploymentStatus.PROBATION);
+        return ResourceStatsResponse.builder()
+                .total(total)
+                .active(active)
+                .inactive(inactive)
+                .deleted(0)
                 .build();
     }
 }

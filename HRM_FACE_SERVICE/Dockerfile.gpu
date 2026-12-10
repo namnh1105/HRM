@@ -42,26 +42,9 @@ RUN mkdir -p /opt/faceapi/logs && \
 WORKDIR /opt/faceapi
 
 # Install Python dependencies
-COPY requirements.txt .
+COPY requirements-gpu.txt .
 RUN pip install --no-cache-dir \
-    fastapi \
-    uvicorn[standard] \
-    sqlalchemy[asyncio] \
-    asyncpg \
-    pydantic[email] \
-    pydantic-settings \
-    python-multipart \
-    opencv-python-headless \
-    numpy \
-    geopy \
-    insightface \
-    onnxruntime-gpu \
-    redis \
-    psycopg2-binary \
-    tzdata
-
-# Install FAISS GPU
-RUN pip install --no-cache-dir faiss-gpu
+    -r requirements-gpu.txt
 
 # Copy application code
 COPY --chown=faceapi:faceapi . .

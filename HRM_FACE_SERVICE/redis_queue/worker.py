@@ -46,13 +46,14 @@ def process_job(job_data: dict):
 
     print(f"[Worker] Đang xử lý job {job_id} (type: {task_type})")
 
-    update_job_status(job_id, STATUS_PROCESSING)
+    employee_id = task.get("employee_id")
+    update_job_status(job_id, STATUS_PROCESSING, employee_id=employee_id)
 
     handler = JOB_HANDLERS.get(task_type)
     if handler is None:
         error_msg = f"Không tìm thấy handler cho task type: {task_type}"
         print(f"[Worker] {error_msg}")
-        update_job_status(job_id, STATUS_FAILED, {"error": error_msg})
+        update_job_status(job_id, STATUS_FAILED, {"error": error_msg}, employee_id=employee_id)
         return
 
     try:
@@ -60,15 +61,15 @@ def process_job(job_data: dict):
 
         if "error" in result:
             print(f"[Worker] Job {job_id} thất bại: {result['error']}")
-            update_job_status(job_id, STATUS_FAILED, result)
+            update_job_status(job_id, STATUS_FAILED, result, employee_id=employee_id)
         else:
             print(f"[Worker] Job {job_id} hoàn thành thành công")
-            update_job_status(job_id, STATUS_COMPLETED, result)
+            update_job_status(job_id, STATUS_COMPLETED, result, employee_id=employee_id)
 
     except Exception as e:
         error_msg = f"Lỗi không mong đợi khi xử lý job: {str(e)}"
         print(f"[Worker] {error_msg}")
-        update_job_status(job_id, STATUS_FAILED, {"error": error_msg})
+        update_job_status(job_id, STATUS_FAILED, {"error": error_msg}, employee_id=employee_id)
 
 
 def _worker_loop(queues: list[str], poll_interval: int = 1):

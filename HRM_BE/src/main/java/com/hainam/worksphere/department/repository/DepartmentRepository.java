@@ -28,7 +28,7 @@ public interface DepartmentRepository extends JpaRepository<Department, UUID> {
     @Query("SELECT d FROM Department d WHERE d.parentDepartment.id = :parentId AND d.isDeleted = false")
     List<Department> findActiveByParentDepartmentId(@Param("parentId") UUID parentId);
 
-    @Query("SELECT d FROM Department d WHERE d.manager.id = :managerId AND d.isDeleted = false")
+    @Query("SELECT d FROM Department d WHERE d.manager.id = :managerId AND d.isActive = true AND d.isDeleted = false")
     List<Department> findActiveByManagerId(@Param("managerId") UUID managerId);
 
     @Query("SELECT d FROM Department d WHERE d.isActive = true AND d.isDeleted = false")

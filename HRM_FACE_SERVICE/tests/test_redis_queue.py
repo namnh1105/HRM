@@ -61,6 +61,19 @@ class TestEnqueueTask:
         status_data = json.loads(set_args[0][1])
         assert status_data["status"] == "pending"
 
+    @patch("redis_queue.queue.get_redis_client")
+    def test_face_registration_status_is_bound_to_employee(self, mock_get_client):
+        from redis_queue.queue import enqueue_face_registration, JOB_STATUS_PREFIX
+
+        mock_client = MagicMock()
+        mock_get_client.return_value = mock_client
+
+        job_id = enqueue_face_registration("emp-1", "video.mp4")
+
+        status_data = json.loads(mock_client.set.call_args[0][1])
+        assert mock_client.set.call_args[0][0] == f"{JOB_STATUS_PREFIX}{job_id}"
+        assert status_data["employee_id"] == "emp-1"
+
 
 class TestDequeueTask:
     """Test dequeue_task() lấy job từ Redis queue."""
@@ -225,6 +238,16 @@ class TestGetQueueLength:
         assert result == 0
 
 
+class TestFaceRegistrationStatusAccess:
+    def test_registration_status_is_hidden_from_other_employees(self):
+        from redis_queue.queue import is_job_owned_by_employee
+
+        status = {"employee_id": "emp-1", "status": "pending"}
+        assert is_job_owned_by_employee(status, "emp-1")
+        assert not is_job_owned_by_employee(status, "emp-2")
+        assert not is_job_owned_by_employee(None, "emp-1")
+
+
 # ===================== Worker tests =====================
 
 
@@ -238,15 +261,17 @@ class TestProcessJob:
 
         job_data = {
             "job_id": "job-1",
-            "task": {"type": "test_type", "data": "hello"},
+            "task": {"type": "test_type", "data": "hello", "employee_id": "emp-1"},
         }
         process_job(job_data)
 
         # Should update to processing then completed
         calls = mock_update_status.call_args_list
         assert calls[0][0] == ("job-1", "processing")
+        assert calls[0][1]["employee_id"] == "emp-1"
         assert calls[1][0][0] == "job-1"
         assert calls[1][0][1] == "completed"
+        assert calls[1][1]["employee_id"] == "emp-1"
 
     @patch("redis_queue.worker.update_job_status")
     @patch("redis_queue.worker.JOB_HANDLERS", {"test_type": MagicMock(return_value={"error": "something broke"})})

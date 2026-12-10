@@ -13,6 +13,8 @@ import com.hainam.worksphere.authorization.repository.RoleRepository;
 import com.hainam.worksphere.authorization.repository.UserRoleRepository;
 import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
+import com.hainam.worksphere.department.domain.Department;
+import com.hainam.worksphere.department.repository.DepartmentRepository;
 import com.hainam.worksphere.shared.constant.PermissionType;
 import com.hainam.worksphere.user.domain.User;
 import com.hainam.worksphere.user.repository.UserRepository;
@@ -58,20 +60,54 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
 
     private static final List<String> HR_PERMISSIONS = List.of(
             PermissionType.VIEW_EMPLOYEE,
+            PermissionType.CREATE_EMPLOYEE,
+            PermissionType.UPDATE_EMPLOYEE,
+            PermissionType.DELETE_EMPLOYEE,
+            PermissionType.CREATE_STORE,
+            PermissionType.UPDATE_STORE,
+            PermissionType.DELETE_STORE,
             PermissionType.VIEW_STORE,
             PermissionType.VIEW_ATTENDANCE,
+            PermissionType.VIEW_OWN_ATTENDANCE,
+            PermissionType.CREATE_ATTENDANCE,
+            PermissionType.UPDATE_ATTENDANCE,
+            PermissionType.DELETE_ATTENDANCE,
             PermissionType.VIEW_WORK_SHIFT,
+            PermissionType.CREATE_WORK_SHIFT,
+            PermissionType.UPDATE_WORK_SHIFT,
+            PermissionType.DELETE_WORK_SHIFT,
+            PermissionType.VIEW_EMPLOYEE_WORK_SHIFT,
+            PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT,
             PermissionType.VIEW_CONTRACT,
+            PermissionType.CREATE_CONTRACT,
+            PermissionType.UPDATE_CONTRACT,
+            PermissionType.DELETE_CONTRACT,
             PermissionType.VIEW_PAYROLL,
+            PermissionType.CREATE_PAYROLL,
+            PermissionType.UPDATE_PAYROLL,
+            PermissionType.DELETE_PAYROLL,
             PermissionType.VIEW_LEAVE_REQUEST,
+            PermissionType.VIEW_OWN_LEAVE_REQUEST,
+            PermissionType.CREATE_LEAVE_REQUEST,
             PermissionType.APPROVE_LEAVE_REQUEST,
-            PermissionType.VIEW_PROFILE
+            PermissionType.VIEW_OWN_WORK_SHIFT,
+            PermissionType.VIEW_PROFILE,
+            PermissionType.UPDATE_PROFILE
     );
 
     private static final List<String> MANAGER_PERMISSIONS = List.of(
             PermissionType.VIEW_EMPLOYEE,
-            PermissionType.VIEW_ATTENDANCE,
-            PermissionType.VIEW_PROFILE
+            PermissionType.VIEW_OWN_ATTENDANCE,
+            PermissionType.CREATE_ATTENDANCE,
+            PermissionType.UPDATE_ATTENDANCE,
+            PermissionType.VIEW_OWN_LEAVE_REQUEST,
+            PermissionType.CREATE_LEAVE_REQUEST,
+            PermissionType.VIEW_OWN_WORK_SHIFT,
+            PermissionType.VIEW_EMPLOYEE_WORK_SHIFT,
+            PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT,
+            PermissionType.VIEW_REPORT,
+            PermissionType.VIEW_PROFILE,
+            PermissionType.UPDATE_PROFILE
     );
 
     private final Environment environment;
@@ -79,6 +115,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
+    private final DepartmentRepository departmentRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
     private final RolePermissionRepository rolePermissionRepository;
@@ -118,6 +155,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
             seedAccount(account, credentials.path("accounts").path(account.key()).path("password").asText(),
                     assignedRoles.get(account.key()));
         }
+        assignManagerScope();
 
         log.info("A01 local security test accounts are ready. Credentials file: {}", credentialsPath);
     }
@@ -315,6 +353,56 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
             assignment.setIsActive(true);
             userRoleRepository.save(assignment);
         }
+    }
+
+    private void assignManagerScope() {
+        Employee manager = findSeededEmployee("MANAGER");
+        Department managedDepartment = findOrCreateTestDepartment("A01-MANAGED", manager);
+        Department outsideDepartment = findOrCreateTestDepartment("A01-OUTSIDE", null);
+
+        Employee userA = findSeededEmployee("USER_A");
+        userA.setDepartment(managedDepartment);
+        employeeRepository.save(userA);
+
+        Employee userB = findSeededEmployee("USER_B");
+        userB.setDepartment(outsideDepartment);
+        employeeRepository.save(userB);
+    }
+
+    private Employee findSeededEmployee(String accountKey) {
+        AccountDefinition account = ACCOUNTS.stream()
+                .filter(candidate -> candidate.key().equals(accountKey))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Unknown A01 account: " + accountKey));
+        User user = userRepository.findByEmail(account.email())
+                .orElseThrow(() -> new IllegalStateException("Seeded A01 account is missing: " + accountKey));
+        return employeeRepository.findActiveByUserId(user.getId())
+                .orElseThrow(() -> new IllegalStateException("Seeded A01 employee is missing: " + accountKey));
+    }
+
+    private Department findOrCreateTestDepartment(String code, Employee manager) {
+        Department department = departmentRepository.findActiveByCode(code).orElse(null);
+        if (department == null) {
+            department = departmentRepository.save(Department.builder()
+                    .name(code)
+                    .code(code)
+                    .manager(manager)
+                    .isActive(true)
+                    .isDeleted(false)
+                    .build());
+        } else {
+            if (!Boolean.TRUE.equals(department.getIsActive())) {
+                throw new IllegalStateException("Reserved A01 department is inactive: " + code);
+            }
+            java.util.UUID expectedManagerId = manager != null ? manager.getId() : null;
+            java.util.UUID currentManagerId = department.getManager() != null
+                    ? department.getManager().getId()
+                    : null;
+            if (!java.util.Objects.equals(expectedManagerId, currentManagerId)) {
+                throw new IllegalStateException("Reserved A01 department has an unexpected manager: " + code);
+            }
+        }
+        return department;
     }
 
     private String generatePassword() {

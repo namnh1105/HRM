@@ -48,10 +48,10 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
     List<Role> findByIsDeletedFalse();
     Page<Role> findByIsDeletedFalse(Pageable pageable);
 
-    @Query("SELECT COUNT(ur) > 0 FROM UserRole ur WHERE ur.userId = :userId AND ur.role.id = :roleId AND ur.isActive = true")
+    @Query("SELECT COUNT(ur) > 0 FROM UserRole ur WHERE ur.userId = :userId AND ur.role.id = :roleId AND ur.isActive = true AND ur.role.isActive = true AND ur.role.isDeleted = false")
     boolean userHasRole(@Param("userId") UUID userId, @Param("roleId") UUID roleId);
 
-    @Query("SELECT COUNT(ur) > 0 FROM UserRole ur WHERE ur.userId = :userId AND ur.role.code = :roleCode AND ur.isActive = true")
+    @Query("SELECT COUNT(ur) > 0 FROM UserRole ur WHERE ur.userId = :userId AND ur.role.code = :roleCode AND ur.isActive = true AND ur.role.isActive = true AND ur.role.isDeleted = false")
     boolean userHasRoleByCode(@Param("userId") UUID userId, @Param("roleCode") String roleCode);
 
     long countByIsDeletedFalse();

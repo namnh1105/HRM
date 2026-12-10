@@ -1,27 +1,27 @@
 # Face Recognition Attendance API Dependencies (GPU version)
 
 # Core dependencies
-fastapi
-uvicorn[standard]
-sqlalchemy[asyncio]
-asyncpg
-pydantic[email]
-pydantic-settings
-python-multipart
-tzdata
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+pydantic[email]==2.10.4
+pydantic-settings==2.7.0
+python-multipart==0.0.20
+tzdata==2024.2
 
 # Face recognition (GPU)
-insightface
-opencv-python-headless
-numpy
-onnxruntime-gpu
+insightface==0.7.3
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+onnxruntime-gpu==1.20.2
 
-# FAISS for vector similarity search (GPU)
-faiss-gpu
+# FAISS GPU wheels are not published for this deployment; use the pinned CPU backend.
+faiss-cpu==1.9.0.post1
 
 # Redis queue
-redis
-psycopg2-binary
+redis==5.2.1
+psycopg2-binary==2.9.10
 
 # Geolocation
-geopy
+geopy==2.4.1

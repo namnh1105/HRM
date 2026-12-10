@@ -15,6 +15,7 @@ import com.hainam.worksphere.leave.repository.LeaveRequestRepository;
 import com.hainam.worksphere.shared.exception.EmployeeNotFoundException;
 import com.hainam.worksphere.shared.exception.LeaveRequestNotFoundException;
 import com.hainam.worksphere.shared.exception.ValidationException;
+import com.hainam.worksphere.user.domain.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -238,6 +239,37 @@ class LeaveRequestServiceTest extends BaseUnitTest {
 
         verify(leaveRequestRepository).findActiveById(leaveRequestId);
         verify(employeeRepository, never()).findActiveById(any(UUID.class));
+    }
+
+    @Test
+    @DisplayName("Should not allow employees to view another employee's leave request")
+    void shouldDenyAnotherUsersLeaveRequest() {
+        UUID ownerId = UUID.randomUUID();
+        testEmployee.setUser(User.builder().id(ownerId).build());
+        when(leaveRequestRepository.findActiveById(leaveRequestId)).thenReturn(Optional.of(testLeaveRequest));
+
+        assertThatThrownBy(() -> leaveRequestService.getLeaveRequestByIdForUser(
+                leaveRequestId, UUID.randomUUID(), false))
+                .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+
+        verify(leaveRequestMapper, never()).toLeaveRequestResponse(any(LeaveRequest.class));
+    }
+
+    @Test
+    @DisplayName("Should not allow an employee to approve their own leave request")
+    void shouldDenySelfApproval() {
+        when(leaveRequestRepository.findActiveById(leaveRequestId)).thenReturn(Optional.of(testLeaveRequest));
+        when(employeeRepository.findActiveById(employeeId)).thenReturn(Optional.of(testEmployee));
+        ApproveLeaveRequestDto request = ApproveLeaveRequestDto.builder()
+                .approved(true)
+                .comment("Self approval")
+                .build();
+
+        assertThatThrownBy(() -> leaveRequestService.approveLeaveRequest(leaveRequestId, employeeId, request))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("cannot approve your own");
+
+        verify(leaveRequestRepository, never()).save(any(LeaveRequest.class));
         verify(leaveRequestRepository, never()).save(any(LeaveRequest.class));
     }
 

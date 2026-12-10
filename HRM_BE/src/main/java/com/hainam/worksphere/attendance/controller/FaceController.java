@@ -31,7 +31,7 @@ public class FaceController {
 
     @GetMapping("/status")
     @Operation(summary = "Get current employee's face registration status")
-    @RequirePermission(PermissionType.VIEW_ATTENDANCE)
+    @RequirePermission(PermissionType.VIEW_OWN_ATTENDANCE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> getFaceStatus(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
@@ -54,11 +54,13 @@ public class FaceController {
 
     @GetMapping("/register/status/{jobId}")
     @Operation(summary = "Get face registration job status")
-    @RequirePermission(PermissionType.VIEW_ATTENDANCE)
+    @RequirePermission(PermissionType.VIEW_OWN_ATTENDANCE)
     public ResponseEntity<ApiResponse<Map<String, Object>>> getRegistrationJobStatus(
-            @PathVariable String jobId
+            @PathVariable String jobId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        Map<String, Object> status = faceApiClient.getRegistrationJobStatus(jobId);
+        EmployeeResponse employee = employeeService.getEmployeeByUserId(userPrincipal.getId());
+        Map<String, Object> status = faceApiClient.getRegistrationJobStatus(jobId, employee.getId().toString());
         return ResponseEntity.ok(ApiResponse.success(status));
     }
 }

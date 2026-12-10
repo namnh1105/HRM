@@ -84,14 +84,14 @@ public class AuthenticationService {
         UserPrincipal userPrincipal = UserPrincipal.create(savedUser, userRoles, userPermissions);
 
         String accessToken = jwtUtil.generateAccessToken(userPrincipal);
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(savedUser);
+        String refreshToken = refreshTokenService.createRefreshToken(savedUser);
 
         UserWithAuthorizationResponse userWithAuth = userAuthorizationMapper.toUserWithAuthorizationResponse(
                 savedUser, employee, userRoles, userPermissions);
 
         return authResponseMapper.toAuthenticationResponse(
                 accessToken,
-                refreshToken.getToken(),
+                refreshToken,
                 jwtUtil.getAccessTokenExpiration() / 1000,
                 userWithAuth);
     }
@@ -112,7 +112,7 @@ public class AuthenticationService {
             UserPrincipal enhancedUserPrincipal = UserPrincipal.create(user, userRoles, userPermissions);
 
             String accessToken = jwtUtil.generateAccessToken(enhancedUserPrincipal);
-            RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+            String refreshToken = refreshTokenService.createRefreshToken(user);
 
             Employee employee = employeeRepository.findActiveByUserId(user.getId()).orElse(null);
             UserWithAuthorizationResponse userWithAuth = userAuthorizationMapper.toUserWithAuthorizationResponse(
@@ -120,7 +120,7 @@ public class AuthenticationService {
 
             return authResponseMapper.toAuthenticationResponse(
                     accessToken,
-                    refreshToken.getToken(),
+                    refreshToken,
                     jwtUtil.getAccessTokenExpiration() / 1000,
                     userWithAuth);
         } catch (BadCredentialsException e) {
@@ -132,8 +132,8 @@ public class AuthenticationService {
     public TokenResponse refreshToken(RefreshTokenRequest request) {
         return refreshTokenService.findByToken(request.getRefreshToken())
                 .map(refreshTokenService::verifyExpiration)
-                .map(RefreshToken::getUser)
-                .map(user -> {
+                .map(refreshToken -> {
+                    User user = refreshToken.getUser();
                     User activeUser = userRepository.findActiveById(user.getId())
                             .orElseThrow(() -> new RefreshTokenException("User has been deactivated or deleted"));
 
@@ -149,6 +149,7 @@ public class AuthenticationService {
 
                     return authResponseMapper.toTokenResponse(
                             accessToken,
+                            refreshTokenService.rotateToken(refreshToken),
                             jwtUtil.getAccessTokenExpiration() / 1000,
                             userWithAuth);
                 })
@@ -217,7 +218,7 @@ public class AuthenticationService {
 
         UserPrincipal userPrincipal = UserPrincipal.create(user, userRoles, userPermissions);
         String accessToken = jwtUtil.generateAccessToken(userPrincipal);
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
+        String refreshToken = refreshTokenService.createRefreshToken(user);
 
         Employee employee = employeeRepository.findActiveByUserId(user.getId()).orElse(null);
         UserWithAuthorizationResponse userWithAuth = userAuthorizationMapper.toUserWithAuthorizationResponse(
@@ -225,7 +226,7 @@ public class AuthenticationService {
 
         return authResponseMapper.toAuthenticationResponse(
                 accessToken,
-                refreshToken.getToken(),
+                refreshToken,
                 jwtUtil.getAccessTokenExpiration() / 1000,
                 userWithAuth);
     }

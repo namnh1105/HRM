@@ -2,6 +2,7 @@ package com.hainam.worksphere.employee.controller;
 
 import com.hainam.worksphere.auth.security.UserPrincipal;
 import com.hainam.worksphere.authorization.security.RequirePermission;
+import com.hainam.worksphere.authorization.service.AuthorizationService;
 import com.hainam.worksphere.employee.dto.request.CreateEmployeeRequest;
 import com.hainam.worksphere.employee.dto.request.UpdateEmployeeRequest;
 import com.hainam.worksphere.employee.dto.response.EmployeeResponse;
@@ -34,14 +35,19 @@ import java.util.UUID;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping
     @Operation(summary = "Get all active employees")
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
     public ResponseEntity<PaginatedApiResponse<EmployeeResponse>> getAllEmployees(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<EmployeeResponse> response = employeeService.getAllActiveEmployees(pageable);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        Page<EmployeeResponse> response = managerId == null
+                ? employeeService.getAllActiveEmployees(pageable)
+                : employeeService.getActiveEmployeesForManager(managerId, pageable);
         return ResponseEntity.ok(PaginatedApiResponse.success(response));
     }
 
@@ -49,9 +55,13 @@ public class EmployeeController {
     @Operation(summary = "Get employee by ID")
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
     public ResponseEntity<ApiResponse<EmployeeResponse>> getEmployeeById(
-            @PathVariable UUID employeeId
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        EmployeeResponse response = employeeService.getEmployeeById(employeeId);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        EmployeeResponse response = managerId == null
+                ? employeeService.getEmployeeById(employeeId)
+                : employeeService.getEmployeeByIdForManager(employeeId, managerId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -70,9 +80,13 @@ public class EmployeeController {
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
     public ResponseEntity<PaginatedApiResponse<EmployeeResponse>> getEmployeesByDepartment(
             @PathVariable UUID departmentId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<EmployeeResponse> response = employeeService.getEmployeesByDepartment(departmentId, pageable);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        Page<EmployeeResponse> response = managerId == null
+                ? employeeService.getEmployeesByDepartment(departmentId, pageable)
+                : employeeService.getEmployeesByDepartmentForManager(departmentId, managerId, pageable);
         return ResponseEntity.ok(PaginatedApiResponse.success(response));
     }
 
@@ -81,9 +95,13 @@ public class EmployeeController {
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
     public ResponseEntity<PaginatedApiResponse<EmployeeResponse>> getEmployeesByStore(
             @PathVariable UUID storeId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<EmployeeResponse> response = employeeService.getEmployeesByStore(storeId, pageable);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        Page<EmployeeResponse> response = managerId == null
+                ? employeeService.getEmployeesByStore(storeId, pageable)
+                : employeeService.getEmployeesByStoreForManager(storeId, managerId, pageable);
         return ResponseEntity.ok(PaginatedApiResponse.success(response));
     }
 
@@ -124,8 +142,13 @@ public class EmployeeController {
     @GetMapping("/stats")
     @Operation(summary = "Get employee statistics")
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
-    public ResponseEntity<ApiResponse<ResourceStatsResponse>> getEmployeeStats() {
-        ResourceStatsResponse stats = employeeService.getEmployeeStats();
+    public ResponseEntity<ApiResponse<ResourceStatsResponse>> getEmployeeStats(
+            @AuthenticationPrincipal UserPrincipal userPrincipal
+    ) {
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        ResourceStatsResponse stats = managerId == null
+                ? employeeService.getEmployeeStats()
+                : employeeService.getEmployeeStatsForManager(managerId);
         return ResponseEntity.ok(ApiResponse.success("Employee statistics retrieved successfully", stats));
     }
 
@@ -134,9 +157,20 @@ public class EmployeeController {
     @RequirePermission(PermissionType.VIEW_EMPLOYEE)
     public ResponseEntity<PaginatedApiResponse<EmployeeResponse>> searchEmployees(
             @RequestParam String keyword,
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<EmployeeResponse> response = employeeService.searchEmployees(keyword, pageable);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        Page<EmployeeResponse> response = managerId == null
+                ? employeeService.searchEmployees(keyword, pageable)
+                : employeeService.searchEmployeesForManager(keyword, managerId, pageable);
         return ResponseEntity.ok(PaginatedApiResponse.success(response));
+    }
+
+    private UUID getManagerScopeId(UUID userId) {
+        if (authorizationService.hasPermission(userId, PermissionType.CREATE_EMPLOYEE)) {
+            return null;
+        }
+        return employeeService.getEmployeeByUserId(userId).getId();
     }
 }

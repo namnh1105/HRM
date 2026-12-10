@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.security.access.AccessDeniedException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -108,6 +109,20 @@ class EmployeeServiceTest extends BaseUnitTest {
 
         verify(employeeRepository).findActiveById(nonExistentId);
         verifyNoInteractions(employeeMapper);
+    }
+
+    @Test
+    @DisplayName("Should deny manager access to employees outside managed departments")
+    void shouldDenyManagerAccessOutsideManagedDepartments() {
+        UUID managerId = UUID.randomUUID();
+        UUID employeeId = UUID.randomUUID();
+        when(employeeRepository.findActiveByIdAndDepartmentManagerId(employeeId, managerId))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> employeeService.getEmployeeByIdForManager(employeeId, managerId))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(employeeMapper, never()).toEmployeeResponse(any(Employee.class));
     }
 
     @Test

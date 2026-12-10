@@ -31,9 +31,6 @@ public class SecurityProperties {
                 "/api/v1/auth/refresh",
                 "/api/v1/auth/oauth2/**",
                 "/api/public/**",
-                "/swagger-ui/**",
-                "/v3/api-docs/**",
-                "/swagger-ui.html",
                 "/actuator/health",
                 "/error"
             );

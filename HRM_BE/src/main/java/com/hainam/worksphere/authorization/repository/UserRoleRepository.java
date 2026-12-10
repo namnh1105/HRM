@@ -50,7 +50,8 @@ public interface UserRoleRepository extends JpaRepository<UserRole, UUID> {
     @Query("UPDATE UserRole ur SET ur.isActive = false WHERE ur.userId = :userId AND ur.role.id = :roleId")
     void deactivate(@Param("userId") UUID userId, @Param("roleId") UUID roleId);
 
-    @Query("SELECT COUNT(ur) FROM UserRole ur WHERE ur.role.id = :roleId AND ur.isActive = true")
+    @Query("SELECT COUNT(ur) FROM UserRole ur, User u WHERE ur.userId = u.id AND ur.role.id = :roleId "
+            + "AND ur.isActive = true AND u.isEnabled = true AND u.isDeleted = false")
     long countActiveUsersByRoleId(@Param("roleId") UUID roleId);
 
     @Query("SELECT COUNT(ur) FROM UserRole ur WHERE ur.userId = :userId AND ur.isActive = true")

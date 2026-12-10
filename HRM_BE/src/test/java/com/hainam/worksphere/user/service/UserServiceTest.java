@@ -3,6 +3,7 @@ package com.hainam.worksphere.user.service;
 import com.hainam.worksphere.BaseUnitTest;
 import com.hainam.worksphere.TestFixtures;
 import com.hainam.worksphere.auth.security.UserPrincipal;
+import com.hainam.worksphere.authorization.service.UserRoleService;
 import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
 import com.hainam.worksphere.shared.exception.UserNotFoundException;
@@ -22,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
@@ -51,6 +53,9 @@ class UserServiceTest extends BaseUnitTest {
 
     @Mock
     private UserMapper userMapper;
+
+    @Mock
+    private UserRoleService userRoleService;
 
     @InjectMocks
     private UserService userService;
@@ -278,6 +283,21 @@ class UserServiceTest extends BaseUnitTest {
         // Then
         verify(userRepository).findActiveById(testUser.getId());
         verify(userRepository).save(any(User.class));
+        verify(userRoleService).ensureUserIsNotLastPrivilegedAccount(testUser.getId());
+    }
+
+    @Test
+    @DisplayName("Should not deactivate the last active privileged account")
+    void shouldNotDeactivateLastPrivilegedAccount() {
+        when(userRepository.findActiveById(testUser.getId())).thenReturn(Optional.of(testUser));
+        doThrow(new AccessDeniedException("last privileged account"))
+                .when(userRoleService).ensureUserIsNotLastPrivilegedAccount(testUser.getId());
+
+        assertThatThrownBy(() -> userService.deactivateAccount(testUserPrincipal))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("last privileged account");
+
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
@@ -296,6 +316,7 @@ class UserServiceTest extends BaseUnitTest {
         // Then
         verify(userRepository).findActiveById(userId);
         verify(userRepository).save(any(User.class));
+        verify(userRoleService).ensureUserIsNotLastPrivilegedAccount(userId);
     }
 
     @Test
@@ -382,6 +403,7 @@ class UserServiceTest extends BaseUnitTest {
         // Then
         verify(userRepository).findById(userId);
         verify(userRepository).delete(testUser);
+        verify(userRoleService).ensureUserIsNotLastPrivilegedAccount(userId);
     }
 
     @Test
