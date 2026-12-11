@@ -1,7 +1,11 @@
 package com.hainam.worksphere.auth.util;
 
 import com.hainam.worksphere.BaseUnitTest;
+import com.hainam.worksphere.TestFixtures;
 import com.hainam.worksphere.auth.config.JwtProperties;
+import com.hainam.worksphere.auth.security.UserPrincipal;
+import com.hainam.worksphere.authorization.domain.Permission;
+import com.hainam.worksphere.authorization.domain.Role;
 import com.hainam.worksphere.shared.exception.InvalidTokenException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -21,6 +25,7 @@ import java.security.Key;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -281,6 +286,30 @@ class JwtUtilTest extends BaseUnitTest {
 
         // Then
         assertThat(isValidNow).isTrue();
+    }
+
+    @Test
+    @DisplayName("Should embed roles and permissions claims when generating token for UserPrincipal")
+    void shouldEmbedRolesAndPermissionsForUserPrincipal() {
+        // Given
+        com.hainam.worksphere.user.domain.User domainUser = TestFixtures.createTestUser();
+        Role adminRole = Role.builder().code("ADMIN").displayName("Admin").build();
+        Permission readPerm = Permission.builder().code("user:read").displayName("Read User").resource("user").action("read").build();
+        UserPrincipal principal = UserPrincipal.create(domainUser, List.of(adminRole), List.of(readPerm));
+
+        // When
+        String token = jwtUtil.generateAccessToken(principal);
+        List<?> roles = jwtUtil.extractClaim(token, claims -> claims.get("roles", List.class));
+        List<?> permissions = jwtUtil.extractClaim(token, claims -> claims.get("permissions", List.class));
+
+        // Then
+        assertAll(
+            () -> assertThat(jwtUtil.extractUsername(token)).isEqualTo(domainUser.getEmail()),
+            () -> assertThat(roles).hasSize(1),
+            () -> assertThat(roles.get(0)).isEqualTo("ADMIN"),
+            () -> assertThat(permissions).hasSize(1),
+            () -> assertThat(permissions.get(0)).isEqualTo("user:read")
+        );
     }
 
     private String createExpiredToken() {

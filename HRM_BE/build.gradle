@@ -1,7 +1,12 @@
 plugins {
     id 'java'
+    id 'jacoco'
     id 'org.springframework.boot' version '3.2.11'
     id 'io.spring.dependency-management' version '1.1.7'
+}
+
+jacoco {
+    toolVersion = '0.8.12'
 }
 
 group = 'com.hainam'
@@ -78,6 +83,47 @@ tasks.named('test') {
     useJUnitPlatform()
     // Exclude integration tests from regular test runs unless explicitly enabled
     systemProperty 'integration.tests.enabled', System.getProperty('integration.tests.enabled', 'false')
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+// Dedicated task to run ONLY Unit Tests (excluding integration tests) and measure pure Unit Test coverage
+tasks.register('unitTest', Test) {
+    description = 'Runs only unit tests (src/test/unit) without integration tests'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+
+    useJUnitPlatform {
+        excludeTags 'integration'
+    }
+    exclude '**/integration/**'
+    exclude '**/*IntegrationTest*'
+
+    systemProperty 'integration.tests.enabled', 'false'
+    finalizedBy tasks.named('jacocoUnitTestReport')
+}
+
+tasks.register('jacocoUnitTestReport', JacocoReport) {
+    description = 'Generates JaCoCo code coverage report strictly for unit tests'
+    group = 'verification'
+    dependsOn tasks.named('unitTest')
+    executionData tasks.named('unitTest').get()
+    sourceSets sourceSets.main
+
+    reports {
+        xml.required = true
+        html.required = true
+        xml.outputLocation = layout.buildDirectory.file('reports/jacoco/unitTest/jacocoUnitTestReport.xml')
+        html.outputLocation = layout.buildDirectory.dir('reports/jacoco/unitTest/html')
+    }
 }
 
 // Task to run integration tests

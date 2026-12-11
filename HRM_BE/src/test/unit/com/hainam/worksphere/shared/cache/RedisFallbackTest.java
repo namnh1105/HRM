@@ -91,4 +91,20 @@ public class RedisFallbackTest {
         assertTrue(cacheNames.contains("cache1"));
         assertTrue(cacheNames.contains("cache2"));
     }
+
+    @Test
+    public void testFallbackManagerWrapsAvailableRedisCacheAndHandlesExceptions() {
+        Cache mockCache = mock(Cache.class);
+        when(mockRedisCacheManager.getCache("liveCache")).thenReturn(mockCache);
+        Cache wrapped = fallbackCacheManager.getCache("liveCache");
+        assertTrue(wrapped instanceof FallbackCache);
+        assertEquals("liveCache", wrapped.getName());
+
+        when(mockRedisCacheManager.getCache("brokenCache")).thenThrow(new RuntimeException("Redis down"));
+        Cache brokenFallback = fallbackCacheManager.getCache("brokenCache");
+        assertTrue(brokenFallback instanceof NoOpCache);
+
+        when(mockRedisCacheManager.getCacheNames()).thenThrow(new RuntimeException("Redis down"));
+        assertTrue(fallbackCacheManager.getCacheNames().isEmpty());
+    }
 }
