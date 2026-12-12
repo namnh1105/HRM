@@ -8,6 +8,7 @@ const resultsDirectory = resolve(securityTestDirectory, 'results');
 const logPath = resolve(resultsDirectory, 'npm-test.log');
 const testFiles = [
   'security-test-config.test.mjs',
+  'runtime-test-helpers.test.mjs',
   'a01-access-control.test.mjs',
   'a02-security-misconfiguration.test.mjs',
   'a02-a04-static-controls.test.mjs',

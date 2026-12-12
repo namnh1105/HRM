@@ -34,13 +34,10 @@ npm test
 
 Setup accepts only the configured loopback test origins, requires typing `YES` to approve the target and `DISPOSABLE` to confirm that the database will be discarded, then logs in with the generated security-test accounts. It does not enumerate or use existing stores, leave requests, payroll, or employee records. Tokens and generated credentials are stored outside the repository in `%USERPROFILE%\.hrm-security-test\`; do not share those files.
 
-Only generated accounts are available automatically. Cases requiring a leave, payroll, store-scope, or other domain record skip unless its UUID is supplied from a disposable fixture in the isolated database. For example:
+Generated accounts and payroll positive-control rows for USER A and USER B are seeded automatically. Cases requiring leave requests, store-scope records, or other domain fixtures skip unless their UUID is supplied from the disposable database. For example:
 
 ```powershell
 $env:SECURITY_LEAVE_B_ID = "<UUID of a disposable USER B leave request>"
-$env:SECURITY_PAYROLL_B_EMPLOYEE_ID = "<UUID of a disposable USER B employee>"
-$env:SECURITY_PAYROLL_B_RECORD_ID = "<UUID of a payroll row for that employee>"
-$env:SECURITY_PAYROLL_A_RECORD_ID = "<UUID of a disposable USER A payroll row>"
 $env:SECURITY_LEAVE_APPROVAL_CONTROL_ID = "<UUID of a disposable pending leave request>"
 $env:SECURITY_LEAVE_DENIED_ID = "<UUID of a different disposable pending leave request>"
 $env:SECURITY_OUT_OF_SCOPE_STORE_ID = "<UUID of a disposable out-of-scope store>"
@@ -98,7 +95,7 @@ The recorded run in `security-test-results.csv` (2026-12-08) executed 135 Node t
 | A01 Access Control | Anonymous/private read access; role-matrix read checks with same-route positive controls and before/after response comparison; valid employee/payroll/leave IDOR cases; HR-only leave approval with separate positive and denied disposable records; header/method spoofing. | Domain-record cases skip until valid disposable fixture IDs are provided. No write-denial assertion uses an empty or malformed body. |
 | A02 Security Misconfiguration | Actuator/docs/H2/config-file exposure, security headers, CORS, TRACE, malformed-ID errors, and opt-in HTTPS/TLS/HSTS/redirect checks. | TLS and redirect checks require the allowlisted HTTPS listener and, for redirect, an allowlisted HTTP listener on the same host. |
 | A03 Software Supply Chain | npm lockfile consistency, pinned face-service dependencies, Docker tag checks, non-root container checks, npm advisories, configured secret-pattern scan, and CycloneDX SBOM generation for both npm apps. | No full Gradle/Python/image scan. The web SBOM can fail when the installed dependency tree does not match its lockfile; the generator preserves successful output and reports the failing app. |
-| A04 Cryptographic Failures | Profile response redaction, HR payroll access vs USER general-list denial, USER own-payslip positive control, manager data-field redaction, token-header source check, refresh-token persistence source check, HTTPS target check, Java AES-GCM/BCrypt unit tests. | Payroll runtime case requires disposable payroll rows for USER A and USER B. |
+| A04 Cryptographic Failures | Profile response redaction, HR payroll access vs USER general-list denial, USER own-payslip positive control, manager data-field redaction, token-header source check, refresh-token persistence source check, HTTPS target check, Java AES-GCM/BCrypt unit tests. | Payroll rows are generated in the disposable database by the security-test seeder. |
 | A05 Injection | SQL-like login/search/sort and invalid payroll date inputs; checks for controlled errors and unexpected record counts. | Read-only probes only; does not replace database/query review. |
 | A06 Insecure Design | Login rate-limit policy header and opt-in bounded failed-login test. | Approval workflow is covered under A01; business rules without a valid disposable fixture are blocked. |
 | A07 Authentication | Invalid header/query/cookie/JWT checks, token tampering/signature/expiry cases, logout/revocation/rotation/session checks, password-change rejection, and web/mobile token-storage source checks. | Token timeout and lockout thresholds must match configured values; no guessed duration assertions are used. |
@@ -116,7 +113,7 @@ Specific implementation boundaries:
 
 - Only HR approves/rejects leave. Manager/User denial is tested only with two distinct valid pending disposable requests, an HR positive control, and before/after state verification.
 - Manager employee scope is the assigned store. A valid employee in a different disposable store is required.
-- HR manages payroll; User may read only their own payslip. General payroll list denial and a USER own-payslip control are covered; cross-employee payroll IDOR requires a disposable payroll record.
+- HR manages payroll; User may read only their own payslip. Payroll rows for generated USER A and USER B accounts provide positive controls for list denial and cross-employee payroll IDOR.
 - No departments are assumed. Reports/schedules routes were not found in the backend and are not fabricated.
 - The backend refresh endpoint accepts a refresh token in the request body; browser local-storage and mobile SecureStore behavior is checked separately. Cookie-specific workbook expectations do not match this implementation.
 - The revised task maps an earlier A07.1.5 browser-storage case to A07.1.4, but those assertions describe different behaviors. The suite keeps the storage check labeled by its existing semantics and adds an A07.1.4 HTTPS-origin check that skips when `NEXT_PUBLIC_API_BASE_URL` is unset; it does not relabel one behavior as the other.

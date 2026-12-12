@@ -11,6 +11,7 @@ import {
   loginRole,
   refreshAccessToken,
   roleDefinitions,
+  verifyAccessTokenIdentity,
 } from './security-test-auth.mjs';
 
 async function main() {
@@ -44,11 +45,28 @@ async function main() {
     const details = config.roles[role.key];
     if (details?.accessToken && details?.refreshToken
       && decodeExpiry(details.accessToken) > Date.now() + 5 * 60 * 1000) {
+      const currentIdentity = await verifyAccessTokenIdentity(target.origin, details.accessToken);
+      if (currentIdentity
+        && currentIdentity.userId === details.userId
+        && currentIdentity.employeeId === details.employeeId) {
+        if (details.email !== accounts[role.key].email) {
+          config.roles[role.key] = { ...details, email: accounts[role.key].email };
+          changed = true;
+        }
+        continue;
+      }
+
+      if (currentIdentity) {
+        config.roles[role.key] = await loginRole(target.origin, role, accounts[role.key]);
+        loginCount += 1;
+        changed = true;
+        continue;
+      }
+
       if (details.email !== accounts[role.key].email) {
         config.roles[role.key] = { ...details, email: accounts[role.key].email };
         changed = true;
       }
-      continue;
     }
 
     let refreshError;

@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import {
   apiRequest,
+  assertResponseUnchanged,
   baseUrl,
   config,
   skipReason,
@@ -36,7 +37,11 @@ test('A07.3.4 token signed with an unrelated key is rejected', {
   });
   assert.equal(status, 401);
   const controlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Unrelated-key token probe changed the disposable fixture.');
+  assertResponseUnchanged(
+    controlBefore.text,
+    controlAfter.text,
+    'Unrelated-key token probe changed the disposable fixture.',
+  );
 });
 
 test('A07.3.5 missing or extended JWT expiry is rejected', {
@@ -65,7 +70,7 @@ test('A07.3.5 missing or extended JWT expiry is rejected', {
     });
   }
   const controlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-  assert.equal(controlAfter.text, controlBefore.text, 'JWT-expiry probes changed the disposable fixture.');
+  assertResponseUnchanged(controlBefore.text, controlAfter.text, 'JWT-expiry probes changed the disposable fixture.');
 });
 
 test('A07.4.1 logout revokes the test session refresh token', {
@@ -77,6 +82,7 @@ test('A07.4.1 logout revokes the test session refresh token', {
   try {
     const logout = await apiRequest('/api/v1/auth/logout', {
       method: 'POST',
+      headers: { Authorization: `Bearer ${session.accessToken}` },
       body: { refreshToken: session.refreshToken },
     });
     assert.ok(logout.status >= 200 && logout.status < 300, `Logout returned HTTP ${logout.status}.`);
@@ -98,10 +104,15 @@ test('A07.4.1 logout revokes the test session refresh token', {
   } finally {
     await apiRequest('/api/v1/auth/logout', {
       method: 'POST',
+      headers: { Authorization: `Bearer ${session.accessToken}` },
       body: { refreshToken: session.refreshToken },
     });
     const userControlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-    assert.equal(userControlAfter.text, userControlBefore.text, 'Session revocation changed the separate user fixture.');
+    assertResponseUnchanged(
+      userControlBefore.text,
+      userControlAfter.text,
+      'Session revocation changed the separate user fixture.',
+    );
   }
 });
 
@@ -129,7 +140,11 @@ test('A07.4.2 refresh token cannot be reused after rotation', {
       body: { refreshToken: session.refreshToken },
     });
     const userControlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-    assert.equal(userControlAfter.text, userControlBefore.text, 'Refresh rotation changed the separate user fixture.');
+    assertResponseUnchanged(
+      userControlBefore.text,
+      userControlAfter.text,
+      'Refresh rotation changed the separate user fixture.',
+    );
   }
 });
 
@@ -163,7 +178,11 @@ test('A07.4.4 login enforces the single active refresh-session policy', {
       });
     }
     const userControlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-    assert.equal(userControlAfter.text, userControlBefore.text, 'Session policy test changed the separate user fixture.');
+    assertResponseUnchanged(
+      userControlBefore.text,
+      userControlAfter.text,
+      'Session policy test changed the separate user fixture.',
+    );
   }
 });
 
@@ -205,5 +224,9 @@ test('A07.5.1-A07.5.2 weak or unauthenticated password changes are rejected with
     });
   }
   const userControlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-  assert.equal(userControlAfter.text, userControlBefore.text, 'Invalid password changes altered the disposable profile.');
+  assertResponseUnchanged(
+    userControlBefore.text,
+    userControlAfter.text,
+    'Invalid password changes altered the disposable profile.',
+  );
 });

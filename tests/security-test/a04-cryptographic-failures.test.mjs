@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   apiRequest,
+  assertResponseUnchanged,
   config,
   skipReason,
 } from './runtime-test-helpers.mjs';
@@ -51,19 +52,21 @@ test('A04.2.2 user profile does not expose password, tokens or OAuth secrets', {
 test('A04.4.1 payroll data is accessible to HR but denied to USER', {
   skip: skipReason('HR')
     || skipReason('USER_A')
-    || skipReason(undefined, ['SECURITY_PAYROLL_A_RECORD_ID', 'SECURITY_PAYROLL_B_RECORD_ID']),
+    || (!config.roleDetails.USER_A?.employeeId || !config.roleDetails.USER_B?.employeeId
+      ? 'Generated payroll test accounts are unavailable.'
+      : false),
 }, async () => {
   const hrBefore = await apiRequest('/api/v1/payrolls', { role: 'HR' });
   assert.ok(hrBefore.status >= 200 && hrBefore.status < 300, `HR payroll request returned HTTP ${hrBefore.status}.`);
   assert.ok(
-    hrBefore.text.includes(config.fixtures.SECURITY_PAYROLL_B_RECORD_ID),
+    hrBefore.json?.data?.some((payroll) => payroll.employeeId === config.roleDetails.USER_B.employeeId),
     'HR positive control did not return USER B payroll fixture.',
   );
 
   const ownPayslipBefore = await apiRequest('/api/v1/payrolls/me', { role: 'USER_A' });
   assert.ok(ownPayslipBefore.status >= 200 && ownPayslipBefore.status < 300, `USER own payslip returned HTTP ${ownPayslipBefore.status}.`);
   assert.ok(
-    ownPayslipBefore.text.includes(config.fixtures.SECURITY_PAYROLL_A_RECORD_ID),
+    ownPayslipBefore.json?.data?.some((payroll) => payroll.employeeId === config.roleDetails.USER_A.employeeId),
     'USER positive control did not return the user-owned payroll fixture.',
   );
 
@@ -73,10 +76,18 @@ test('A04.4.1 payroll data is accessible to HR but denied to USER', {
 
   const hrAfter = await apiRequest('/api/v1/payrolls', { role: 'HR' });
   assert.ok(hrAfter.status >= 200 && hrAfter.status < 300, `HR payroll control returned HTTP ${hrAfter.status}.`);
-  assert.equal(hrAfter.text, hrBefore.text, 'Denied USER access changed payroll data in the disposable database.');
+  assertResponseUnchanged(
+    hrBefore.text,
+    hrAfter.text,
+    'Denied USER access changed payroll data in the disposable database.',
+  );
   const ownPayslipAfter = await apiRequest('/api/v1/payrolls/me', { role: 'USER_A' });
   assert.equal(ownPayslipAfter.status, ownPayslipBefore.status);
-  assert.equal(ownPayslipAfter.text, ownPayslipBefore.text, 'USER own payroll data changed after the denied list request.');
+  assertResponseUnchanged(
+    ownPayslipBefore.text,
+    ownPayslipAfter.text,
+    'USER own payroll data changed after the denied list request.',
+  );
 });
 
 test('A04.4.2 manager employee listings omit sensitive financial and identity fields', {

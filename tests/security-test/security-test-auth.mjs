@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 export const roleDefinitions = [
+  { key: 'SUPER_ADMIN', label: 'SUPER_ADMIN', aliases: ['SUPER_ADMIN'] },
   { key: 'ADMIN', label: 'ADMIN', aliases: ['ADMIN'] },
   { key: 'HR', label: 'HR', aliases: ['HR', 'HR_MANAGER'] },
   { key: 'MANAGER', label: 'MANAGER', aliases: ['MANAGER'] },
@@ -122,4 +123,35 @@ export async function refreshAccessToken(baseUrl, refreshToken) {
   const accessToken = response?.data?.accessToken;
   if (!accessToken) throw new Error('Token refresh response did not contain an access token.');
   return accessToken;
+}
+
+export async function verifyAccessTokenIdentity(baseUrl, accessToken) {
+  const response = await fetch(`${baseUrl}/api/v1/users/me`, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    redirect: 'manual',
+    signal: AbortSignal.timeout(10_000),
+  });
+  if ([401, 403].includes(response.status)) return undefined;
+
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error(`API returned a non-JSON response while validating an access token (HTTP ${response.status}).`);
+  }
+  if (!response.ok || body?.success === false) {
+    throw new Error(`Could not validate an existing access token (HTTP ${response.status}).`);
+  }
+
+  const user = body?.data;
+  if (typeof user?.id !== 'string') {
+    throw new Error('Current-user response did not contain a user ID.');
+  }
+  return {
+    userId: user.id,
+    employeeId: user.employee?.id,
+  };
 }

@@ -27,10 +27,29 @@ if (!suiteSkipReason) {
   assert.ok(baseUrl.pathname === '/' || baseUrl.pathname === '', 'BASE_URL must be an API origin.');
 }
 
-export function skipReason(role) {
+export function skipReason(role, requiredVariables = []) {
   if (suiteSkipReason) return suiteSkipReason;
   if (role && !config.roles[role]) return `No ${role} token; run "npm run setup" for generated test accounts.`;
-  return false;
+  const missing = requiredVariables.filter((name) => !config.fixtures[name]);
+  return missing.length
+    ? `Missing disposable fixture(s): ${missing.join(', ')}; supply their UUIDs as documented in README.md.`
+    : false;
+}
+
+export function assertResponseUnchanged(before, after, message) {
+  const stableResponse = (body) => {
+    try {
+      const parsed = JSON.parse(body);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        delete parsed.timestamp;
+      }
+      return JSON.stringify(parsed);
+    } catch {
+      return body;
+    }
+  };
+
+  assert.equal(stableResponse(after), stableResponse(before), message);
 }
 
 export async function apiRequest(path, options = {}) {

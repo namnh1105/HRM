@@ -13,6 +13,9 @@ import com.hainam.worksphere.authorization.repository.RoleRepository;
 import com.hainam.worksphere.authorization.repository.UserRoleRepository;
 import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
+import com.hainam.worksphere.payroll.domain.Payroll;
+import com.hainam.worksphere.payroll.domain.PayrollStatus;
+import com.hainam.worksphere.payroll.repository.PayrollRepository;
 import com.hainam.worksphere.department.domain.Department;
 import com.hainam.worksphere.department.repository.DepartmentRepository;
 import com.hainam.worksphere.shared.constant.PermissionType;
@@ -51,6 +54,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final List<AccountDefinition> ACCOUNTS = List.of(
+            new AccountDefinition("SUPER_ADMIN", "a01-super-admin@security-test.invalid", "A01", "Super Admin"),
             new AccountDefinition("ADMIN", "a01-admin@security-test.invalid", "A01", "Admin"),
             new AccountDefinition("HR", "a01-hr@security-test.invalid", "A01", "HR"),
             new AccountDefinition("MANAGER", "a01-manager@security-test.invalid", "A01", "Manager"),
@@ -86,6 +90,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
             PermissionType.CREATE_PAYROLL,
             PermissionType.UPDATE_PAYROLL,
             PermissionType.DELETE_PAYROLL,
+            PermissionType.VIEW_OWN_PAYROLL,
             PermissionType.VIEW_LEAVE_REQUEST,
             PermissionType.VIEW_OWN_LEAVE_REQUEST,
             PermissionType.CREATE_LEAVE_REQUEST,
@@ -105,6 +110,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
             PermissionType.VIEW_OWN_WORK_SHIFT,
             PermissionType.VIEW_EMPLOYEE_WORK_SHIFT,
             PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT,
+            PermissionType.VIEW_OWN_PAYROLL,
             PermissionType.VIEW_REPORT,
             PermissionType.VIEW_PROFILE,
             PermissionType.UPDATE_PROFILE
@@ -115,6 +121,7 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
+    private final PayrollRepository payrollRepository;
     private final DepartmentRepository departmentRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
@@ -139,12 +146,14 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
             writeCredentials(credentialsPath, credentials);
         }
 
+        Role superAdminRole = requireActiveRole("SUPER_ADMIN");
         Role adminRole = requireActiveRole("ADMIN");
         Role userRole = requireActiveRole("USER");
         Role hrRole = findOrCreateHrRole();
         Role managerRole = findOrCreateRole("MANAGER", "Manager", MANAGER_PERMISSIONS);
 
         Map<String, Role> assignedRoles = new LinkedHashMap<>();
+        assignedRoles.put("SUPER_ADMIN", superAdminRole);
         assignedRoles.put("ADMIN", adminRole);
         assignedRoles.put("HR", hrRole);
         assignedRoles.put("MANAGER", managerRole);
@@ -156,8 +165,39 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
                     assignedRoles.get(account.key()));
         }
         assignManagerScope();
+        seedPayrollFixtures();
 
         log.info("A01 local security test accounts are ready. Credentials file: {}", credentialsPath);
+    }
+
+    private void seedPayrollFixtures() {
+        seedPayrollFixture("USER_A");
+        seedPayrollFixture("USER_B");
+    }
+
+    private void seedPayrollFixture(String accountKey) {
+        Employee employee = findSeededEmployee(accountKey);
+        int month = 1;
+        int year = 2099;
+        Payroll existing = payrollRepository
+                .findActiveByEmployeeIdAndMonthAndYear(employee.getId(), month, year)
+                .orElse(null);
+        if (existing != null) {
+            if (!"security-test-fixture".equals(existing.getNote())) {
+                throw new IllegalStateException("Reserved A01 payroll fixture conflicts with existing test data.");
+            }
+            return;
+        }
+
+        payrollRepository.save(Payroll.builder()
+                .employee(employee)
+                .month(month)
+                .year(year)
+                .baseSalary(1000.0)
+                .status(PayrollStatus.DRAFT)
+                .note("security-test-fixture")
+                .createdBy(employee.getUser().getId())
+                .build());
     }
 
     private ObjectNode loadOrCreateCredentials(Path credentialsPath) throws IOException {
@@ -170,13 +210,29 @@ public class A01SecurityTestDataSeeder implements CommandLineRunner {
                 throw new IllegalStateException("The local A01 credentials file has an unsupported format.");
             }
 
+            ObjectNode accounts = (ObjectNode) existing.path("accounts");
+            boolean changed = false;
             for (AccountDefinition account : ACCOUNTS) {
-                JsonNode saved = existing.path("accounts").path(account.key());
+                JsonNode saved = accounts.path(account.key());
+                if (saved.isMissingNode()) {
+                    if (userRepository.existsByEmail(account.email())) {
+                        throw new IllegalStateException(
+                                "A reserved A01 account exists without local credentials: " + account.key());
+                    }
+                    ObjectNode generated = accounts.putObject(account.key());
+                    generated.put("email", account.email());
+                    generated.put("password", generatePassword());
+                    changed = true;
+                    continue;
+                }
                 if (!account.email().equals(saved.path("email").asText())
                         || saved.path("password").asText().length() < 32) {
                     throw new IllegalStateException(
                             "The local A01 credentials file is incomplete. Do not delete it while seeded accounts exist.");
                 }
+            }
+            if (changed) {
+                writeCredentials(credentialsPath, (ObjectNode) existing);
             }
             return (ObjectNode) existing;
         }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   apiRequest,
+  assertResponseUnchanged,
   config,
   skipReason,
 } from './runtime-test-helpers.mjs';
@@ -27,7 +28,11 @@ test('A07.1.1 valid and nonexistent account login failures do not reveal account
   assert.equal(known.json?.message, unknown.json?.message, 'Login message reveals whether the account exists.');
   assert.ok([400, 401].includes(known.status), `Known-account login returned HTTP ${known.status}.`);
   const controlAfter = await apiRequest('/api/v1/users/me', { role: 'ADMIN' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Failed login probes changed the disposable account fixture.');
+  assertResponseUnchanged(
+    controlBefore.text,
+    controlAfter.text,
+    'Failed login probes changed the disposable account fixture.',
+  );
 });
 
 test('A07.2.1 invalid Authorization header formats do not authenticate', {
@@ -45,7 +50,11 @@ test('A07.2.1 invalid Authorization header formats do not authenticate', {
     });
   }
   const controlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Invalid authorization probes changed the disposable fixture.');
+  assertResponseUnchanged(
+    controlBefore.text,
+    controlAfter.text,
+    'Invalid authorization probes changed the disposable fixture.',
+  );
 });
 
 test('A07.2.2 login-looking query parameters and cookies do not authenticate', {
@@ -58,7 +67,7 @@ test('A07.2.2 login-looking query parameters and cookies do not authenticate', {
   });
   assert.equal(status, 401);
   const controlAfter = await apiRequest('/api/v1/employees?loggedIn=true&userId=1', { role: 'HR' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Unauthenticated probe changed the disposable fixture.');
+  assertResponseUnchanged(controlBefore.text, controlAfter.text, 'Unauthenticated probe changed the disposable fixture.');
 });
 
 test('A07.3.2 changing JWT claims without resigning does not authenticate', {
@@ -79,7 +88,7 @@ test('A07.3.2 changing JWT claims without resigning does not authenticate', {
   });
   assert.equal(status, 401);
   const controlAfter = await apiRequest('/api/v1/roles', { role: 'ADMIN' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Tampered-token probe changed the disposable fixture.');
+  assertResponseUnchanged(controlBefore.text, controlAfter.text, 'Tampered-token probe changed the disposable fixture.');
 });
 
 test('A07.3.3 unsigned JWT is rejected', {
@@ -97,5 +106,5 @@ test('A07.3.3 unsigned JWT is rejected', {
   });
   assert.equal(status, 401);
   const controlAfter = await apiRequest('/api/v1/users/me', { role: 'USER_A' });
-  assert.equal(controlAfter.text, controlBefore.text, 'Unsigned-token probe changed the disposable fixture.');
+  assertResponseUnchanged(controlBefore.text, controlAfter.text, 'Unsigned-token probe changed the disposable fixture.');
 });

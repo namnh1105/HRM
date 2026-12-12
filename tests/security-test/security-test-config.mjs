@@ -14,6 +14,7 @@ export const allowedTestOrigins = new Set([
 ]);
 
 const roleTokenEnv = {
+  SUPER_ADMIN: 'SUPER_ADMIN_TOKEN',
   ADMIN: 'ADMIN_TOKEN',
   HR: 'HR_TOKEN',
   MANAGER: 'MANAGER_TOKEN',

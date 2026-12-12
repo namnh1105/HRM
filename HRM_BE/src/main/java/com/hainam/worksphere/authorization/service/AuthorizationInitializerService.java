@@ -100,7 +100,7 @@ public class AuthorizationInitializerService implements CommandLineRunner {
                 PermissionType.UPDATE_USER, PermissionType.DELETE_USER, PermissionType.RESTORE_USER,
                 PermissionType.PERMANENT_DELETE_USER, PermissionType.MANAGE_ROLES,
                 PermissionType.ASSIGN_ROLES, PermissionType.REVOKE_ROLES, PermissionType.MANAGE_USER_ROLE,
-                PermissionType.READ_USER_ROLE, PermissionType.VIEW_PROFILE));
+                PermissionType.READ_USER_ROLE, PermissionType.VIEW_PROFILE, PermissionType.VIEW_OWN_PAYROLL));
         Set<String> hrPermissions = Set.of(
                 PermissionType.VIEW_EMPLOYEE, PermissionType.CREATE_EMPLOYEE, PermissionType.UPDATE_EMPLOYEE,
                 PermissionType.DELETE_EMPLOYEE, PermissionType.VIEW_STORE, PermissionType.CREATE_STORE,
@@ -109,7 +109,8 @@ public class AuthorizationInitializerService implements CommandLineRunner {
                 PermissionType.UPDATE_ATTENDANCE, PermissionType.DELETE_ATTENDANCE, PermissionType.VIEW_WORK_SHIFT,
                 PermissionType.CREATE_WORK_SHIFT, PermissionType.UPDATE_WORK_SHIFT, PermissionType.DELETE_WORK_SHIFT,
                 PermissionType.VIEW_CONTRACT, PermissionType.CREATE_CONTRACT, PermissionType.UPDATE_CONTRACT,
-                PermissionType.DELETE_CONTRACT, PermissionType.VIEW_PAYROLL, PermissionType.CREATE_PAYROLL,
+                PermissionType.DELETE_CONTRACT, PermissionType.VIEW_PAYROLL, PermissionType.VIEW_OWN_PAYROLL,
+                PermissionType.CREATE_PAYROLL,
                 PermissionType.UPDATE_PAYROLL, PermissionType.DELETE_PAYROLL, PermissionType.VIEW_LEAVE_REQUEST,
                 PermissionType.VIEW_OWN_LEAVE_REQUEST, PermissionType.CREATE_LEAVE_REQUEST,
                 PermissionType.APPROVE_LEAVE_REQUEST, PermissionType.VIEW_EMPLOYEE_WORK_SHIFT,
@@ -122,12 +123,13 @@ public class AuthorizationInitializerService implements CommandLineRunner {
                 PermissionType.VIEW_OWN_LEAVE_REQUEST, PermissionType.CREATE_LEAVE_REQUEST,
                 PermissionType.VIEW_OWN_WORK_SHIFT, PermissionType.VIEW_EMPLOYEE_WORK_SHIFT,
                 PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT, PermissionType.VIEW_REPORT,
-                PermissionType.VIEW_PROFILE, PermissionType.UPDATE_PROFILE));
+                PermissionType.VIEW_PROFILE, PermissionType.UPDATE_PROFILE, PermissionType.VIEW_OWN_PAYROLL));
         syncRolePermissions("USER", Set.of(
                 PermissionType.VIEW_PROFILE, PermissionType.UPDATE_PROFILE,
                 PermissionType.VIEW_OWN_ATTENDANCE, PermissionType.CREATE_ATTENDANCE,
                 PermissionType.UPDATE_ATTENDANCE, PermissionType.VIEW_OWN_WORK_SHIFT,
-                PermissionType.VIEW_OWN_LEAVE_REQUEST, PermissionType.CREATE_LEAVE_REQUEST));
+                PermissionType.VIEW_OWN_LEAVE_REQUEST, PermissionType.CREATE_LEAVE_REQUEST,
+                PermissionType.VIEW_OWN_PAYROLL));
 
         roleRepository.findByCode("HR_MANAGER")
                 .ifPresent(role -> syncRolePermissions(role, hrPermissions));

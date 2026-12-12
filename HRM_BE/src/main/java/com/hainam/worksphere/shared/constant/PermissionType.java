@@ -95,6 +95,7 @@ public final class PermissionType {
 
     // Payroll management permissions
     public static final String VIEW_PAYROLL = "VIEW_PAYROLL";
+    public static final String VIEW_OWN_PAYROLL = "VIEW_OWN_PAYROLL";
     public static final String CREATE_PAYROLL = "CREATE_PAYROLL";
     public static final String UPDATE_PAYROLL = "UPDATE_PAYROLL";
     public static final String DELETE_PAYROLL = "DELETE_PAYROLL";
@@ -220,6 +221,7 @@ public final class PermissionType {
             new PermissionDef(DELETE_CONTRACT, "Delete contracts", "CONTRACT", "DELETE"),
 
             new PermissionDef(VIEW_PAYROLL, "View payrolls", "PAYROLL", "VIEW"),
+            new PermissionDef(VIEW_OWN_PAYROLL, "View own payrolls", "PAYROLL", "VIEW_OWN"),
             new PermissionDef(CREATE_PAYROLL, "Create payrolls", "PAYROLL", "CREATE"),
             new PermissionDef(UPDATE_PAYROLL, "Update payrolls", "PAYROLL", "UPDATE"),
             new PermissionDef(DELETE_PAYROLL, "Delete payrolls", "PAYROLL", "DELETE"),

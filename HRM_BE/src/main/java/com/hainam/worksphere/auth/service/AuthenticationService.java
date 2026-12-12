@@ -54,6 +54,7 @@ public class AuthenticationService {
     private final UserRoleService userRoleService;
     private final RoleRepository roleRepository;
     private final EmployeeRepository employeeRepository;
+    private final AccessTokenRevocationService accessTokenRevocationService;
 
     @Transactional
     public AuthenticationResponse register(RegisterRequest request) {
@@ -157,7 +158,10 @@ public class AuthenticationService {
     }
 
     @Transactional
-    public void logout(String refreshToken) {
+    public void logout(String refreshToken, String accessToken) {
+        if (accessToken != null) {
+            accessTokenRevocationService.revoke(accessToken);
+        }
         refreshTokenService.findByToken(refreshToken)
                 .ifPresent(refreshTokenService::revokeToken);
     }

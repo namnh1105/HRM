@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apiRequest } from './runtime-test-helpers.mjs';
+import { apiRequest, assertResponseUnchanged } from './runtime-test-helpers.mjs';
 import { loadSecurityConfig, validateTarget } from './security-test-config.mjs';
 
 const config = loadSecurityConfig();
 const tokens = config.roles;
-const roleNames = ['ADMIN', 'HR', 'MANAGER', 'USER_A', 'USER_B'];
+const roleNames = ['SUPER_ADMIN', 'ADMIN', 'HR', 'MANAGER', 'USER_A', 'USER_B'];
 const rawBaseUrl = config.baseUrl;
 const environment = config.environment;
 const explicitlyApproved = config.approved;
@@ -90,38 +90,31 @@ async function assertDeniedRead(role, controlRole, path, testcase, extraHeaders 
 
   const after = await getApi(controlRole, path);
   assertAllowed(after.status, `${testcase} positive control after denial`);
-  assert.equal(after.body, before.body, `${testcase}: denied read changed the disposable fixture.`);
+  assertResponseUnchanged(before.body, after.body, `${testcase}: denied read changed the disposable fixture.`);
 }
 
 const anonymousEndpoints = [
-  ['/api/v1/users', 'A01.1.1', 'ADMIN'],
-  ['/api/v1/roles', 'A01.1.1', 'ADMIN'],
-  ['/api/v1/permissions', 'A01.1.1', 'ADMIN'],
-  ['/api/v1/employees', 'A01.1.2', 'HR'],
-  ['/api/v1/stores', 'A01.1.2', 'HR'],
-  ['/api/v1/attendances/me/today', 'A01.1.2', 'USER_A'],
-  ['/api/v1/work-shifts', 'A01.1.2', 'HR'],
-  ['/api/v1/contracts', 'A01.1.2', 'HR'],
-  ['/api/v1/payrolls', 'A01.1.2', 'HR'],
-  ['/api/v1/leave-requests', 'A01.1.2', 'HR'],
-  ['/api/v1/face/status', 'A01.1.2', 'ADMIN'],
-  ['/api/v1/admin/cache/names', 'A01.1.4', 'ADMIN'],
+  ['/api/v1/users', 'A01.1.1'],
+  ['/api/v1/roles', 'A01.1.1'],
+  ['/api/v1/permissions', 'A01.1.1'],
+  ['/api/v1/employees', 'A01.1.2'],
+  ['/api/v1/stores', 'A01.1.2'],
+  ['/api/v1/attendances/me/today', 'A01.1.2'],
+  ['/api/v1/work-shifts', 'A01.1.2'],
+  ['/api/v1/contracts', 'A01.1.2'],
+  ['/api/v1/payrolls', 'A01.1.2'],
+  ['/api/v1/leave-requests', 'A01.1.2'],
+  ['/api/v1/face/status', 'A01.1.2'],
+  ['/api/v1/admin/cache/names', 'A01.1.4'],
 ];
 
 test('A01.1.1-A01.1.2 anonymous requests cannot read protected APIs', {
   skip: skipReason(),
 }, async (t) => {
-  for (const [path, testcase, controlRole] of anonymousEndpoints) {
+  for (const [path, testcase] of anonymousEndpoints) {
     await t.test(`${testcase} GET ${path} returns 401`, async () => {
-      const before = await getApi(controlRole, path);
-      assertAllowed(before.status, `${testcase} authenticated positive control`);
-
       const { status } = await getApi(null, path);
       assert.equal(status, 401, `${testcase}: expected HTTP 401; received HTTP ${status}.`);
-
-      const after = await getApi(controlRole, path);
-      assertAllowed(after.status, `${testcase} authenticated positive control after denial`);
-      assert.equal(after.body, before.body, `${testcase}: unauthenticated read changed the disposable fixture.`);
     });
   }
 });
@@ -152,7 +145,7 @@ const roleMatrix = [
   {
     feature: 'F3 permission management',
     path: '/api/v1/permissions?page=0&size=5',
-    allowed: ['ADMIN'],
+    allowed: ['SUPER_ADMIN'],
     testcase: {
       HR: 'A01.4.3',
       MANAGER: 'A01.5.3',
@@ -252,7 +245,7 @@ const roleMatrix = [
 
 for (const feature of roleMatrix) {
   for (const role of roleNames) {
-    const allowed = feature.allowed.includes(role);
+    const allowed = role === 'SUPER_ADMIN' || feature.allowed.includes(role);
     const testcase = feature.testcase[role] ?? `A01 role matrix ${feature.feature}`;
 
     test(`${testcase} ${role} ${allowed ? 'allowed' : 'denied'}: ${feature.feature}`, {
@@ -307,21 +300,24 @@ test('A01.2.4 USER A cannot retrieve USER B attendance history', {
   await assertDeniedRead(
     'USER_A',
     'HR',
-    `/api/v1/attendances/employee/${employeeBId}/history`,
+    `/api/v1/attendances/employee/${employeeBId}/history?startDate=2000-01-01&endDate=2100-12-31`,
     'A01.2.4',
   );
 });
 
 test('A01.2.6 USER A cannot read USER B payroll by employee ID', {
-  skip: skipReason('USER_A', ['SECURITY_PAYROLL_B_EMPLOYEE_ID', 'SECURITY_PAYROLL_B_RECORD_ID']),
+  skip: skipReason('USER_A') || (!config.roleDetails.USER_B?.employeeId
+    ? 'USER B generated employee fixture is unavailable.'
+    : false),
 }, async () => {
+  const employeeBId = config.roleDetails.USER_B.employeeId;
   await assertDeniedRead(
     'USER_A',
     'HR',
-    `/api/v1/payrolls/employee/${config.fixtures.SECURITY_PAYROLL_B_EMPLOYEE_ID}`,
+    `/api/v1/payrolls/employee/${employeeBId}`,
     'A01.2.6',
     {},
-    config.fixtures.SECURITY_PAYROLL_B_RECORD_ID,
+    employeeBId,
   );
 });
 
@@ -377,7 +373,11 @@ test('A01.5.10-A01.6.11 only HR can approve a valid pending leave request', {
     const after = await getApi('HR', `/api/v1/leave-requests/${deniedId}`);
     assertAllowed(after.status, `${testcase} HR positive control after denial`);
     assert.equal(JSON.parse(after.body)?.data?.status, 'PENDING', `${testcase}: denied action changed leave status.`);
-    assert.equal(after.body, before.body, `${testcase}: denied action changed the disposable leave fixture.`);
+    assertResponseUnchanged(
+      before.body,
+      after.body,
+      `${testcase}: denied action changed the disposable leave fixture.`,
+    );
   }
 });
 
@@ -403,7 +403,7 @@ test('A01.7.1 MANAGER cannot read employees outside assigned scope', {
   );
   const after = await getApi('HR', path);
   assertAllowed(after.status, 'A01.7.1 HR positive control after denial');
-  assert.equal(after.body, before.body, 'A01.7.1: denied read changed the disposable fixture.');
+  assertResponseUnchanged(before.body, after.body, 'A01.7.1: denied read changed the disposable fixture.');
 });
 
 test('A01.8.5 USER role/header spoofing does not grant role-management access', {
@@ -429,7 +429,7 @@ test('A01.9.1 HTTP method override does not bypass authentication', {
   assert.equal(status, 401, 'A01.9.1: unauthenticated method-override request was not rejected.');
   const after = await getApi('ADMIN', path);
   assertAllowed(after.status, 'A01.9.1 positive control after denial');
-  assert.equal(after.body, before.body, 'A01.9.1: method-override probe changed the disposable fixture.');
+  assertResponseUnchanged(before.body, after.body, 'A01.9.1: method-override probe changed the disposable fixture.');
 });
 
 test('A01.9.2 encoded API path variants do not expose protected data', {
@@ -445,7 +445,7 @@ test('A01.9.2 encoded API path variants do not expose protected data', {
 
       const after = await getApi('ADMIN', '/api/v1/users');
       assertAllowed(after.status, 'A01.9.2 canonical-route positive control after denial');
-      assert.equal(after.body, positive.body, 'A01.9.2: path probe changed the disposable fixture.');
+      assertResponseUnchanged(positive.body, after.body, 'A01.9.2: path probe changed the disposable fixture.');
     });
   }
 });

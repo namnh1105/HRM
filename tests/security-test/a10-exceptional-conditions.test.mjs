@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   apiRequest,
+  assertResponseUnchanged,
   assertNoInternalError,
   skipReason,
 } from './runtime-test-helpers.mjs';
@@ -52,7 +53,11 @@ test('A10.1.2 empty and malformed leave request bodies are rejected safely', {
       assertNoInternalError(status, text, 'A10.1.2');
 
       const controlAfter = await apiRequest('/api/v1/leave-requests/me?page=0&size=10', { role: 'USER_A' });
-      assert.equal(controlAfter.text, controlBefore.text, 'Rejected malformed input changed the disposable leave data.');
+      assertResponseUnchanged(
+        controlBefore.text,
+        controlAfter.text,
+        'Rejected malformed input changed the disposable leave data.',
+      );
     });
   }
 });
