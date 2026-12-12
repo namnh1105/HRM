@@ -3,8 +3,11 @@ package com.hainam.worksphere.user.service;
 import com.hainam.worksphere.BaseUnitTest;
 import com.hainam.worksphere.TestFixtures;
 import com.hainam.worksphere.auth.security.UserPrincipal;
+import com.hainam.worksphere.authorization.domain.Permission;
+import com.hainam.worksphere.authorization.domain.Role;
 import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
+import com.hainam.worksphere.shared.dto.ResourceStatsResponse;
 import com.hainam.worksphere.shared.exception.UserNotFoundException;
 import com.hainam.worksphere.shared.exception.ValidationException;
 import com.hainam.worksphere.user.domain.User;
@@ -397,5 +400,105 @@ class UserServiceTest extends BaseUnitTest {
 
         verify(userRepository).findById(nonExistentId);
         verify(userRepository, never()).delete(any(User.class));
+    }
+
+    @Test
+    @DisplayName("Should get all users with includeDeleted true and false, search users, and aggregate stats")
+    void shouldGetAllUsersSearchAndStats() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<User> page = new PageImpl<>(List.of(testUser), pageable, 1);
+
+        when(userRepository.findAll(pageable)).thenReturn(page);
+        when(userRepository.findAllActive(pageable)).thenReturn(page);
+        when(userRepository.searchByKeyword("test", true, pageable)).thenReturn(page);
+        when(employeeRepository.findByUserId(testUser.getId())).thenReturn(Optional.of(testEmployee));
+        when(userMapper.toUserResponse(testUser, testEmployee)).thenReturn(testUserResponse);
+
+        when(userRepository.countTotal()).thenReturn(100L);
+        when(userRepository.countActive()).thenReturn(80L);
+        when(userRepository.countInactive()).thenReturn(10L);
+        when(userRepository.countDeleted()).thenReturn(10L);
+
+        ResourceStatsResponse stats = userService.getUserStats();
+
+        assertAll(
+            () -> assertThat(userService.getAllUsers(true, pageable).getContent()).hasSize(1),
+            () -> assertThat(userService.getAllUsers(false, pageable).getContent()).hasSize(1),
+            () -> assertThat(userService.searchUsers("test", true, pageable).getContent()).hasSize(1),
+            () -> verify(userRepository).findAll(pageable),
+            () -> verify(userRepository).findAllActive(pageable),
+            () -> assertThat(stats.getTotal()).isEqualTo(100L),
+            () -> assertThat(stats.getActive()).isEqualTo(80L),
+            () -> assertThat(stats.getInactive()).isEqualTo(10L),
+            () -> assertThat(stats.getDeleted()).isEqualTo(10L)
+        );
+    }
+
+    @Test
+    @DisplayName("Should activate and deactivate user by ID and throw UserNotFoundException when missing")
+    void shouldActivateAndDeactivateUser() {
+        UUID adminId = UUID.randomUUID();
+        when(userRepository.findById(testUser.getId())).thenReturn(Optional.of(testUser));
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(employeeRepository.findByUserId(testUser.getId())).thenReturn(Optional.of(testEmployee));
+        when(userMapper.toUserResponse(testUser, testEmployee)).thenReturn(testUserResponse);
+
+        userService.deactivateUser(testUser.getId(), adminId);
+        assertThat(testUser.getIsEnabled()).isFalse();
+
+        userService.activateUser(testUser.getId(), adminId);
+        assertThat(testUser.getIsEnabled()).isTrue();
+
+        UUID missingId = UUID.randomUUID();
+        when(userRepository.findById(missingId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> userService.activateUser(missingId, adminId)).isInstanceOf(UserNotFoundException.class);
+        assertThatThrownBy(() -> userService.deactivateUser(missingId, adminId)).isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Should auto-create Employee when updating profile without existing employee and populate authorities")
+    void shouldAutoCreateEmployeeAndPopulateAuthoritiesOnUpdateProfile() {
+        Role role = Role.builder().code("ADMIN").displayName("Admin").build();
+        Permission perm = Permission.builder().code("user:read").displayName("Read").resource("user").action("read").build();
+        UserPrincipal richPrincipal = UserPrincipal.create(testUser, List.of(role), List.of(perm));
+
+        UpdateProfileRequest request = new UpdateProfileRequest();
+        request.setGivenName("  Minh  ");
+        request.setFamilyName("  Nguyen  ");
+        request.setAvatarUrl("https://cdn/new-avatar.png");
+
+        when(userRepository.findActiveById(testUser.getId())).thenReturn(Optional.of(testUser));
+        when(employeeRepository.findByUserId(testUser.getId())).thenReturn(Optional.empty());
+        when(employeeRepository.save(any(Employee.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(userMapper.toUserResponse(eq(testUser), any(Employee.class))).thenReturn(testUserResponse);
+
+        UserResponse res = userService.updateProfile(richPrincipal, request);
+
+        assertAll(
+            () -> assertThat(res.getRoles()).containsExactly("ADMIN"),
+            () -> assertThat(res.getPermissions()).containsExactly("user:read"),
+            () -> verify(employeeRepository).save(argThat(emp ->
+                    "Nguyen Minh".equals(emp.getFullName())
+                    && "https://cdn/new-avatar.png".equals(emp.getAvatarUrl())
+                    && testUser.getEmail().equals(emp.getEmail())
+            ))
+        );
+    }
+
+    @Test
+    @DisplayName("Should throw UserNotFoundException on updateProfile, changePassword, deactivateAccount, softDeleteUser when missing")
+    void shouldThrowUserNotFoundOnWriteOperationsWhenMissing() {
+        when(userRepository.findActiveById(testUser.getId())).thenReturn(Optional.empty());
+
+        assertAll(
+            () -> assertThatThrownBy(() -> userService.updateProfile(testUserPrincipal, new UpdateProfileRequest()))
+                    .isInstanceOf(UserNotFoundException.class),
+            () -> assertThatThrownBy(() -> userService.changePassword(testUserPrincipal, new ChangePasswordRequest()))
+                    .isInstanceOf(UserNotFoundException.class),
+            () -> assertThatThrownBy(() -> userService.deactivateAccount(testUserPrincipal))
+                    .isInstanceOf(UserNotFoundException.class),
+            () -> assertThatThrownBy(() -> userService.softDeleteUser(testUser.getId(), UUID.randomUUID()))
+                    .isInstanceOf(UserNotFoundException.class)
+        );
     }
 }

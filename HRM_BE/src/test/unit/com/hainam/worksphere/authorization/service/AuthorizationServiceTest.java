@@ -13,9 +13,12 @@ import org.mockito.Mock;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.Mockito.*;
 
@@ -404,6 +407,118 @@ class AuthorizationServiceTest extends BaseUnitTest {
             () -> assertThat(hasAnyPermission).isFalse(),
             () -> assertThat(hasAllPermissions).isTrue(),
             () -> verify(permissionService, times(2)).getPermissionsByUserId(testUserId)
+        );
+    }
+
+    @Test
+    @DisplayName("Should check hasAllRoles for true, false, and empty varargs")
+    void shouldCheckHasAllRoles() {
+        when(userRoleService.userHasRole(testUserId, "ADMIN")).thenReturn(true);
+        when(userRoleService.userHasRole(testUserId, "HR")).thenReturn(true);
+        assertThat(authorizationService.hasAllRoles(testUserId, "ADMIN", "HR")).isTrue();
+
+        when(userRoleService.userHasRole(testUserId, "HR")).thenReturn(false);
+        assertThat(authorizationService.hasAllRoles(testUserId, "ADMIN", "HR")).isFalse();
+
+        assertThat(authorizationService.hasAllRoles(testUserId)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Should return permission codes and role codes as Sets")
+    void shouldGetUserPermissionAndRoleCodes() {
+        when(permissionService.getPermissionsByUserId(testUserId)).thenReturn(List.of(testPermission));
+        when(roleService.getRolesByUserId(testUserId)).thenReturn(List.of(testRole));
+
+        Set<String> permCodes = authorizationService.getUserPermissionCodes(testUserId);
+        Set<String> roleCodes = authorizationService.getUserRoleCodes(testUserId);
+
+        assertAll(
+            () -> assertThat(permCodes).containsExactly(testPermission.getCode()),
+            () -> assertThat(roleCodes).containsExactly(testRole.getCode())
+        );
+    }
+
+    @Test
+    @DisplayName("Should evaluate canAccess and canAccessResource accurately")
+    void shouldEvaluateCanAccessAndCanAccessResource() {
+        Permission empRead = Permission.builder()
+                .code("employee:read").resource("employee").action("read").build();
+        when(permissionService.getPermissionsByUserId(testUserId)).thenReturn(List.of(empRead));
+
+        assertAll(
+            () -> assertThat(authorizationService.canAccess(testUserId, "employee", "read")).isTrue(),
+            () -> assertThat(authorizationService.canAccess(testUserId, "employee", "delete")).isFalse(),
+            () -> assertThat(authorizationService.canAccess(testUserId, "payroll", "read")).isFalse(),
+            () -> assertThat(authorizationService.canAccessResource(testUserId, "employee")).isTrue(),
+            () -> assertThat(authorizationService.canAccessResource(testUserId, "payroll")).isFalse()
+        );
+    }
+
+    @Test
+    @DisplayName("Should return true for isAdmin when user is SUPER_ADMIN only")
+    void shouldReturnTrueForIsAdminWhenSuperAdminOnly() {
+        when(userRoleService.userHasRole(testUserId, "ADMIN")).thenReturn(false);
+        when(userRoleService.userHasRole(testUserId, "SUPER_ADMIN")).thenReturn(true);
+
+        assertThat(authorizationService.isAdmin(testUserId)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Should evaluate canManageUsers, canManageRoles, and canManagePermissions")
+    void shouldEvaluateManagementCapabilities() {
+        Permission userCreate = Permission.builder().code("user:create").resource("user").action("create").build();
+        Permission roleUpdate = Permission.builder().code("role:update").resource("role").action("update").build();
+        Permission permDelete = Permission.builder().code("permission:delete").resource("permission").action("delete").build();
+
+        // Via permissions
+        when(permissionService.getPermissionsByUserId(testUserId)).thenReturn(List.of(userCreate, roleUpdate, permDelete));
+        assertAll(
+            () -> assertThat(authorizationService.canManageUsers(testUserId)).isTrue(),
+            () -> assertThat(authorizationService.canManageRoles(testUserId)).isTrue(),
+            () -> assertThat(authorizationService.canManagePermissions(testUserId)).isTrue()
+        );
+
+        // Via fallback roles
+        when(permissionService.getPermissionsByUserId(testUserId)).thenReturn(Collections.emptyList());
+        when(userRoleService.userHasRole(testUserId, "USER_MANAGER")).thenReturn(true);
+        when(userRoleService.userHasRole(testUserId, "ADMIN")).thenReturn(true);
+        when(userRoleService.userHasRole(testUserId, "SUPER_ADMIN")).thenReturn(true);
+        assertAll(
+            () -> assertThat(authorizationService.canManageUsers(testUserId)).isTrue(),
+            () -> assertThat(authorizationService.canManageRoles(testUserId)).isTrue(),
+            () -> assertThat(authorizationService.canManagePermissions(testUserId)).isTrue()
+        );
+
+        // Neither permissions nor roles
+        when(userRoleService.userHasRole(testUserId, "USER_MANAGER")).thenReturn(false);
+        when(userRoleService.userHasRole(testUserId, "ADMIN")).thenReturn(false);
+        when(userRoleService.userHasRole(testUserId, "SUPER_ADMIN")).thenReturn(false);
+        assertAll(
+            () -> assertThat(authorizationService.canManageUsers(testUserId)).isFalse(),
+            () -> assertThat(authorizationService.canManageRoles(testUserId)).isFalse(),
+            () -> assertThat(authorizationService.canManagePermissions(testUserId)).isFalse()
+        );
+    }
+
+    @Test
+    @DisplayName("Should pass or throw SecurityException for validateAccess, validateRole, and validateResourceAccess")
+    void shouldValidateAccessRoleAndResourceAccess() {
+        Permission empRead = Permission.builder()
+                .code("employee:read").resource("employee").action("read").build();
+        when(permissionService.getPermissionsByUserId(testUserId)).thenReturn(List.of(empRead));
+        when(userRoleService.userHasRole(testUserId, "HR")).thenReturn(true);
+        when(userRoleService.userHasRole(testUserId, "ADMIN")).thenReturn(false);
+
+        assertAll(
+            () -> assertThatCode(() -> authorizationService.validateAccess(testUserId, "employee:read")).doesNotThrowAnyException(),
+            () -> assertThatThrownBy(() -> authorizationService.validateAccess(testUserId, "payroll:delete"))
+                    .isInstanceOf(SecurityException.class).hasMessageContaining("Access denied"),
+            () -> assertThatCode(() -> authorizationService.validateRole(testUserId, "HR")).doesNotThrowAnyException(),
+            () -> assertThatThrownBy(() -> authorizationService.validateRole(testUserId, "ADMIN"))
+                    .isInstanceOf(SecurityException.class).hasMessageContaining("Access denied"),
+            () -> assertThatCode(() -> authorizationService.validateResourceAccess(testUserId, "employee", "read")).doesNotThrowAnyException(),
+            () -> assertThatThrownBy(() -> authorizationService.validateResourceAccess(testUserId, "employee", "delete"))
+                    .isInstanceOf(SecurityException.class).hasMessageContaining("Access denied")
         );
     }
 }

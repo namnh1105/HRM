@@ -12,9 +12,12 @@ import com.hainam.worksphere.contract.mapper.ContractMapper;
 import com.hainam.worksphere.contract.repository.ContractRepository;
 import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
+import com.hainam.worksphere.shared.dto.ResourceStatsResponse;
 import com.hainam.worksphere.shared.exception.ContractNotFoundException;
+import com.hainam.worksphere.shared.exception.EmployeeNotFoundException;
 import com.hainam.worksphere.shared.exception.ValidationException;
 import com.hainam.worksphere.shared.service.CloudinaryService;
+import org.springframework.web.multipart.MultipartFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -281,5 +284,143 @@ class ContractServiceTest extends BaseUnitTest {
 
         verify(contractRepository).findActiveById(nonExistentId);
         verify(contractRepository, never()).save(any(Contract.class));
+    }
+
+    @Test
+    @DisplayName("Should throw EmployeeNotFoundException when creating contract for unknown employee")
+    void shouldThrowEmployeeNotFoundWhenCreatingContract() {
+        CreateContractRequest request = CreateContractRequest.builder()
+                .employeeId(UUID.randomUUID())
+                .contractType(ContractType.MONTHLY)
+                .startDate(LocalDate.of(2025, 1, 1))
+                .baseSalary(12000000.0)
+                .build();
+        when(employeeRepository.findActiveById(request.getEmployeeId())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> contractService.createContract(request, null, createdBy))
+                .isInstanceOf(EmployeeNotFoundException.class);
+        verifyNoInteractions(cloudinaryService);
+    }
+
+    @Test
+    @DisplayName("Should apply default salaryCoefficient=1.0, allowance=0.0 and allow endDate == startDate")
+    void shouldApplyDefaultsAndAllowEqualStartAndEndDateOnCreate() {
+        LocalDate sameDate = LocalDate.of(2025, 5, 1);
+        CreateContractRequest request = CreateContractRequest.builder()
+                .employeeId(testEmployee.getId())
+                .contractType(ContractType.MONTHLY)
+                .startDate(sameDate)
+                .endDate(sameDate)
+                .baseSalary(10000000.0)
+                .salaryCoefficient(null)
+                .allowance(null)
+                .build();
+
+        when(employeeRepository.findActiveById(testEmployee.getId())).thenReturn(Optional.of(testEmployee));
+        when(cloudinaryService.upload(null, "contracts")).thenReturn("https://cloud/default.pdf");
+        when(contractRepository.save(any(Contract.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contractMapper.toContractResponse(any(Contract.class))).thenReturn(testContractResponse);
+
+        contractService.createContract(request, null, createdBy);
+
+        verify(contractRepository).save(argThat(c ->
+                Double.valueOf(1.0).equals(c.getSalaryCoefficient())
+                && Double.valueOf(0.0).equals(c.getAllowance())
+                && sameDate.equals(c.getEndDate())
+                && "https://cloud/default.pdf".equals(c.getAttachmentUrl())
+        ));
+    }
+
+    @Test
+    @DisplayName("Should throw ValidationException on update when endDate is before contract startDate")
+    void shouldThrowValidationExceptionOnUpdateWhenEndDateBeforeStartDate() {
+        testContract.setStartDate(LocalDate.of(2025, 3, 1));
+        UpdateContractRequest request = UpdateContractRequest.builder()
+                .endDate(LocalDate.of(2025, 2, 28))
+                .build();
+
+        when(contractRepository.findActiveById(testContract.getId())).thenReturn(Optional.of(testContract));
+
+        assertThatThrownBy(() -> contractService.updateContract(testContract.getId(), request, null, createdBy))
+                .isInstanceOf(ValidationException.class)
+                .hasMessageContaining("End date must not be before start date");
+        verify(contractRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should update all fields and upload non-empty file overriding attachmentUrl")
+    void shouldUpdateAllFieldsAndUploadFile() {
+        testContract.setStartDate(LocalDate.of(2025, 1, 1));
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.isEmpty()).thenReturn(false);
+        when(cloudinaryService.upload(file, "contracts")).thenReturn("https://cloud/uploaded.pdf");
+
+        UpdateContractRequest request = UpdateContractRequest.builder()
+                .endDate(LocalDate.of(2025, 12, 31))
+                .baseSalary(22000000.0)
+                .salaryCoefficient(1.3)
+                .allowance(1000000.0)
+                .status(ContractStatus.EXPIRED)
+                .note("Renewed")
+                .attachmentUrl("https://old.url")
+                .build();
+
+        when(contractRepository.findActiveById(testContract.getId())).thenReturn(Optional.of(testContract));
+        when(contractRepository.save(any(Contract.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contractMapper.toContractResponse(any(Contract.class))).thenReturn(testContractResponse);
+
+        contractService.updateContract(testContract.getId(), request, file, createdBy);
+
+        assertAll(
+            () -> assertThat(testContract.getEndDate()).isEqualTo(LocalDate.of(2025, 12, 31)),
+            () -> assertThat(testContract.getAllowance()).isEqualTo(1000000.0),
+            () -> assertThat(testContract.getStatus()).isEqualTo(ContractStatus.EXPIRED),
+            () -> assertThat(testContract.getAttachmentUrl()).isEqualTo("https://cloud/uploaded.pdf"),
+            () -> verify(cloudinaryService).upload(file, "contracts")
+        );
+    }
+
+    @Test
+    @DisplayName("Should skip Cloudinary upload on update when MultipartFile is empty")
+    void shouldSkipUploadWhenMultipartFileEmptyOnUpdate() {
+        MultipartFile emptyFile = mock(MultipartFile.class);
+        when(emptyFile.isEmpty()).thenReturn(true);
+
+        UpdateContractRequest request = UpdateContractRequest.builder().note("No upload").build();
+        when(contractRepository.findActiveById(testContract.getId())).thenReturn(Optional.of(testContract));
+        when(contractRepository.save(any(Contract.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contractMapper.toContractResponse(any(Contract.class))).thenReturn(testContractResponse);
+
+        contractService.updateContract(testContract.getId(), request, emptyFile, createdBy);
+
+        verifyNoInteractions(cloudinaryService);
+    }
+
+    @Test
+    @DisplayName("Should get all contracts, active contracts and contract statistics")
+    void shouldGetAllActiveAndStats() {
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Contract> page = new PageImpl<>(List.of(testContract), pageable, 1);
+
+        when(contractRepository.findAllActive(pageable)).thenReturn(page);
+        when(contractRepository.findActiveByStatus(ContractStatus.ACTIVE, pageable)).thenReturn(page);
+        when(contractMapper.toContractResponse(testContract)).thenReturn(testContractResponse);
+
+        when(contractRepository.count()).thenReturn(20L);
+        when(contractRepository.countByStatusAndIsDeletedFalse(ContractStatus.ACTIVE)).thenReturn(12L);
+        when(contractRepository.countByStatusAndIsDeletedFalse(ContractStatus.EXPIRED)).thenReturn(3L);
+        when(contractRepository.countByStatusAndIsDeletedFalse(ContractStatus.TERMINATED)).thenReturn(2L);
+        when(contractRepository.countByIsDeletedTrue()).thenReturn(3L);
+
+        ResourceStatsResponse stats = contractService.getContractStats();
+
+        assertAll(
+            () -> assertThat(contractService.getAllContracts(pageable).getContent()).hasSize(1),
+            () -> assertThat(contractService.getActiveContracts(pageable).getContent()).hasSize(1),
+            () -> assertThat(stats.getTotal()).isEqualTo(20L),
+            () -> assertThat(stats.getActive()).isEqualTo(12L),
+            () -> assertThat(stats.getInactive()).isEqualTo(5L),
+            () -> assertThat(stats.getDeleted()).isEqualTo(3L)
+        );
     }
 }

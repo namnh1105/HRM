@@ -257,4 +257,63 @@ class RateLimitServiceTest extends BaseUnitTest {
         // Should still be true for first request even with Redis failure
         assertTrue(result);
     }
+
+    @Test
+    @DisplayName("Should allow request at exact rate limit boundary (currentCount == limit)")
+    void shouldAllowRequestAtExactRateLimitBoundary() {
+        // Given
+        String key = "boundary-user";
+        RateLimitType type = RateLimitType.LOGIN; // limit = 10
+        String redisKey = "rate_limit_count:LOGIN:boundary-user";
+
+        when(redisRateLimitOperations.hasKey("rate_limit_ban:boundary-user")).thenReturn(false);
+        when(redisRateLimitOperations.increment(redisKey, 1)).thenReturn(10L); // Exactly at limit
+
+        // When
+        boolean result = rateLimitService.isAllowed(key, type);
+
+        // Then
+        assertTrue(result);
+        verify(redisRateLimitOperations, never()).increment(eq("rate_limit_violation:boundary-user"), anyLong());
+        verify(redisRateLimitOperations, never()).expire(eq(redisKey), anyLong(), any(TimeUnit.class));
+    }
+
+    @Test
+    @DisplayName("Should deny request at one over rate limit boundary (currentCount == limit + 1)")
+    void shouldDenyRequestAtOneOverRateLimitBoundary() {
+        // Given
+        String key = "boundary-user";
+        RateLimitType type = RateLimitType.LOGIN; // limit = 10
+        String redisKey = "rate_limit_count:LOGIN:boundary-user";
+
+        when(redisRateLimitOperations.hasKey("rate_limit_ban:boundary-user")).thenReturn(false);
+        when(redisRateLimitOperations.increment(redisKey, 1)).thenReturn(11L); // Limit + 1
+        when(redisRateLimitOperations.increment("rate_limit_violation:boundary-user", 1)).thenReturn(1L);
+
+        // When
+        boolean result = rateLimitService.isAllowed(key, type);
+
+        // Then
+        assertFalse(result);
+        verify(redisRateLimitOperations).increment("rate_limit_violation:boundary-user", 1);
+        verify(redisRateLimitOperations).expire("rate_limit_violation:boundary-user", 1, TimeUnit.HOURS);
+        verify(redisRateLimitOperations, never()).set(eq("rate_limit_ban:boundary-user"), anyString(), any(Duration.class));
+    }
+
+    @Test
+    @DisplayName("Should return zero available tokens when usage exceeds limit")
+    void shouldReturnZeroAvailableTokensWhenUsageExceedsLimit() {
+        // Given
+        String key = "heavy-user";
+        RateLimitType type = RateLimitType.AUTHENTICATED; // limit = 100
+        String redisKey = "rate_limit_count:AUTHENTICATED:heavy-user";
+
+        when(redisRateLimitOperations.get(redisKey)).thenReturn(120L);
+
+        // When
+        long availableTokens = rateLimitService.getAvailableTokens(key, type);
+
+        // Then
+        assertEquals(0L, availableTokens);
+    }
 }

@@ -8,9 +8,14 @@ import com.hainam.worksphere.department.dto.request.UpdateDepartmentRequest;
 import com.hainam.worksphere.department.dto.response.DepartmentResponse;
 import com.hainam.worksphere.department.mapper.DepartmentMapper;
 import com.hainam.worksphere.department.repository.DepartmentRepository;
+import com.hainam.worksphere.employee.domain.Employee;
 import com.hainam.worksphere.employee.repository.EmployeeRepository;
 import com.hainam.worksphere.shared.exception.DepartmentNotFoundException;
+import com.hainam.worksphere.shared.exception.EmployeeNotFoundException;
+import com.hainam.worksphere.shared.exception.StoreNotFoundException;
 import com.hainam.worksphere.shared.exception.ValidationException;
+import com.hainam.worksphere.store.domain.Store;
+import com.hainam.worksphere.store.repository.StoreRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,6 +41,9 @@ class DepartmentServiceTest extends BaseUnitTest {
 
     @Mock
     private EmployeeRepository employeeRepository;
+
+    @Mock
+    private StoreRepository storeRepository;
 
     @Mock
     private DepartmentMapper departmentMapper;
@@ -229,6 +237,127 @@ class DepartmentServiceTest extends BaseUnitTest {
             () -> assertThat(testDepartment.getDeletedBy()).isEqualTo(deletedBy),
             () -> verify(departmentRepository).findActiveById(departmentId),
             () -> verify(departmentRepository).save(any(Department.class))
+        );
+    }
+
+    @Test
+    @DisplayName("Should create department with manager, parentDepartment, and store")
+    void shouldCreateDepartmentWithAllRelations() {
+        UUID createdBy = UUID.randomUUID();
+        Employee manager = TestFixtures.createTestEmployee();
+        Department parent = TestFixtures.createTestDepartment();
+        Store store = Store.builder().id(UUID.randomUUID()).name("Branch 1").build();
+
+        CreateDepartmentRequest request = CreateDepartmentRequest.builder()
+                .name("Sub Dept")
+                .code("SUB")
+                .managerId(manager.getId())
+                .parentDepartmentId(parent.getId())
+                .storeId(store.getId())
+                .build();
+
+        Department entity = TestFixtures.createTestDepartment();
+        when(departmentRepository.existsActiveByCode("SUB")).thenReturn(false);
+        when(departmentMapper.toEntity(request)).thenReturn(entity);
+        when(employeeRepository.findActiveById(manager.getId())).thenReturn(Optional.of(manager));
+        when(departmentRepository.findActiveById(parent.getId())).thenReturn(Optional.of(parent));
+        when(storeRepository.findActiveById(store.getId())).thenReturn(Optional.of(store));
+        when(departmentRepository.save(any(Department.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(departmentMapper.toDepartmentResponse(any(Department.class))).thenReturn(testDepartmentResponse);
+
+        DepartmentResponse res = departmentService.createDepartment(request, createdBy);
+
+        assertAll(
+            () -> assertThat(res).isNotNull(),
+            () -> assertThat(entity.getManager()).isEqualTo(manager),
+            () -> assertThat(entity.getParentDepartment()).isEqualTo(parent),
+            () -> assertThat(entity.getStore()).isEqualTo(store)
+        );
+    }
+
+    @Test
+    @DisplayName("Should throw NotFound exceptions when manager, parentDepartment, or store missing on create")
+    void shouldThrowNotFoundForMissingRelationsOnCreate() {
+        UUID createdBy = UUID.randomUUID();
+        UUID missingId = UUID.randomUUID();
+
+        CreateDepartmentRequest reqMgr = CreateDepartmentRequest.builder().code("C1").managerId(missingId).build();
+        when(departmentRepository.existsActiveByCode(anyString())).thenReturn(false);
+        when(departmentMapper.toEntity(any())).thenReturn(TestFixtures.createTestDepartment());
+        when(employeeRepository.findActiveById(missingId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> departmentService.createDepartment(reqMgr, createdBy))
+                .isInstanceOf(EmployeeNotFoundException.class);
+
+        CreateDepartmentRequest reqParent = CreateDepartmentRequest.builder().code("C2").parentDepartmentId(missingId).build();
+        when(departmentRepository.findActiveById(missingId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> departmentService.createDepartment(reqParent, createdBy))
+                .isInstanceOf(DepartmentNotFoundException.class);
+
+        CreateDepartmentRequest reqStore = CreateDepartmentRequest.builder().code("C3").storeId(missingId).build();
+        when(storeRepository.findActiveById(missingId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> departmentService.createDepartment(reqStore, createdBy))
+                .isInstanceOf(StoreNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Should update all fields and relations on updateDepartment and throw on missing entities")
+    void shouldUpdateAllFieldsAndThrowWhenNotFound() {
+        UUID updatedBy = UUID.randomUUID();
+        Employee manager = TestFixtures.createTestEmployee();
+        Department parent = TestFixtures.createTestDepartment();
+        Store store = Store.builder().id(UUID.randomUUID()).name("Branch 2").build();
+
+        UpdateDepartmentRequest request = UpdateDepartmentRequest.builder()
+                .name("New Name")
+                .description("New Desc")
+                .phone("0901112222")
+                .email("dept@company.com")
+                .isActive(false)
+                .managerId(manager.getId())
+                .parentDepartmentId(parent.getId())
+                .storeId(store.getId())
+                .build();
+
+        when(departmentRepository.findActiveById(testDepartment.getId())).thenReturn(Optional.of(testDepartment));
+        when(employeeRepository.findActiveById(manager.getId())).thenReturn(Optional.of(manager));
+        when(departmentRepository.findActiveById(parent.getId())).thenReturn(Optional.of(parent));
+        when(storeRepository.findActiveById(store.getId())).thenReturn(Optional.of(store));
+        when(departmentRepository.save(any(Department.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(departmentMapper.toDepartmentResponse(any(Department.class))).thenReturn(testDepartmentResponse);
+
+        departmentService.updateDepartment(testDepartment.getId(), request, updatedBy);
+
+        assertAll(
+            () -> assertThat(testDepartment.getPhone()).isEqualTo("0901112222"),
+            () -> assertThat(testDepartment.getEmail()).isEqualTo("dept@company.com"),
+            () -> assertThat(testDepartment.getIsActive()).isFalse(),
+            () -> assertThat(testDepartment.getManager()).isEqualTo(manager),
+            () -> assertThat(testDepartment.getParentDepartment()).isEqualTo(parent),
+            () -> assertThat(testDepartment.getStore()).isEqualTo(store)
+        );
+
+        UUID missingId = UUID.randomUUID();
+        when(departmentRepository.findActiveById(missingId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> departmentService.updateDepartment(missingId, request, updatedBy))
+                .isInstanceOf(DepartmentNotFoundException.class);
+        assertThatThrownBy(() -> departmentService.softDeleteDepartment(missingId, updatedBy))
+                .isInstanceOf(DepartmentNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Should query sub-departments, departments by store, and search departments")
+    void shouldQuerySubStoreAndSearchDepartments() {
+        UUID parentId = UUID.randomUUID();
+        UUID storeId = UUID.randomUUID();
+        when(departmentRepository.findActiveByParentDepartmentId(parentId)).thenReturn(List.of(testDepartment));
+        when(departmentRepository.findActiveByStoreId(storeId)).thenReturn(List.of(testDepartment));
+        when(departmentRepository.searchActive("Eng")).thenReturn(List.of(testDepartment));
+        when(departmentMapper.toDepartmentResponse(testDepartment)).thenReturn(testDepartmentResponse);
+
+        assertAll(
+            () -> assertThat(departmentService.getSubDepartments(parentId)).hasSize(1),
+            () -> assertThat(departmentService.getDepartmentsByStore(storeId)).hasSize(1),
+            () -> assertThat(departmentService.searchDepartments("Eng")).hasSize(1)
         );
     }
 }
