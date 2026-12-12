@@ -1,0 +1,85 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC01 - Tích hợp Xác thực & Phân quyền (Auth & RBAC),,,,,,,,,,,
+TC01.1,Đăng nhập tài khoản,,,,,,,,,,
+TC01.1.1,,Đăng nhập thành công với tài khoản Admin hợp lệ,"1. Hệ thống Backend & Database đang hoạt động.
+2. Tài khoản admin@worksphere.com có role ADMIN, trạng thái ACTIVE trong DB.","1. Truy cập trang /login
+2. Nhập Email và Password hợp lệ của Admin
+3. Bấm nút ""Đăng nhập""
+4. Kiểm tra Storage và URL sau khi đăng nhập","- URL: http://136.85.82.55/login
+- Email: admin@worksphere.com
+- Password: Password123@","1. API POST /api/v1/auth/login trả về HTTP 200 OK kèm accessToken & refreshToken.
+2. Web lưu token an toàn vào LocalStorage/Cookie.
+3. Điều hướng chính xác sang trang /admin/dashboard.",PASS,,,PASS,
+TC01.1.2,,Đăng nhập thành công với tài khoản HR hợp lệ,"1. Backend & DB đang chạy.
+2. Tài khoản hr1@worksphere.com có role HR, trạng thái ACTIVE trong DB.","1. Truy cập trang /login
+2. Nhập Email và Password hợp lệ của HR
+3. Bấm nút ""Đăng nhập""
+4. Kiểm tra Storage và URL sau khi đăng nhập","- URL: http://136.85.82.55/login
+- Email: hr1@worksphere.com
+- Password: 123456","1. API POST /api/v1/auth/login trả về HTTP 200 OK kèm cặp token.
+2. Web lưu token vào Storage.
+3. Điều hướng chính xác sang trang /hr/dashboard.",PASS,,,PASS,
+TC01.1.3,,Đăng nhập thất bại do nhập sai mật khẩu,Backend & DB đang chạy bình thường.,"1. Truy cập trang /login
+2. Nhập Email đúng nhưng Password sai
+3. Bấm nút ""Đăng nhập""","- Email: admin@worksphere.com
+- Password: WrongPassword999","1. API trả về HTTP 401 Unauthorized với message lỗi từ BE.
+2. Web hiển thị thông báo Toast đỏ: ""Tài khoản hoặc mật khẩu không chính xác"".
+3. Không lưu token vào Storage, vẫn ở lại trang /login.",PASS,,,PASS,
+TC01.1.4,,Đăng nhập thất bại do Email không tồn tại,Email chưa từng được đăng ký trong hệ thống CSDL.,"1. Truy cập trang /login
+2. Nhập Email chưa đăng ký và Password bất kỳ
+3. Bấm nút ""Đăng nhập""","- Email: notfound_user@hrm.com
+- Password: 12345678","1. API trả về HTTP 401 Unauthorized hoặc 404 Not Found.
+2. Web hiển thị thông báo lỗi: ""Tài khoản không tồn tại trên hệ thống"".
+3. Không lưu token, giữ nguyên màn hình đăng nhập.",FAIL,,,FAIL,
+TC01.1.5,,Đăng nhập thất bại do tài khoản đang bị Khóa,Tài khoản tồn tại trong DB nhưng có status = INACTIVE.,"1. Truy cập trang /login
+2. Nhập đúng Email và Password của tài khoản bị khóa
+3. Bấm nút ""Đăng nhập""","- Email: locked_user@hrm.com
+- Password: Password@123","1. API trả về HTTP 403 Forbidden kèm message: ""Tài khoản đã bị khóa"".
+2. Web hiển thị cảnh báo: ""Tài khoản của bạn đã bị vô hiệu hóa, vui lòng liên hệ Admin"".
+3. Không cấp token.",FAIL,,,FAIL,
+TC01.1.6,,Bỏ trống các trường bắt buộc khi đăng nhập,Người dùng đang ở form đăng nhập.,"1. Truy cập trang /login
+2. Để trống Email hoặc Mật khẩu
+3. Bấm nút ""Đăng nhập""","- Email: [Để trống]
+- Password: [Để trống]","1. Form Validation tại Client lập tức chặn không cho submit.
+2. Không gửi request nào sang Backend API.
+3. Hiển thị thông báo đỏ dưới các ô nhập: ""Vui lòng nhập Email"" và ""Vui lòng nhập Mật khẩu"".",PASS,,,PASS,
+TC01.1.7,,Nhập Email sai định dạng tiêu chuẩn,Người dùng đang ở form đăng nhập.,"1. Nhập email sai cú pháp (thiếu @, thiếu domain)
+2. Nhập mật khẩu bất kỳ
+3. Bấm nút ""Đăng nhập""","- Email: adminhrm.com hoặc admin@
+- Password: Admin@123","1. Client Validation kích hoạt, chặn request gửi đi.
+2. Hiển thị lỗi ngay bên dưới ô Email: ""Email không đúng định dạng"".",PASS,,,PASS,
+TC01.2,Quản lý phiên làm việc & Tự động gia hạn Token (Refresh Token),,,,,,,,,,
+TC01.2.1,,Tự động gia hạn Access Token khi đã hết hạn (Refresh Token),"1. Người dùng đã đăng nhập.
+2. Access Token hiện tại đã hết hạn (Expired), nhưng Refresh Token vẫn còn hạn.","1. Người dùng đang ở màn hình /hr/employees
+2. Thao tác tải lại trang hoặc bấm chuyển tab để gọi một API bất kỳ","- Header: Authorization: Bearer <expired_access_token>
+- Cookie/Body: <valid_refresh_token>","1. Request ban đầu bị BE trả về mã HTTP 401.
+2. Axios Interceptor trên Web bắt mã 401, tự động gọi API POST /api/v1/auth/refresh-token.
+3. BE cấp cặp token mới.
+4. Web cập nhật token mới vào Storage và thực hiện lại request bị lỗi trước đó thành công mượt mà (người dùng không bị văng ra trang login).",PASS,,,PASS,
+TC01.2.2,,Phiên đăng nhập hết hạn hoàn toàn (Cả 2 Token đều hết hạn),Cả Access Token và Refresh Token của phiên làm việc đều đã hết hạn hoặc không hợp lệ.,"1. Người dùng đang mở trang Web sau một thời gian dài không hoạt động
+2. Thao tác gọi một chức năng bất kỳ","- Access Token: Expired
+- Refresh Token: Expired","1. API Refresh Token trả về mã 401 hoặc 403.
+2. Web tự động xóa sạch token trong Storage.
+3. Hiển thị thông báo ""Phiên làm việc đã hết hạn"" và tự động điều hướng người dùng về trang /login.",PASS,,,PASS,
+TC01.3,Đăng xuất tài khoản,,,,,,,,,,
+TC01.3.1,,Đăng xuất tài khoản chủ động từ giao diện Web,Người dùng đang đăng nhập và có token hợp lệ.,"1. Nhìn vào Avatar góc trái dưới màn hình
+2. Chọn nút ""Đăng xuất""
+3. Kiểm tra Storage và gọi API từ Network tab",- Token hợp lệ của phiên hiện tại,"1. Web gọi API POST /api/v1/auth/logout.
+2. BE đưa token vào Blacklist hoặc hủy session trong DB/Redis.
+3. Web xóa sạch token trong Storage.
+4. Điều hướng ngay lập tức về trang /login.",PASS,,,PASS,
+TC01.3.2,,Sử dụng lại Token cũ sau khi đã đăng xuất để gọi API,Đã thực hiện ca test đăng xuất TC01.3.1 thành công.,1. Dùng Postman hoặc công cụ can thiệp gửi request có chứa Token cũ vừa đăng xuất đến API /api/v1/employees,- Header: Authorization: Bearer <token_da_logout>,"1. Backend kiểm tra thấy Token đã nằm trong Blacklist.
+2. BE từ chối request và trả về mã HTTP 401 Unauthorized.",FAIL,,,FAIL,
+TC01.4,Phân quyền truy cập theo vai trò (RBAC & Route Guard),,,,,,,,,,
+TC01.4.1,,Chặn truy cập trực tiếp URL trang nội bộ khi chưa đăng nhập,Người dùng chưa đăng nhập (Storage không có token).,"1. Mở tab trình duyệt mới ở chế độ ẩn danh
+2. Gõ trực tiếp URL: http://136.85.82.55/hr/employees hoặc http://136.85.82.55/admin/dashboard
+3. Nhấn Enter","- URL: /hr/employees
+- Storage: Không có token","1. Route Guard/Middleware của Web Next.js phát hiện chưa xác thực.
+2. Chặn không cho tải giao diện nội bộ.
+3. Tự động redirect về trang /login?redirect=/hr/employees.",PASS,,,PASS,
+TC01.4.2,,Tài khoản quyền HR cố tình truy cập vào trang quản trị của Admin,Đã đăng nhập bằng tài khoản quyền HR.,"1. Gõ trực tiếp URL trang quản trị Admin: http://136.85.82.55/admin/roles hoặc http://136.85.82.55/admin/permissions
+2. Nhấn Enter","- User Role: HR
+- Target URL: /admin/roles","1. Web Middleware kiểm tra Role trong token/session không khớp với quyền Admin.
+2. Chặn truy cập và chuyển hướng người dùng sang trang lỗi /403 (Forbidden).
+3. Không gọi API lấy dữ liệu quyền của Admin.",PASS,,,PASS,

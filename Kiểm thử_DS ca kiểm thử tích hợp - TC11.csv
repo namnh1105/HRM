@@ -1,0 +1,32 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC11 - Tích hợp Dịch vụ Lưu trữ File (Cloudinary / S3 Storage),,,,,,,,,,,
+TC11.1,Tải lên và lấy URL an toàn cho ảnh đại diện và file scan hợp đồng,,,,,,,,,,
+TC11.1.1,,Tải lên file scan hợp đồng thành công lên Cloudinary và nhận URL an toàn,"1. Đã cấu hình Cloudinary API credentials trong file môi trường .env của server.
+2. File tài liệu hợp đồng có định dạng PDF hoặc ảnh hợp lệ.","1. Gửi request tạo hợp đồng kèm file PDF qua POST /api/v1/contracts
+2. Quan sát CloudinaryService.upload
+3. Kiểm tra trường attachmentUrl trong DB","- File: hop_dong_chinh_thuc.pdf (1.5MB)
+- Request: multipart/form-data","1. CloudinaryService đẩy mảng byte của file lên Cloudinary với tham số folder: ""contracts"", resource_type: ""auto"".
+2. Cloudinary trả về thuộc tính secure_url dạng HTTPS: https://res.cloudinary.com/.../contracts/...pdf.
+3. Bản ghi Contract trong DB lưu đúng URL này.
+4. API trả về HTTP 201 Created kèm đường link file đính kèm.",PASS,,,PASS,
+TC11.1.2,,Xử lý khi không đính kèm file (File rỗng hoặc null),Tạo hợp đồng nhưng người dùng không chọn tải lên tài liệu scan nào.,"1. Gửi request tạo hợp đồng nhưng không truyền file
+2. Kiểm tra xử lý trong CloudinaryService",- Parameter file: null hoặc empty,1. Hàm upload(...) kiểm tra điều kiện `if (file == null,PASS,,,PASS,
+TC11.1.3,,Tải lên ảnh chân dung nhân viên thành công và lưu trữ trên mây,Đăng ký hoặc cập nhật ảnh hồ sơ cho nhân viên.,"1. Gửi request Multipart tải ảnh chân dung nhân viên lên server
+2. Kiểm tra URL ảnh sau khi upload",- File: portrait_avatar.jpg (800KB),"1. File ảnh được tải lên Cloudinary thành công.
+2. Trả về URL HTTPS truy cập ảnh công khai.
+3. URL ảnh được gán vào trường photoUrl của nhân viên và hiển thị rõ nét trên Web/Mobile.",PASS,,,PASS,
+TC11.2,Kiểm soát định dạng file hợp lệ và dung lượng upload tối đa,,,,,,,,,,
+TC11.2.1,,Chặn tải lên file vượt quá dung lượng tối đa 50MB (Nginx Limit),File tài liệu đính kèm có kích thước lớn hơn 50MB (vượt ngưỡng cho phép trong nginx.conf).,"1. Chọn file có kích thước 65MB để tải lên qua API hoặc giao diện Web
+2. Bấm submit request",- File: video_hopdong_hd.mp4 (65MB),"1. Nginx Reverse Proxy chặn request ngay tại cổng vào, không chuyển tiếp tới Backend Spring Boot.
+2. Server trả về HTTP 413 Request Entity Too Large.
+3. Tránh làm đầy bộ nhớ đệm và quá tải băng thông của máy chủ backend.",PASS,,,PASS,
+TC11.2.2,,Xử lý ngoại lệ khi Cloudinary gặp sự cố kết nối hoặc sai API Key (IOException),Mạng internet giữa server backend và máy chủ Cloudinary bị gián đoạn hoặc API Secret bị thu hồi.,"1. Ngắt kết nối ra internet quốc tế hoặc cố tình truyền sai API Secret trong cấu hình
+2. Thực hiện tải file lên",- Trạng thái: Cloudinary Unreachable,"1. SDK Cloudinary ném ngoại lệ java.io.IOException.
+2. Khối catch trong CloudinaryService bắt lỗi và ném ValidationException(""Upload file thất bại"").
+3. Giao dịch @Transactional tự động rollback.
+4. API trả về mã lỗi HTTP 400 Bad Request kèm thông báo lỗi rõ ràng.",PASS,,,PASS,
+TC11.2.3,,Kiểm tra tính hợp lệ và khả năng truy cập trực tiếp của đường link file sau khi upload,Đã upload thành công một file hợp đồng từ ca test TC11.1.1.,"1. Lấy chuỗi attachmentUrl trả về từ API
+2. Mở đường link đó trực tiếp trên tab mới của trình duyệt Chrome",- URL: https://res.cloudinary.com/...,"1. Trình duyệt tải và mở trực tiếp được file PDF/ảnh từ CDN của Cloudinary.
+2. Chứng chỉ SSL của URL hợp lệ (HTTPS an toàn).
+3. Nội dung file nguyên vẹn, không bị hỏng hoặc mất định dạng.",PASS,,,PASS,
