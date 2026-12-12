@@ -3,7 +3,7 @@ import { ROUTES } from '../../../src/constants/roles';
 
 test.describe('TC01.4 - Phân quyền truy cập theo vai trò (RBAC & Route Guard)', () => {
   test('TC01.4.1 - Chặn truy cập trực tiếp URL trang nội bộ khi chưa đăng nhập', async ({ browser }) => {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await context.newPage();
 
     await page.goto(ROUTES.hrEmployees);

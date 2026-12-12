@@ -23,6 +23,7 @@ import { FilterPills, SearchBox } from '@/components/ui/ToolbarControls';
 import { useToast } from '@/hooks/useToast';
 import ToastStack from '@/components/ToastStack';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 type EmployeeRow = {
     id: string;
@@ -244,20 +245,40 @@ function EmployeeFormModal({ initial, onClose, onSaved, pushToast }: any) {
     });
 
     const handleSubmit = async () => {
-        if (!formData.fullName || !formData.email) return pushToast('Vui lòng điền đủ thông tin', 'error');
+        if (formData.fullName.length === 0 || formData.email.length === 0) {
+            return pushToast('Vui lòng điền đủ thông tin', 'error');
+        }
+        if (!formData.fullName.trim()) {
+            return pushToast('Vui lòng nhập lại họ và tên, không chấp nhận họ và tên chỉ chứa khoảng trắng', 'error');
+        }
+        if (!formData.email.trim()) {
+            return pushToast('Vui lòng điền đủ thông tin', 'error');
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+            return pushToast('Email không đúng định dạng', 'error');
+        }
+        if (formData.phone.trim() && !/^\d{10,11}$/.test(formData.phone.trim())) {
+            return pushToast('Số điện thoại không hợp lệ', 'error');
+        }
+        const payload = {
+            ...formData,
+            fullName: formData.fullName.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+        };
         setLoading(true);
         try {
             if (initial?.id) {
-                await update({ id: initial.id, body: formData }).unwrap();
+                await update({ id: initial.id, body: payload }).unwrap();
                 pushToast('Cập nhật thành công');
             } else {
-                await create(formData).unwrap();
+                await create(payload).unwrap();
                 pushToast('Thêm mới thành công');
             }
             onSaved();
             onClose();
-        } catch {
-            pushToast('Thao tác thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err), 'error');
         } finally {
             setLoading(false);
         }
@@ -475,6 +496,94 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
     };
 
     const handleUpdate = async (payload: Record<string, any>, section: string) => {
+        const today = new Date().toISOString().slice(0, 10);
+        if (section === 'overview') {
+            if (payload.email !== undefined) {
+                if (!String(payload.email).trim()) {
+                    return pushToast?.('Vui lòng nhập email hợp lệ', 'error');
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(payload.email).trim())) {
+                    return pushToast?.('Email không đúng định dạng', 'error');
+                }
+            }
+            if (payload.phone && String(payload.phone).trim() && !/^\d{10,11}$/.test(String(payload.phone).trim())) {
+                return pushToast?.('Số điện thoại không hợp lệ', 'error');
+            }
+            if (payload.dateOfBirth && String(payload.dateOfBirth) > today) {
+                return pushToast?.('Ngày sinh không được ở tương lai', 'error');
+            }
+            if (payload.idCardNumber && String(payload.idCardNumber).trim() && !/^\d{9,12}$/.test(String(payload.idCardNumber).trim())) {
+                return pushToast?.('Số CCCD/CMND không hợp lệ', 'error');
+            }
+        } else if (section === 'work') {
+            if (payload.position !== undefined && String(payload.position).length > 0 && !String(payload.position).trim()) {
+                return pushToast?.('Chức vụ không được chỉ chứa khoảng trắng', 'error');
+            }
+            if (payload.position && String(payload.position).length > 100) {
+                return pushToast?.('Chức vụ không được vượt quá 100 ký tự', 'error');
+            }
+            if (payload.employmentStatus === 'TERMINATED' && !payload.leaveDate) {
+                return pushToast?.('Vui lòng nhập ngày nghỉ việc', 'error');
+            }
+            if (payload.joinDate && payload.leaveDate && String(payload.leaveDate) < String(payload.joinDate)) {
+                return pushToast?.('Ngày nghỉ việc không được trước ngày vào làm', 'error');
+            }
+        } else if (section === 'bank') {
+            if (payload.bankName !== undefined && String(payload.bankName).length > 0 && !String(payload.bankName).trim()) {
+                return pushToast?.('Tên ngân hàng không hợp lệ', 'error');
+            }
+            if (payload.bankName && String(payload.bankName).length > 100) {
+                return pushToast?.('Tên ngân hàng không được vượt quá 100 ký tự', 'error');
+            }
+            if (payload.bankAccountNumber !== undefined && String(payload.bankAccountNumber).length > 0 && !String(payload.bankAccountNumber).trim()) {
+                return pushToast?.('Số tài khoản không hợp lệ', 'error');
+            }
+            if (
+                payload.bankAccountNumber &&
+                String(payload.bankAccountNumber).trim() &&
+                (!/^\d+$/.test(String(payload.bankAccountNumber).trim()) || String(payload.bankAccountNumber).trim().length > 30)
+            ) {
+                return pushToast?.('Số tài khoản không hợp lệ', 'error');
+            }
+            if (payload.taxCode !== undefined && String(payload.taxCode).length > 0 && !/^\d{10}(\d{3})?$/.test(String(payload.taxCode).trim())) {
+                return pushToast?.('Mã số thuế không hợp lệ', 'error');
+            }
+        } else if (section === 'insurance') {
+            if (payload.socialInsuranceNumber !== undefined && String(payload.socialInsuranceNumber).length > 0 && !String(payload.socialInsuranceNumber).trim()) {
+                return pushToast?.('Mã số BHXH không hợp lệ', 'error');
+            }
+            if (
+                payload.socialInsuranceNumber &&
+                String(payload.socialInsuranceNumber).trim() &&
+                (!/^\d+$/.test(String(payload.socialInsuranceNumber).trim()) || String(payload.socialInsuranceNumber).trim().length > 20)
+            ) {
+                return pushToast?.('Mã số BHXH không hợp lệ', 'error');
+            }
+            if (payload.healthInsuranceNumber !== undefined && String(payload.healthInsuranceNumber).length > 0 && !String(payload.healthInsuranceNumber).trim()) {
+                return pushToast?.('Mã thẻ BHYT không hợp lệ', 'error');
+            }
+            if (
+                payload.healthInsuranceNumber &&
+                String(payload.healthInsuranceNumber).trim() &&
+                (!/^[A-Za-z0-9]+$/.test(String(payload.healthInsuranceNumber).trim()) || String(payload.healthInsuranceNumber).trim().length > 20)
+            ) {
+                return pushToast?.('Mã thẻ BHYT không hợp lệ', 'error');
+            }
+        } else if (section === 'transfer') {
+            if (employee.employmentStatus === 'TERMINATED') {
+                return pushToast?.('Không thể điều chuyển chi nhánh cho nhân viên đã thôi việc', 'error');
+            }
+            if (!payload.storeId) {
+                return pushToast?.('Vui lòng chọn chi nhánh điều chuyển', 'error');
+            }
+            if (!payload.position || !String(payload.position).trim()) {
+                return pushToast?.('Chức vụ không được để trống hoặc chỉ chứa khoảng trắng', 'error');
+            }
+            if (!payload.employmentStatus) {
+                return pushToast?.('Vui lòng chọn trạng thái làm việc của nhân viên', 'error');
+            }
+        }
+
         try {
             const sanitized = Object.fromEntries(
                 Object.entries(payload).filter(([, value]) => value !== '' && value !== undefined && value !== null)
@@ -483,17 +592,40 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
             pushToast?.('Cập nhật thành công');
             setEditing((prev) => ({ ...prev, [section]: false }));
             refetchDetail();
-        } catch {
-            pushToast?.('Cập nhật thất bại', 'error');
+        } catch (err) {
+            pushToast?.(getApiErrorMessage(err, 'Cập nhật thất bại'), 'error');
         }
     };
 
     const handleCreateDegree = async () => {
-        if (!degreeForm.degreeName) return pushToast?.('Vui lòng nhập tên bằng', 'error');
+        if (degreeForm.degreeName.length === 0) return pushToast?.('Vui lòng nhập tên bằng', 'error');
+        if (!degreeForm.degreeName.trim()) return pushToast?.('Vui lòng nhập tên bằng hợp lệ', 'error');
+        if (degreeForm.gpa !== '') {
+            const gpaNum = Number(degreeForm.gpa);
+            if (gpaNum < 0) return pushToast?.('Điểm GPA không được nhỏ hơn 0', 'error');
+            if (gpaNum > 4) return pushToast?.('Điểm GPA vượt quá thang điểm cho phép', 'error');
+        }
+        if (degreeForm.graduationDate) {
+            const today = new Date().toISOString().slice(0, 10);
+            if (degreeForm.graduationDate > today) {
+                return pushToast?.('Ngày tốt nghiệp không được lớn hơn ngày hiện tại', 'error');
+            }
+            if (employee.dateOfBirth && degreeForm.graduationDate <= String(employee.dateOfBirth).slice(0, 10)) {
+                return pushToast?.('Ngày tốt nghiệp phải sau ngày sinh của nhân viên', 'error');
+            }
+        }
+        if (degreeFile) {
+            if (!/\.(pdf|doc|docx|jpe?g|png)$/i.test(degreeFile.name)) {
+                return pushToast?.('Định dạng tệp không được hỗ trợ (chỉ chấp nhận PDF, DOC, DOCX, JPG, PNG)', 'error');
+            }
+            if (degreeFile.size > 10 * 1024 * 1024) {
+                return pushToast?.('Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB)', 'error');
+            }
+        }
         try {
             const payload = new FormData();
             payload.append('employeeId', employee.id);
-            payload.append('degreeName', degreeForm.degreeName);
+            payload.append('degreeName', degreeForm.degreeName.trim());
             if (degreeForm.degreeLevel) payload.append('degreeLevel', degreeForm.degreeLevel);
             if (degreeForm.major) payload.append('major', degreeForm.major);
             if (degreeForm.institution) payload.append('institution', degreeForm.institution);
@@ -516,14 +648,37 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
                 note: '',
             });
             refetchDegrees();
-        } catch {
-            pushToast?.('Thêm bằng cấp thất bại', 'error');
+        } catch (err) {
+            pushToast?.(getApiErrorMessage(err, 'Thêm bằng cấp thất bại'), 'error');
         }
     };
 
     const handleCreateContract = async () => {
         if (!contractForm.baseSalary) {
             return pushToast?.('Vui lòng nhập lương cơ bản', 'error');
+        }
+        if (Number(contractForm.baseSalary) < 2340000) {
+            return pushToast?.('Lương cơ bản tối thiểu là 2.340.000 VNĐ', 'error');
+        }
+        if (contractForm.salaryCoefficient && Number(contractForm.salaryCoefficient) <= 0) {
+            return pushToast?.('Hệ số lương phải lớn hơn 0', 'error');
+        }
+        if (contractForm.contractType === 'DEFINITE_TERM' && !contractForm.endDate) {
+            return pushToast?.('Hợp đồng xác định thời hạn bắt buộc phải có ngày kết thúc', 'error');
+        }
+        if (contractForm.endDate && contractForm.startDate && contractForm.endDate <= contractForm.startDate) {
+            return pushToast?.('Ngày kết thúc hợp đồng phải lớn hơn ngày bắt đầu', 'error');
+        }
+        if (contractForm.signingDate && contractForm.endDate && contractForm.signingDate > contractForm.endDate) {
+            return pushToast?.('Ngày ký không được sau ngày kết thúc hợp đồng', 'error');
+        }
+        if (contractFile) {
+            if (!/\.(pdf|doc|docx|jpe?g|png)$/i.test(contractFile.name)) {
+                return pushToast?.('Định dạng tệp không được hỗ trợ (chỉ chấp nhận PDF, DOC, DOCX, JPG, PNG)', 'error');
+            }
+            if (contractFile.size > 10 * 1024 * 1024) {
+                return pushToast?.('Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB)', 'error');
+            }
         }
         try {
             const payload = new FormData();
@@ -551,8 +706,8 @@ function EmployeeDetailModal({ row, onClose, pushToast }: any) {
                 attachmentUrl: '',
             });
             refetchContracts();
-        } catch {
-            pushToast?.('Thêm hợp đồng thất bại', 'error');
+        } catch (err) {
+            pushToast?.(getApiErrorMessage(err, 'Thêm hợp đồng thất bại'), 'error');
         }
     };
 

@@ -60,6 +60,7 @@ export const ENDPOINTS = {
     jobStatus: (jobId: string) => `${API_BASE_URL}/face/register/status/${jobId}`,
   },
   payrolls: {
+    base: `${API_BASE_URL}/payrolls`,
     autoGenerate: `${API_BASE_URL}/payrolls/auto-generate`,
     byMonthYear: (month: number, year: number) => `${API_BASE_URL}/payrolls/month/${month}/year/${year}`,
     byId: (id: string) => `${API_BASE_URL}/payrolls/${id}`,

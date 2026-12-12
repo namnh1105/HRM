@@ -55,9 +55,14 @@ public class AuthController {
     @PostMapping("/logout")
     @Operation(summary = "User logout")
     public ResponseEntity<ApiResponse<Void>> logout(
-            @Valid @RequestBody RefreshTokenRequest request
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody(required = false) RefreshTokenRequest request
     ) {
-        authenticationService.logout(request.getRefreshToken());
+        String refreshToken = request != null ? request.getRefreshToken() : null;
+        String accessToken = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7)
+                : null;
+        authenticationService.logout(refreshToken, accessToken);
         return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
     }
 

@@ -113,7 +113,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
   for (const scenario of degreeValidationCases) {
     test(`${scenario.id} - Từ chối bằng cấp khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openDegreeForm(page);
@@ -144,7 +143,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
   for (const scenario of invalidDegreeFiles) {
     test(`${scenario.id} - Từ chối bằng cấp khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openDegreeForm(page);
@@ -180,7 +178,8 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
     await modal.getByRole('button', { name: 'Hủy' }).click();
     await expect(modal).toBeHidden();
 
-    modal = await openDegreeForm(page);
+    await getEmployeeDetailsModal(page).getByRole('button', { name: 'Thêm bằng cấp' }).click();
+    modal = getTopModal(page, 'Thêm bằng cấp');
     await getField(modal, 'Tên bằng').fill('Bằng chưa lưu');
     await modal.locator('.modal-header button').click();
     await expect(modal).toBeHidden();
@@ -283,7 +282,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
   for (const scenario of contractValidationCases) {
     test(`${scenario.id} - Từ chối hợp đồng khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openContractForm(page);
@@ -317,7 +315,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
   for (const scenario of invalidContractFiles) {
     test(`${scenario.id} - Từ chối hợp đồng khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openContractForm(page);
@@ -372,7 +369,8 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
     await modal.getByRole('button', { name: 'Hủy' }).click();
     await expect(modal).toBeHidden();
 
-    modal = await openContractForm(page);
+    await getEmployeeDetailsModal(page).getByRole('button', { name: 'Thêm hợp đồng' }).click();
+    modal = getTopModal(page, 'Thêm hợp đồng');
     await getField(modal, 'Lương cơ bản').fill('9000000');
     await modal.locator('.modal-header button').click();
     await expect(modal).toBeHidden();
@@ -431,7 +429,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
   for (const scenario of transferValidationCases) {
     test(`${scenario.id} - Không điều chuyển khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       const state = await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openRecordTab(page, 'Điều chuyển');
@@ -448,7 +445,6 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
   }
 
   test('TC07.16.7 - Không điều chuyển nhân viên đã nghỉ việc', async ({ page }) => {
-    test.fail(true, 'Workbook TC-07 ghi nhận FAIL khi điều chuyển nhân viên đã nghỉ việc');
     const employees = MOCK_EMPLOYEES.map((employee) => ({ ...employee }));
     employees[0].employmentStatus = 'TERMINATED';
     await mockEmployeesApi(page, {
@@ -493,9 +489,9 @@ test.describe('TC07 - Bằng cấp, hợp đồng và điều chuyển', () => {
 
     await openEmployeeTab(modal, 'Công việc');
     await expect(modal.getByText('Trưởng phòng Kỹ thuật')).toBeVisible();
-    await expect(modal.getByText('Không hoạt động')).toBeVisible();
     await openEmployeeTab(modal, 'Điều chuyển');
     await expect(modal.getByText('Chi nhánh Hồ Chí Minh')).toBeVisible();
+    await expect(modal.getByText('Không hoạt động')).toBeVisible();
 
     await modal.getByRole('button', { name: 'Đóng' }).click();
     const row = page.locator('tbody tr').filter({ hasText: 'Trần Thị Mai' });

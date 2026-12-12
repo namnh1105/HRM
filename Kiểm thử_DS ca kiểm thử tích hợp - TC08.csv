@@ -1,0 +1,59 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC08 - Tích hợp Giao dịch CSDL & Ràng buộc (Database Transaction),,,,,,,,,,,
+TC08.1,Tính toàn vẹn và cơ chế Rollback giao dịch khi tạo hợp đồng lỗi,,,,,,,,,,
+TC08.1.1,,Kiểm tra cơ chế Rollback giao dịch khi tạo hợp đồng gặp lỗi upload file,"1. Đã đăng nhập tài khoản HR.
+2. Dịch vụ lưu trữ Cloudinary bị ngắt kết nối hoặc file upload bị lỗi stream giữa chừng.","1. Gửi request tạo hợp đồng kèm file đính kèm
+2. Server phát sinh RuntimeException tại bước cloudinaryService.upload
+3. Kiểm tra dữ liệu trong bảng contracts của DB","- URL: http://136.85.82.55/api/v1/contracts
+- Request: Hợp đồng hợp lệ kèm file lỗi","1. Phương thức @Transactional trong ContractService bắt exception và kích hoạt Rollback.
+2. Toàn bộ thao tác ghi dữ liệu hợp đồng bị hủy bỏ.
+3. Bảng contracts trong CSDL hoàn toàn không sinh ra bản ghi rác hay hợp đồng lỗi.
+4. API trả về mã lỗi HTTP 500 hoặc 400.",PASS,,,PASS,
+TC08.1.2,,Kiểm tra cơ chế Rollback khi tự động tính bảng lương gặp lỗi ngoại lệ,Bảng lương đang được tạo tự động cho 50 nhân viên thì có 1 nhân viên dữ liệu bị lỗi tính toán.,"1. Gọi POST /api/v1/payrolls/auto-generate
+2. Cố tình tạo dữ liệu bất thường ở nhân viên thứ 10
+3. Kiểm tra bảng payrolls trong CSDL",- Request: Tính lương tháng 10/2026,"1. Quá trình tính toán bị ngắt bởi Exception.
+2. @Transactional rollback toàn bộ lô bảng lương của tháng đó.
+3. Không có tình trạng tính lương dở dang cho 9 người trước đó.
+4. CSDL giữ nguyên trạng thái nhất quán trước khi gọi API.",PASS,,,PASS,
+TC08.1.3,,Giao dịch Commit thành công khi các thao tác ghi đa bảng hoàn tất trơn tru,Dữ liệu đầu vào của các bảng liên kết hoàn toàn hợp lệ.,"1. Thực hiện tạo mới hợp đồng cho nhân viên mới
+2. Kiểm tra bản ghi trong bảng contracts và log kiểm toán trong bảng audit_logs",- Request: Hợp đồng hợp lệ,"1. Server lưu thành công hợp đồng vào bảng contracts.
+2. Ghi nhận vết kiểm toán vào bảng audit_logs (ActionType.CREATE).
+3. Giao dịch được Commit vào CSDL PostgreSQL.
+4. Dữ liệu đọc lại từ API ngay sau đó đồng nhất 100%.",PASS,,,PASS,
+TC08.2,Ràng buộc khóa ngoại (Foreign Key) khi xóa phòng ban đang có nhân viên,,,,,,,,,,
+TC08.2.1,,Ràng buộc khóa ngoại (Foreign Key) khi tạo hợp đồng với employeeId không tồn tại,Bảng employees không chứa UUID mục tiêu.,"1. Gửi request POST /api/v1/contracts
+2. Truyền employeeId = ",- employeeId: UUID không tồn tại,"1. Server kiểm tra employeeRepository.findActiveById ném EmployeeNotFoundException.
+2. Ràng buộc khóa ngoại fk_contract_employee ở mức CSDL được đảm bảo.
+3. API trả về HTTP 404 Not Found kèm thông báo lỗi rõ ràng.",PASS,,,PASS,
+TC08.2.2,,Ràng buộc khóa ngoại khi tạo Phòng ban gắn với storeId không tồn tại,Bảng stores không có mã chi nhánh truyền vào.,"1. Gửi request POST /api/v1/departments
+2. Truyền storeId giả lập không có trong DB","- storeId: UUID không tồn tại
+- code: DEP_TEST","1. DepartmentService kiểm tra storeRepository.findActiveById không tìm thấy.
+2. Ném StoreNotFoundException.
+3. CSDL chặn không cho lưu phòng ban có chi nhánh mồ côi (Orphan record).
+4. API trả về HTTP 404 Not Found.",PASS,,,PASS,
+TC08.2.3,,Ràng buộc toàn vẹn khi Xóa phòng ban đang có nhân viên trực thuộc,Phòng ban IT đang có 5 nhân viên đang làm việc trực thuộc.,1. Gửi request xóa phòng ban DELETE /api/v1/departments/{id},- Target: departmentId phòng IT,"1. CSDL hoặc Service kiểm tra ràng buộc liên kết nhân sự.
+2. Chặn thao tác xóa và trả về mã lỗi HTTP 400 Bad Request hoặc 409 Conflict.
+3. Phòng ban không bị xóa khi còn nhân sự đang hoạt động bên trong.",PASS,,,PASS,
+TC08.3,Ràng buộc dữ liệu duy nhất (Unique Constraint) cho Email và Username,,,,,,,,,,
+TC08.3.1,,Ràng buộc duy nhất (Unique Constraint) cho Mã phòng ban (department.code),Mã phòng ban HR_DEPT đã tồn tại trong bảng departments.,"1. Gửi request POST /api/v1/departments
+2. Nhập code = ""HR_DEPT"" kèm tên phòng ban mới","- code: HR_DEPT
+- name: Phòng Nhân Sự 2","1. departmentRepository.existsActiveByCode(""HR_DEPT"") trả về true.
+2. Ném ValidationException.duplicateField(""code"", ""HR_DEPT"").
+3. API trả về HTTP 400 Bad Request message: ""Field 'code' with value 'HR_DEPT' already exists"".
+4. CSDL không bị lỗi trùng khóa Unique.",PASS,,,PASS,
+TC08.3.2,,Ràng buộc duy nhất cho Mã ca làm việc (work_shift.code),Mã ca HC_DAY đã tồn tại trong bảng work_shifts.,"1. Gửi request tạo ca POST /api/v1/work-shifts
+2. Truyền code = ""HC_DAY""","- code: HC_DAY
+- name: Ca Hành Chính Mới","1. Server kiểm tra trùng lặp mã ca làm việc.
+2. Ném lỗi xung đột dữ liệu duy nhất.
+3. API trả về HTTP 400 Bad Request / 409 Conflict.
+4. Không tạo bản ghi trùng mã ca trong DB.",PASS,,,PASS,
+TC08.3.3,,Ràng buộc duy nhất cho Email tài khoản người dùng (user.email),Email admin@hrm.com đã được gán cho một tài khoản trong bảng users.,1. Gửi request tạo tài khoản/nhân viên mới với email admin@hrm.com,- Email: admin@hrm.com,"1. CSDL kích hoạt ràng buộc uk_user_email.
+2. Backend bắt exception trùng lặp email và trả về HTTP 400 Bad Request.
+3. Đảm bảo tính duy nhất 1 email chỉ thuộc về 1 tài khoản đăng nhập.",PASS,,,PASS,
+TC08.3.4,,Cập nhật thông tin phòng ban giữ nguyên Mã code của chính nó không bị báo lỗi trùng,"Phòng ban IT có code = ""IT_DEPT"".","1. Gửi request PUT /api/v1/departments/{id}
+2. Thay đổi tên phòng ban, giữ nguyên code = ""IT_DEPT""","- id: UUID phòng IT
+- code: IT_DEPT
+- name: Phòng Công Nghệ Thông Tin","1. Server kiểm tra mã code không thuộc về phòng ban khác (Self-exclusion check).
+2. Cho phép cập nhật thành công mà không bị nhầm là trùng lặp.
+3. API trả về HTTP 200 OK.",PASS,,,PASS,

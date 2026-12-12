@@ -22,6 +22,9 @@ public class UpdateEmployeeRequest {
     @Size(max = 50)
     private String lastName;
 
+    @Size(max = 100)
+    private String fullName;
+
     @Email(message = "Invalid email format")
     @Size(max = 100)
     private String email;

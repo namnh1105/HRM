@@ -35,6 +35,7 @@ import EntityStatusFilters, { type EntityFilterStatus } from '@/components/ui/En
 import ToastStack from '@/components/ToastStack';
 import { useToast } from '@/hooks/useToast';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 // ─── Role Form Modal ──────────────────────────────────────────────────────────
 function RoleFormModal({
@@ -59,18 +60,47 @@ function RoleFormModal({
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!form.code.trim() || !form.displayName.trim()) return;
+        const formEl = e.currentTarget as HTMLFormElement;
+        const codeInput = formEl.querySelector('#role-code-input') as HTMLInputElement | null;
+        const nameInput = formEl.querySelector('#role-name-input') as HTMLInputElement | null;
+        if (!form.code.trim()) {
+            const msg = initial
+                ? 'Vui lòng nhập lại mã code, không chấp nhận mã code chỉ chứa khoảng trắng'
+                : 'Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng';
+            codeInput?.setCustomValidity(msg);
+            codeInput?.reportValidity();
+            pushToast(msg, 'error');
+            return;
+        }
+        if (!/^[A-Z0-9_]+$/.test(form.code.trim())) {
+            pushToast('Mã code chỉ được chứa chữ cái in hoa, số và dấu gạch dưới, không chứa khoảng trắng hay ký tự đặc biệt', 'error');
+            return;
+        }
+        if (!form.displayName.trim()) {
+            const msg = initial
+                ? 'Vui lòng nhập lại tên hiển thị, không chấp nhận mã code chỉ chứa khoảng trắng'
+                : 'Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng';
+            nameInput?.setCustomValidity(msg);
+            nameInput?.reportValidity();
+            pushToast(initial ? msg : 'Vui lòng nhập tên hiển thị hợp lệ, không được chỉ chứa khoảng trắng', 'error');
+            return;
+        }
+        const payload = {
+            ...form,
+            code: form.code.trim(),
+            displayName: form.displayName.trim(),
+        };
         try {
             if (initial) {
-                await updateRole({ roleId: initial.id, body: form }).unwrap();
+                await updateRole({ roleId: initial.id, body: payload }).unwrap();
                 pushToast('Đã cập nhật role');
             } else {
-                await createRole(form).unwrap();
+                await createRole(payload).unwrap();
                 pushToast('Đã tạo role mới');
             }
             onClose();
-        } catch {
-            pushToast('Thao tác thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err), 'error');
         }
     };
 
@@ -90,7 +120,10 @@ function RoleFormModal({
                                 className="field-input"
                                 placeholder="vd: ROLE_MANAGER"
                                 value={form.code}
-                                onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                                onChange={(e) => {
+                                    e.currentTarget.setCustomValidity('');
+                                    setForm({ ...form, code: e.target.value.toUpperCase() });
+                                }}
                                 required
                             />
                         </div>
@@ -101,7 +134,10 @@ function RoleFormModal({
                                 className="field-input"
                                 placeholder="vd: Quản lý cửa hàng"
                                 value={form.displayName}
-                                onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+                                onChange={(e) => {
+                                    e.currentTarget.setCustomValidity('');
+                                    setForm({ ...form, displayName: e.target.value });
+                                }}
                                 required
                             />
                         </div>

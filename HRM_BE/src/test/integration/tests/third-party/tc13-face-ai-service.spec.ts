@@ -25,7 +25,7 @@ test.describe('TC13 - Tích hợp Dịch vụ AI Nhận diện khuôn mặt (Spr
     attendanceApi,
   }) => {
     const emp = await authApi.login('employee');
-    const res = await attendanceApi.checkIn(emp.accessToken);
+    const res = await attendanceApi.checkIn(emp.accessToken, process.env.INVALID_FACE_IMAGE);
 
     expect(res.status()).toBe(400);
     const body = await res.json();

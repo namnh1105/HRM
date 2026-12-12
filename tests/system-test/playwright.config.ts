@@ -10,10 +10,7 @@ export default defineConfig({
 
   use: {
     baseURL: process.env.BASE_URL || 'http://136.85.82.55',
-    headless: false,
-    launchOptions: {
-      slowMo: 300,
-    },
+    headless: true,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

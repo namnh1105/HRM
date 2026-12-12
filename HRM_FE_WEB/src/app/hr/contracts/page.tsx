@@ -10,6 +10,7 @@ import { FilterPills, SearchBox } from '@/components/ui/ToolbarControls';
 import { useToast } from '@/hooks/useToast';
 import ToastStack from '@/components/ToastStack';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 type ContractRow = {
     id: string;
@@ -246,8 +247,42 @@ function ContractFormModal({ initial, onClose, onSaved, pushToast }: any) {
     });
 
     const handleSubmit = async () => {
-        if (!initial && !formData.employeeId) return pushToast('Vui lòng điền đủ thông tin', 'error');
-        if (!initial && !formData.baseSalary) return pushToast('Vui lòng nhập lương cơ bản', 'error');
+        if (!initial) {
+            if (formData.employeeId.length === 0) return pushToast('Vui lòng điền đủ thông tin', 'error');
+            if (!formData.employeeId.trim()) return pushToast('ID Nhân viên không được để trống hoặc chỉ chứa khoảng trắng', 'error');
+        }
+        const isTerminatingExisting = Boolean(initial?.id) && formData.status === 'TERMINATED';
+        if (!isTerminatingExisting) {
+            if (formData.contractType === 'DEFINITE_TERM' && !formData.endDate) {
+                return pushToast('Hợp đồng có thời hạn bắt buộc phải có ngày kết thúc', 'error');
+            }
+            if (formData.endDate && formData.startDate && formData.endDate < formData.startDate) {
+                return pushToast('Ngày kết thúc không được trước ngày bắt đầu', 'error');
+            }
+            if (formData.signingDate && formData.endDate && formData.signingDate > formData.endDate) {
+                return pushToast('Ngày ký không được sau ngày kết thúc hợp đồng', 'error');
+            }
+            if (formData.baseSalary === '' || formData.baseSalary === null || formData.baseSalary === undefined) {
+                return pushToast('Vui lòng nhập lương cơ bản', 'error');
+            }
+            if (Number(formData.baseSalary) < 2340000) {
+                return pushToast('Lương cơ bản tối thiểu là 2.340.000 VNĐ', 'error');
+            }
+            if (formData.salaryCoefficient !== '' && formData.salaryCoefficient !== null && formData.salaryCoefficient !== undefined && Number(formData.salaryCoefficient) <= 0) {
+                return pushToast('Hệ số lương phải lớn hơn 0', 'error');
+            }
+            if (formData.allowance !== '' && formData.allowance !== null && formData.allowance !== undefined && Number(formData.allowance) < 0) {
+                return pushToast('Tiền phụ cấp phải lớn hơn hoặc bằng 0', 'error');
+            }
+        }
+        if (attachmentFile) {
+            if (!/\.(pdf|doc|docx|jpe?g|png)$/i.test(attachmentFile.name)) {
+                return pushToast('Định dạng tệp không được hỗ trợ (chỉ chấp nhận PDF, DOC, DOCX, JPG, PNG)', 'error');
+            }
+            if (attachmentFile.size > 10 * 1024 * 1024) {
+                return pushToast('Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB)', 'error');
+            }
+        }
         setLoading(true);
         try {
             if (initial?.id) {
@@ -264,7 +299,7 @@ function ContractFormModal({ initial, onClose, onSaved, pushToast }: any) {
             } else {
                 const createBody = new FormData();
                 createBody.append('contractCode', formData.contractCode || generateContractCode());
-                createBody.append('employeeId', formData.employeeId);
+                createBody.append('employeeId', formData.employeeId.trim());
                 createBody.append('contractType', formData.contractType);
                 createBody.append('startDate', formData.startDate);
                 if (formData.endDate) createBody.append('endDate', formData.endDate);
@@ -279,8 +314,8 @@ function ContractFormModal({ initial, onClose, onSaved, pushToast }: any) {
             }
             onSaved();
             onClose();
-        } catch {
-            pushToast('Thao tác thất bại', 'error');
+        } catch (err) {
+            pushToast(getApiErrorMessage(err), 'error');
         } finally {
             setAttachmentFile(null);
             setLoading(false);

@@ -5,6 +5,7 @@ import { ClipboardList } from 'lucide-react';
 import {
     useGetAttendancesByStoreHistoryQuery,
     useGetEmployeesByStoreQuery,
+    useGetLeaveRequestsQuery,
     useGetStoresQuery,
 } from '@/store/api/hrApi';
 import PageHeader from '@/components/ui/PageHeader';
@@ -78,9 +79,17 @@ export default function AttendancesPage() {
     );
     const attendances: AttendanceRow[] = (attendanceData as any)?.data ?? [];
 
+    const { data: approvedLeavesData } = useGetLeaveRequestsQuery(
+        { page: 0, size: 1000, status: 'APPROVED', startDate, endDate },
+        { skip: !storeId || !startDate || !endDate, refetchOnMountOrArgChange: true }
+    );
+    const approvedLeaves: any[] = Array.isArray((approvedLeavesData as any)?.data)
+        ? (approvedLeavesData as any).data
+        : (approvedLeavesData as any)?.data?.content ?? [];
+
     const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-    // Group attendances by employee and date
+    // Group attendances by employee and date, and merge approved leave days as LEAVE ('P')
     const attendanceMap = React.useMemo(() => {
         const map: Record<string, Record<string, AttendanceRow[]>> = {};
         for (const att of attendances) {
@@ -94,8 +103,35 @@ export default function AttendancesPage() {
                 map[empId][dateKey].push(att);
             }
         }
+
+        for (const leave of approvedLeaves) {
+            if ((leave.status ?? '').toUpperCase() !== 'APPROVED') continue;
+            const empId = leave.employeeId || leave.employee?.id;
+            const rawStart = leave.startDate?.slice(0, 10);
+            const rawEnd = leave.endDate?.slice(0, 10) || rawStart;
+            if (!empId || !rawStart || !rawEnd) continue;
+
+            const clampedStart = rawStart > startDate ? rawStart : startDate;
+            const clampedEnd = rawEnd < endDate ? rawEnd : endDate;
+            if (clampedStart > clampedEnd) continue;
+
+            if (!map[empId]) map[empId] = {};
+            const cursor = new Date(`${clampedStart}T00:00:00`);
+            const endCursor = new Date(`${clampedEnd}T00:00:00`);
+            while (cursor <= endCursor) {
+                const y = cursor.getFullYear();
+                const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                const d = String(cursor.getDate()).padStart(2, '0');
+                const dateKey = `${y}-${m}-${d}`;
+                if (!map[empId][dateKey] || map[empId][dateKey].length === 0) {
+                    map[empId][dateKey] = [{ employeeId: empId, workDate: dateKey, status: 'LEAVE' }];
+                }
+                cursor.setDate(cursor.getDate() + 1);
+            }
+        }
+
         return map;
-    }, [attendances]);
+    }, [attendances, approvedLeaves, startDate, endDate]);
 
     const employeesToRender = React.useMemo(() => {
         const map = new Map<string, any>();

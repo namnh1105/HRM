@@ -19,8 +19,9 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useLogoutMutation } from '@/store/api/authApi';
 import { logout } from '@/store/features/authSlice';
-import { clearTokens, clearStoredUser } from '@/utils/tokenStorage';
+import { clearTokens, clearStoredUser, getRefreshToken } from '@/utils/tokenStorage';
 import { getRoleCodes, hasRole } from '@/utils/roleUtils';
 
 type NavItem = {
@@ -155,7 +156,15 @@ export default function MainSidebar({ collapsed, setCollapsed }: MainSidebarProp
         return sections;
     }, [filteredItems]);
 
-    const handleLogout = () => {
+    const [logoutApi] = useLogoutMutation();
+
+    const handleLogout = async () => {
+        const refreshToken = getRefreshToken();
+        try {
+            await logoutApi(refreshToken ? { refreshToken } : undefined).unwrap();
+        } catch {
+            // Proceed with local cleanup even if server logout fails
+        }
         dispatch(logout());
         clearTokens();
         clearStoredUser();

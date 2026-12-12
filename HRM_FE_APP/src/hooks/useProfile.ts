@@ -1,8 +1,8 @@
 import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
-import { RootState, performCompleteLogout } from '../store';
+import { performCompleteLogout } from '../store';
 import { useGetMyProfileQuery } from '../store/api/employeeApi';
+import { useRole } from './useRole';
 
 interface MenuItem {
   icon: string;
@@ -14,7 +14,7 @@ interface MenuItem {
 
 export const useProfile = () => {
   const navigation = useNavigation<any>();
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, roles, isManager } = useRole();
   const { data: profileData, isLoading, error, refetch } = useGetMyProfileQuery(undefined);
   const profile = profileData?.data;
 
@@ -38,6 +38,14 @@ export const useProfile = () => {
       color: '#F59E0B',
       onPress: () => navigation.navigate('WorkSchedule'),
     },
+    ...(isManager ? [
+      {
+        icon: 'bar-chart',
+        label: 'Báo cáo & Thống kê',
+        color: '#EC4899',
+        onPress: () => navigation.navigate('Reports'),
+      },
+    ] : []),
     {
       icon: 'wallet',
       label: 'Lương & phúc lợi',
@@ -77,6 +85,8 @@ export const useProfile = () => {
 
   return {
     user,
+    roles,
+    isManager,
     profile,
     isLoading,
     error,
@@ -86,3 +96,4 @@ export const useProfile = () => {
     handleLogout,
   };
 };
+

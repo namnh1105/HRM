@@ -164,6 +164,13 @@ public class DepartmentService {
         Department department = departmentRepository.findActiveById(departmentId)
                 .orElseThrow(() -> DepartmentNotFoundException.byId(departmentId.toString()));
 
+        long activeEmployeeCount = employeeRepository.countByDepartmentIdAndIsDeletedFalse(departmentId);
+        if (activeEmployeeCount > 0) {
+            throw new ValidationException(
+                    "Không thể xóa phòng ban đang có " + activeEmployeeCount + " nhân viên trực thuộc"
+            );
+        }
+
         AuditContext.registerDeleted(department);
 
         department.setIsDeleted(true);

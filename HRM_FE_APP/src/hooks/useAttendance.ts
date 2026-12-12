@@ -211,6 +211,7 @@ export const useAttendance = () => {
       if (!result.success) {
         Alert.alert('Lỗi', result.message || 'Chấm công thất bại');
       } else {
+        await Promise.all([refetchToday(), refetchHistory()]).catch(() => {});
         const shiftInfo = result.data?.workShift
           ? `\nCa: ${result.data.workShift.name}`
           : '';

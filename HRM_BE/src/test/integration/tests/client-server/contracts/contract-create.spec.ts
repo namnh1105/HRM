@@ -92,6 +92,6 @@ test.describe('TC04.1 - Tạo mới hợp đồng lao động liên kết nhân 
     ]);
 
     expect([400, 404]).toContain(res.status());
-    await contractPage.toast.expectVisible(MESSAGES.toast.failed);
+    await contractPage.toast.expectErrorVisible();
   });
 });

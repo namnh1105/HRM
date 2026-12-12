@@ -1,0 +1,37 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC10 - Tích hợp Dịch vụ Email (SMTP / Mail Service),,,,,,,,,,,
+TC10.1,Gửi email thông báo tự động khi duyệt/từ chối đơn nghỉ phép,,,,,,,,,,
+TC10.1.1,,Tự động phát thông báo khi đơn nghỉ phép được phê duyệt,Đơn nghỉ phép của nhân viên đang ở trạng thái PENDING.,"1. Quản lý duyệt đơn nghỉ phép qua PUT /api/v1/leave-requests/{id}/approve với approved = true
+2. Kiểm tra bản ghi trong bảng notifications của DB","- URL: /api/v1/leave-requests/{id}/approve
+- Target: Đơn của nhân viên A","1. LeaveRequestService kích hoạt notificationService.sendNotification(...).
+2. Tạo bản ghi thông báo mới có type = 'LEAVE_APPROVED'.
+3. Tiêu đề: ""Leave Request Approved"", nội dung ghi rõ thời gian nghỉ và tên người duyệt.
+4. Trường is_read = false.",PASS,,,PASS,
+TC10.1.2,,Tự động phát thông báo khi đơn nghỉ phép bị từ chối,Đơn nghỉ phép của nhân viên đang chờ duyệt.,"1. Quản lý từ chối đơn qua PUT /api/v1/leave-requests/{id}/approve với approved = false
+2. Kiểm tra danh sách thông báo của nhân viên","- Target: leaveRequestId
+- Payload: {""approved"": false}","1. Hệ thống tạo thông báo mới cho User nhân viên với type = 'LEAVE_REJECTED'.
+2. Tiêu đề: ""Leave Request Rejected"".
+3. Thông báo hiển thị ngay trên danh sách thông báo của nhân viên.",PASS,,,PASS,
+TC10.2,Gửi email xác thực và cấp lại mật khẩu cho tài khoản người dùng,,,,,,,,,,
+TC10.2.1,,Tự động gửi thông báo khi có phiếu lương tháng mới được tạo,Nhân viên có hồ sơ đã liên kết với tài khoản User.,"1. HR thực hiện tính lương tháng qua API POST /api/v1/payrolls/auto-generate
+2. Kiểm tra thông báo gửi đến tài khoản của từng nhân viên",- Request: Tạo bảng lương tháng 10/2026,"1. PayrollService kiểm tra saved.getEmployee().getUser() != null.
+2. Kích hoạt notificationService.sendNotification(...) với type = 'SALARY'.
+3. Tiêu đề: ""New Salary Slip"", nội dung: ""Your salary slip for 10/2026 has been generated."".",PASS,,,PASS,
+TC10.2.2,,Tự động gửi thông báo cập nhật khi phiếu lương bị điều chỉnh,Bảng lương của nhân viên vừa được HR điều chỉnh tăng thưởng hoặc trừ phạt.,"1. HR gọi PUT /api/v1/payrolls/{id} để cập nhật tiền thưởng
+2. Kiểm tra thông báo gửi tới nhân viên",- URL: /api/v1/payrolls/{id},"1. Hệ thống kích hoạt thông báo có tiêu đề ""Salary Slip Updated"".
+2. Nội dung: ""Your salary slip for 10/2026 has been updated."".",PASS,,,PASS,
+TC10.3,Xử lý ngoại lệ khi máy chủ Mail Server bị ngắt kết nối hoặc timeout,,,,,,,,,,
+TC10.3.1,,Thiết lập kết nối luồng thông báo thời gian thực SSE (Server-Sent Events),Người dùng đã đăng nhập vào hệ thống Web có token hợp lệ.,"1. Trình duyệt gửi request GET http://136.85.82.55/api/v1/notifications/stream
+2. Kiểm tra kết nối SSE trên Network tab (EventStream)","- Header: Accept: text/event-stream
+- Bearer Token","1. Server khởi tạo SseEmitter timeout 30 phút và lưu vào emitters map.
+2. Server gửi event mở đầu name = ""INIT"", data = ""Connected"".
+3. Trình duyệt duy trì kết nối HTTP mở liên tục (Pending status 200) để sẵn sàng nhận thông báo đẩy tức thì.",PASS,,,PASS,
+TC10.3.2,,Bắn thông báo đẩy thời gian thực qua luồng SSE đang hoạt động,Người dùng đang mở Web và có kết nối SSE hoạt động từ ca test TC10.3.1.,"1. Tại một phiên khác, Quản lý duyệt đơn nghỉ phép của người dùng này
+2. Quan sát luồng EventStream trên trình duyệt của người dùng","- Event: name = ""NOTIFICATION""","1. NotificationService tìm thấy SseEmitter của user trong emitters map.
+2. Bắn ngay gói tin event NOTIFICATION chứa dữ liệu NotificationResponse.
+3. Giao diện Web nhận được sự kiện ngay lập tức, chuông thông báo tăng số lượng mà người dùng không cần bấm F5 tải lại trang.",PASS,,,PASS,
+TC10.4.3,,Đánh dấu thông báo là đã đọc và cập nhật số lượng chưa đọc,Người dùng có thông báo mới chưa đọc hiển thị trên chuông.,"1. Bấm vào một thông báo trên Web hoặc gửi PATCH http://136.85.82.55/api/v1/notifications/{id}/read
+2. Kiểm tra số lượng thông báo chưa đọc",- URL: /api/v1/notifications/{id}/read,"1. Server cập nhật is_read = true cho bản ghi đó.
+2. API trả về HTTP 200 OK message ""Marked as read"".
+3. Số đếm trên icon quả chuông trên Header của Web tự động giảm đi 1.",PASS,,,PASS,

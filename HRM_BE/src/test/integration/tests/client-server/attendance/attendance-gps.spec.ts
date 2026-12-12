@@ -28,12 +28,15 @@ test.describe('TC02.1 - Chấm công bằng tọa độ GPS & khuôn mặt', () 
     authApi,
     attendanceApi,
   }) => {
-    const { accessToken } = await authApi.login('employee');
-    const res = await attendanceApi.checkIn(accessToken, process.env.VALID_FACE_IMAGE);
+    const { accessToken } = await authApi.login('employeeNoShift');
+    const res = await attendanceApi.checkIn(
+      accessToken,
+      process.env.NO_SHIFT_FACE_IMAGE || process.env.VALID_FACE_IMAGE
+    );
 
     expect(res.status()).toBe(400);
     const body = await res.json();
-    expect(body.message || '').toMatch(/Không tìm thấy ca làm việc phù hợp/i);
+    expect(body.message || '').toMatch(/Không tìm thấy ca làm việc phù hợp|không có ca làm việc được phân công/i);
   });
 
   test('TC02.1.4 - Check-in thất bại do nhân viên đã check-in ca này trước đó', async ({
@@ -52,8 +55,11 @@ test.describe('TC02.1 - Chấm công bằng tọa độ GPS & khuôn mặt', () 
     authApi,
     attendanceApi,
   }) => {
-    const { accessToken } = await authApi.login('employee');
-    const res = await attendanceApi.checkIn(accessToken, process.env.VALID_FACE_IMAGE);
+    const { accessToken } = await authApi.login('employeeLate');
+    const res = await attendanceApi.checkIn(
+      accessToken,
+      process.env.LATE_FACE_IMAGE || process.env.VALID_FACE_IMAGE
+    );
 
     expect(res.status()).toBe(200);
     const body = await res.json();

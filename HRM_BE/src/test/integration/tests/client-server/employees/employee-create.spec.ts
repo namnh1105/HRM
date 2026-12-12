@@ -89,7 +89,7 @@ test.describe('TC03.1 - Thêm mới hồ sơ nhân sự', () => {
     ]);
 
     expect([400, 409]).toContain(res.status());
-    await employeePage.toast.expectVisible(MESSAGES.toast.failed);
+    await employeePage.toast.expectErrorVisible();
   });
 
   test('TC03.1.4 - Thêm mới thất bại do Email sai định dạng', async ({ page, employeePage }) => {

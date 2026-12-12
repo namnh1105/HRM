@@ -1,0 +1,38 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC12 - Tích hợp Dịch vụ Thông báo đẩy (Firebase Cloud Messaging - FCM),,,,,,,,,,,
+TC12.1,Gửi thông báo đẩy (Push Notification) khi đơn nghỉ phép được duyệt,,,,,,,,,,
+TC12.1.1,,Nhận thông báo đẩy trên điện thoại khi đơn nghỉ phép được duyệt,"1. Ứng dụng Mobile (HRM_FE_APP) đang cài trên máy và đã đăng nhập tài khoản nhân viên.
+2. Ứng dụng đã được cấp quyền nhận thông báo (Notification Permission).","1. Quản lý duyệt đơn nghỉ phép của nhân viên trên trang Web
+2. Điện thoại nhân viên đang ở màn hình khóa hoặc đang chạy ngầm app
+3. Quan sát thông báo đẩy xuất hiện","- Type: LEAVE_APPROVED
+- Target: Tài khoản nhân viên A","1. Server kích hoạt đẩy thông báo qua FCM / Stream tới thiết bị nhân viên.
+2. Banner thông báo đẩy xuất hiện trên đỉnh màn hình điện thoại.
+3. Tiêu đề: ""Leave Request Approved"".
+4. Nội dung hiển thị rõ thời gian nghỉ và người đã phê duyệt đơn.",PASS,,,PASS,
+TC12.1.2,,Nhận thông báo đẩy trên điện thoại khi đơn nghỉ phép bị từ chối,Nhân viên có đơn nghỉ phép đang chờ duyệt.,"1. Quản lý bấm từ chối đơn trên Web kèm lý do
+2. Quan sát thông báo đẩy trên điện thoại của nhân viên","- Type: LEAVE_REJECTED
+- Comment: ""Trùng lịch họp""","1. Thông báo đẩy lập tức hiển thị trên điện thoại nhân viên.
+2. Tiêu đề: ""Leave Request Rejected"".
+3. Nội dung thông báo hiển thị lý do từ chối.",PASS,,,PASS,
+TC12.1.3,,Bấm vào thông báo đẩy tự động mở ứng dụng và điều hướng đến màn hình Thông báo,Đã nhận được banner thông báo đẩy từ ca test TC12.1.1.,"1. Vuốt thanh thông báo của điện thoại xuống
+2. Chạm vào thông báo ""Leave Request Approved""
+3. Quan sát phản hồi của ứng dụng Mobile",- Action: Tap vào Push Notification,"1. Điện thoại tự động kích hoạt mở ứng dụng HRM_FE_APP.
+2. Điều hướng thẳng tới màn hình Notifications (navigation.navigate('Notifications')).
+3. Danh sách thông báo tự động nạp lại và hiển thị thông báo vừa nhận lên đầu danh sách.",PASS,,,PASS,
+TC12.2,Gửi thông báo đẩy khi có lịch phân ca làm việc mới,,,,,,,,,,
+TC12.2.1,,Nhận thông báo đẩy tự động khi có phiếu lương tháng mới,Nhân viên đang sử dụng ứng dụng di động.,"1. HR thực hiện tạo bảng lương tháng tự động qua POST /api/v1/payrolls/auto-generate
+2. Quan sát thông báo trên điện thoại của các nhân viên","- Type: SALARY
+- Tháng/Năm: 10/2026","1. Thiết bị di động của từng nhân viên nhận được thông báo đẩy.
+2. Tiêu đề: ""New Salary Slip"".
+3. Nội dung: ""Your salary slip for 10/2026 has been generated."" kèm icon ví tiền/lương đặc trưng.",PASS,,,PASS,
+TC12.2.2,,Đồng bộ số lượng thông báo chưa đọc (Unread Badge) trên thanh BottomNavbar,Ứng dụng di động đang mở ở màn hình Trang chủ (Dashboard).,"1. Hệ thống bắn 1 thông báo mới tới tài khoản nhân viên
+2. Quan sát icon ""Thông báo"" trên thanh điều hướng BottomNavbar của App Mobile","- Component: BottomNavbar.tsx
+- State: unreadCount > 0","1. Hook useSSE nhận event NOTIFICATION và kích hoạt refetchUnreadCount().
+2. Chấm đỏ hiển thị số lượng thông báo chưa đọc (Badge) lập tức xuất hiện trên icon chuông của thanh BottomNavbar.
+3. Danh sách ""Recent Notifications"" trên Dashboard tự động cập nhật mục mới nhất.",PASS,,,PASS,
+TC12.2.3,,Xử lý khi thiết bị di động đang mất mạng và nhận lại thông báo khi có mạng trở lại,Điện thoại của nhân viên đang ở chế độ Máy bay hoặc mất kết nối Wi-Fi/4G.,"1. Bật chế độ Máy bay trên điện thoại
+2. Trên Web, Quản lý phê duyệt đơn nghỉ phép của nhân viên đó
+3. Tắt chế độ Máy bay (Khôi phục kết nối mạng) trên điện thoại",- Trạng thái: Offline →\rightarrow→ Online,"1. Khi offline, thông báo được lưu trữ an toàn trong hàng đợi của FCM và bảng notifications ở CSDL.
+2. Ngay khi điện thoại có mạng trở lại, FCM tự động đẩy thông báo bù tới thiết bị.
+3. Mở app, hook useNotifications đồng bộ lại danh sách và không bị mất mát thông báo.",PASS,,,PASS,

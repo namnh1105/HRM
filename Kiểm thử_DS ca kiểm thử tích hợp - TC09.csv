@@ -1,0 +1,50 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC09 - Tích hợp Giao tiếp Liên Service (Inter-Service Integration),,,,,,,,,,,
+TC09.1,Tích hợp Chấm công sang Bảng lương (AttendanceService ↔ PayrollService),,,,,,,,,,
+TC09.1.1,,Tích hợp số ngày công thực tế từ Attendance sang tính lương trong Payroll,"1. Nhân viên A có hợp đồng ACTIVE.
+2. Trong tháng 10, nhân viên A có 22 lượt chấm công hợp lệ (status = PRESENT).","1. Gọi API POST /api/v1/payrolls/auto-generate cho tháng 10/2026
+2. Kiểm tra bản ghi lương được tạo cho nhân viên A","- Tháng/Năm: 10/2026
+- Lượt công DB: 22 ca","1. PayrollService gọi attendanceRepository.countPresentByEmployeeIdAndWorkDateBetween(...).
+2. Lấy ra chính xác attendedShifts = 22.
+3. Bản ghi Payroll được tạo có trường actualWorkingDays = 22 và tính lương theo đúng số công này.",PASS,,,PASS,
+TC09.1.2,,Tích hợp tổng số phút và số lần đi muộn từ Attendance sang tính tiền phạt lương,"Nhân viên B trong tháng 10 có 3 lần chấm công bị muộn (status = 'LATE'), tổng số phút muộn là 45 phút.","1. Gọi POST /api/v1/payrolls/auto-generate với tham số latePenaltyPerShift = 50000
+2. Kiểm tra các trường phạt đi muộn của nhân viên B trong bản ghi bảng lương","- latePenaltyPerShift: 50000
+- Lần muộn: 3 lần","1. PayrollService gọi attendanceRepository.countLateByEmployeeIdAndWorkDateBetween(...) trả về lateCount = 3.
+2. Gọi sumLateMinutesByEmployeeIdAndWorkDateBetween(...) trả về 45.
+3. Bản ghi lương lưu lateCount = 3 và tự động tính latePenalty = 3 * 50000 = 150000.",PASS,,,PASS,
+TC09.1.3,,Tự động bỏ qua nhân viên không có lịch phân ca và không có lượt chấm công nào,Nhân viên C đang làm việc nhưng trong tháng 10 không được phân ca và không có dữ liệu công nào.,"1. Gọi POST /api/v1/payrolls/auto-generate cho toàn công ty
+2. Kiểm tra danh sách bảng lương trả về",- Nhân viên: Employee C,"1. PayrollService kiểm tra scheduledShifts == 0 && attendedShifts == 0.
+2. Tăng biến skippedNoAttendance và bỏ qua nhân viên C.
+3. Không tạo bảng lương trống (0 đồng) gây nhiễu dữ liệu cho nhân viên C.",PASS,,,PASS,
+TC09.2,Tích hợp Đơn nghỉ phép sang Bảng công (LeaveService ↔ AttendanceService),,,,,,,,,,
+TC09.2.1,,Tích hợp đơn nghỉ phép APPROVED được cộng dồn vào ngày công hưởng lương trong Payroll,Nhân viên có 20 ngày đi làm thực tế và 2 ngày nghỉ phép năm đã được Quản lý duyệt (status = 'APPROVED').,"1. Gọi API tự động tạo bảng lương tháng 10/2026
+2. Kiểm tra tổng số ngày công tính lương (presentDays)","- Công đi làm: 20 ngày
+- Phép đã duyệt: 2 ngày","1. PayrollService truy vấn leaveRequestRepository lấy các đơn có status == APPROVED trong tháng.
+2. Tính approvedLeavesCount = 2.
+3. Tính tổng ngày công: presentDays = 20 + 2 = 22 ngày.
+4. Nhân viên được nhận trọn vẹn lương của 22 ngày công chuẩn.",PASS,,,PASS,
+TC09.2.2,,Đơn nghỉ phép ở trạng thái Chờ duyệt (PENDING) hoặc Từ chối (REJECTED) không được tính lương,Nhân viên có 1 đơn xin nghỉ phép nhưng đang ở trạng thái PENDING (chưa duyệt) hoặc bị REJECTED.,"1. Thực hiện chạy tự động tính lương tháng
+2. Kiểm tra giá trị approvedLeavesCount tính cho nhân viên",- Đơn nghỉ: 1 đơn (PENDING),"1. PayrollService lọc điều kiện lr.getStatus() == LeaveRequestStatus.APPROVED.
+2. Đơn PENDING hoặc REJECTED bị loại trừ, approvedLeavesCount = 0.
+3. Ngày nghỉ này bị tính là nghỉ không lương và không được cộng dồn vào ngày công.",PASS,,,PASS,
+TC09.2.3,,Tích hợp đồng bộ trạng thái đơn nghỉ phép đã duyệt lên bảng tổng hợp công Web,Đơn xin nghỉ phép của nhân viên vào ngày 2026-11-10 vừa được Quản lý bấm Duyệt (APPROVED).,"1. Mở trang Web bảng công http://136.85.82.55/hr/attendances
+2. Chọn tháng 11/2026
+3. Quan sát ô ngày 10 của nhân viên",- Target: Ngày 2026-11-10,"1. Web nạp dữ liệu công và phép của nhân viên.
+2. Ô ngày 10/11 tự động hiển thị ký hiệu/badge Nghỉ có phép.
+3. Nhân viên không bị đánh dấu là ""Vắng mặt không lý do"" (ABSENT).",PASS,,,PASS,
+TC09.3,Tích hợp Hồ sơ nhân sự sang Tài khoản hệ thống (EmployeeService ↔ UserService),,,,,,,,,,
+TC09.3.1,,Tích hợp liên kết tài khoản người dùng (User) với hồ sơ nhân sự (Employee),Tài khoản người dùng user_admin (UUID) đã được tạo trong bảng users.,"1. Gửi request tạo hồ sơ nhân sự POST /api/v1/employees
+2. Truyền userId của tài khoản user_admin
+3. Kiểm tra bản ghi trong bảng employees","- Payload: {""userId"": ""UUID_USER"", ""firstName"": ""An"", ""lastName"": ""Nguyen"", ...}","1. EmployeeService kiểm tra userRepository.findActiveById tìm thấy User.
+2. Gán đối tượng User vào bản ghi Employee qua khóa ngoại user_id.
+3. Nhân sự và tài khoản đăng nhập được liên kết 1-1 chặt chẽ trong CSDL.",PASS,,,PASS,
+TC09.3.2,,AuthService tự động truy vấn và trả kèm thông tin Employee khi User đăng nhập,Tài khoản user_admin đã được liên kết với hồ sơ nhân viên trong ca TC09.3.1.,"1. Gửi request POST /api/v1/auth/login với email của user
+2. Kiểm tra đối tượng user trong AuthenticationResponse","- URL: /api/v1/auth/login
+- Account: Đã liên kết Employee","1. AuthenticationService xác thực user thành công.
+2. Gọi employeeRepository.findActiveByUserId(user.getId()) lấy hồ sơ nhân viên.
+3. Trả về UserWithAuthorizationResponse có đầy đủ thông tin: employeeId, fullName, phòng ban, chức vụ, roles và permissions.",PASS,,,PASS,
+TC09.3.3,,PayrollService tự động kích hoạt NotificationService gửi thông báo tới User khi có bảng lương,Nhân viên có hồ sơ đã liên kết với tài khoản User.,"1. HR thực hiện tạo hoặc cập nhật bảng lương cho nhân viên qua PayrollService
+2. Kiểm tra việc gửi thông báo nội bộ",- Target: Nhân viên có liên kết User,"1. PayrollService kiểm tra saved.getEmployee().getUser() != null.
+2. Kích hoạt notificationService.sendNotification(...) với type = NotificationType.SALARY.
+3. Tạo thông báo mới trong bảng notifications với tiêu đề ""New Salary Slip"" hoặc ""Salary Slip Updated"".",PASS,,,PASS,

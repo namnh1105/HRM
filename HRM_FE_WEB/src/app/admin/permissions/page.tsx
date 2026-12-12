@@ -23,6 +23,7 @@ import EntityStatusFilters, { type EntityFilterStatus } from '@/components/ui/En
 import ToastStack from '@/components/ToastStack';
 import { useToast } from '@/hooks/useToast';
 import { usePermissions } from '@/hooks/usePermissions';
+import { getApiErrorMessage } from '@/utils/apiError';
 
 const RESOURCES = ['USER', 'ROLE', 'PERMISSION', 'EMPLOYEE', 'ATTENDANCE', 'WORK_SHIFT',
     'LEAVE_REQUEST', 'PAYROLL', 'CONTRACT', 'DEPARTMENT', 'PROFILE', 'STORE', 'AUDIT_LOG',
@@ -51,11 +52,28 @@ function PermFormModal({ initial, onClose, pushToast }: {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!form.code.trim()) {
+            pushToast('Vui lòng nhập lại mã code, không chấp nhận mã code chỉ chứa khoảng trắng', 'error');
+            return;
+        }
+        if (!/^[A-Z0-9_]+$/.test(form.code.trim())) {
+            pushToast('Mã code chỉ được chứa chữ cái in hoa, số và dấu gạch dưới, không chứa khoảng trắng hay ký tự đặc biệt', 'error');
+            return;
+        }
+        if (!form.displayName.trim()) {
+            pushToast('Vui lòng nhập lại tên hiển thị, không chấp nhận mã code chỉ chứa khoảng trắng', 'error');
+            return;
+        }
+        const payload = {
+            ...form,
+            code: form.code.trim(),
+            displayName: form.displayName.trim(),
+        };
         try {
-            if (initial) { await update({ permissionId: initial.id, body: form as UpdatePermissionRequest }).unwrap(); pushToast('Đã cập nhật'); }
-            else { await create(form).unwrap(); pushToast('Đã tạo quyền mới'); }
+            if (initial) { await update({ permissionId: initial.id, body: payload as UpdatePermissionRequest }).unwrap(); pushToast('Đã cập nhật'); }
+            else { await create(payload).unwrap(); pushToast('Đã tạo quyền mới'); }
             onClose();
-        } catch { pushToast('Thao tác thất bại', 'error'); }
+        } catch (err) { pushToast(getApiErrorMessage(err), 'error'); }
     };
 
     return (

@@ -6,4 +6,8 @@ export class Toast {
   async expectVisible(text: string | RegExp) {
     await expect(this.page.getByText(text).first()).toBeVisible();
   }
+
+  async expectErrorVisible() {
+    await expect(this.page.locator('.toast.toast-error').first()).toBeVisible();
+  }
 }

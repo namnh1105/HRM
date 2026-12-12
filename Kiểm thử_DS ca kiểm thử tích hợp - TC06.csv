@@ -1,0 +1,67 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC06 - Tích hợp Quản lý Đơn từ & Nghỉ phép (Leave Request API),,,,,,,,,,,
+TC06.1,Gửi yêu cầu tạo đơn xin nghỉ phép,,,,,,,,,,
+TC06.1.1,,Tạo mới đơn xin nghỉ phép thành công (Trạng thái PENDING),"1. Nhân viên đã đăng nhập và có token hợp lệ.
+2. Ngày nghỉ hợp lệ trong tương lai.","1. Gửi request POST http://136.85.82.55/api/v1/leave-requests
+2. Truyền loại nghỉ, từ ngày, đến ngày, lý do nghỉ
+3. Kiểm tra phản hồi và CSDL","- Body: {""leaveType"": ""ANNUAL_LEAVE"", ""startDate"": ""2026-11-20"", ""endDate"": ""2026-11-21"", ""reason"": ""Nghỉ việc gia đình""}
+- Header: Bearer Token","1. Server tính totalDays = 2.
+2. Lưu bản ghi vào bảng leave_requests với status = 'PENDING'.
+3. API trả về HTTP 201 Created kèm LeaveRequestResponse với message ""Leave request created successfully"".",FAIL,,,FAIL,
+TC06.1.2,,Tạo đơn thất bại do ngày kết thúc trước ngày bắt đầu,Nhân viên gửi khoảng ngày không hợp lệ (endDate < startDate).,"1. Gửi request tạo đơn với startDate sau endDate
+2. Kiểm tra phản hồi","- startDate: 2026-11-25
+- endDate: 2026-11-20","1. Server kiểm tra endDate.isBefore(startDate).
+2. Ném ValidationException: ""End date must not be before start date"".
+3. API trả về HTTP 400 Bad Request và không lưu vào CSDL.",FAIL,,,FAIL,
+TC06.1.3,,Tạo đơn thất bại do chọn ngày bắt đầu trong quá khứ,Nhân viên cố tình chọn ngày nghỉ trước thời điểm hiện tại.,1. Gửi request với startDate là ngày trong quá khứ,"- startDate: 2026-10-01
+- endDate: 2026-10-02","1. Server kiểm tra startDate.isBefore(LocalDate.now()).
+2. Ném ValidationException: ""Start date must not be in the past"".
+3. API trả về HTTP 400 Bad Request.",FAIL,,,FAIL,
+TC06.1.4,,Tạo đơn thất bại do bỏ trống lý do nghỉ (Reason),Đang thực hiện tạo đơn nghỉ phép.,"1. Gửi request tạo đơn nhưng để trống trường reason
+2. Kiểm tra phản hồi","- leaveType: ANNUAL_LEAVE
+- reason: """" (Chuỗi rỗng)","1. Bean Validation @NotBlank(message = ""Reason is required"") kích hoạt.
+2. Server chặn xử lý và trả về mã lỗi HTTP 400 Bad Request.",FAIL,,,FAIL,
+TC06.1.5,,Nhân viên tự hủy đơn nghỉ phép của mình khi đang chờ duyệt,Đơn nghỉ phép của nhân viên đang ở trạng thái PENDING.,"1. Nhân viên gửi request PUT /api/v1/leave-requests/{id}/cancel
+2. Kiểm tra trạng thái đơn","- URL: /api/v1/leave-requests/{id}/cancel
+- Header: Token của đúng người tạo đơn","1. Server kiểm tra quyền sở hữu đơn và trạng thái PENDING.
+2. Cập nhật status = 'CANCELLED' trong DB.
+3. API trả về HTTP 200 OK kèm message: ""Leave request cancelled successfully"".",FAIL,,,FAIL,
+TC06.2,Phê duyệt đơn xin nghỉ phép và khấu trừ ngày phép tồn,,,,,,,,,,
+TC06.2.1,,HR/Quản lý phê duyệt đơn nghỉ phép thành công trên Web,"1. Đã đăng nhập tài khoản HR có quyền APPROVE_LEAVE_REQUEST.
+2. Có đơn nghỉ phép đang ở trạng thái PENDING.","1. Truy cập http://136.85.82.55/hr/leave-requests
+2. Tại dòng đơn chờ duyệt, bấm nút ""Duyệt"" (icon xanh)
+3. Quan sát giao diện và CSDL","- Target: leaveRequestId
+- Payload: {""approved"": true}","1. Web gửi PUT http://136.85.82.55/api/v1/leave-requests/{id}/approve.
+2. Server cập nhật status = 'APPROVED', lưu approver_id và thời điểm duyệt vào DB.
+3. Web hiển thị Toast: ""Đã duyệt"".
+4. Trạng thái đơn trên bảng lập tức chuyển sang StatusBadge màu xanh: ""Đã duyệt"".",PASS,,,PASS,
+TC06.2.2,,Tự động gửi thông báo (Notification) khi đơn được duyệt,Ca test TC06.2.1 vừa được thực hiện thành công.,1. Kiểm tra bảng notifications trong CSDL hoặc kiểm tra trên tài khoản nhân viên,- Target: userId của nhân viên nộp đơn,"1. notificationService kích hoạt tạo thông báo với type = 'LEAVE_APPROVED'.
+2. Tiêu đề: ""Leave Request Approved"".
+3. Nội dung ghi rõ khoảng ngày nghỉ và tên người đã phê duyệt đơn.",PASS,,,PASS,
+TC06.2.3,,Phê duyệt thất bại đối với đơn đã được xử lý trước đó,Đơn nghỉ phép đã ở trạng thái APPROVED hoặc REJECTED.,1. Dùng công cụ can thiệp gửi request duyệt lần thứ 2 cho cùng 1 đơn,"- URL: /api/v1/leave-requests/{id}/approve
+- Đơn: Đã duyệt","1. Server kiểm tra leaveRequest.getStatus() != LeaveRequestStatus.PENDING.
+2. Ném ValidationException: ""Only PENDING leave requests can be approved or rejected"".
+3. API trả về HTTP 400 Bad Request.",PASS,,,PASS,
+TC06.3,Từ chối đơn xin nghỉ phép kèm lý do,,,,,,,,,,
+TC06.3.1,,HR/Quản lý từ chối đơn xin nghỉ phép trên Web,Có đơn nghỉ phép đang chờ duyệt (PENDING).,"1. Mở trang http://136.85.82.55/hr/leave-requests
+2. Tại dòng đơn, bấm nút ""Từ chối"" (icon đỏ)
+3. Quan sát phản hồi","- Target: leaveRequestId
+- Payload: {""approved"": false}","1. Web gửi PUT /api/v1/leave-requests/{id}/approve với approved: false.
+2. Server cập nhật trạng thái đơn trong DB sang REJECTED.
+3. Web hiển thị thông báo ""Đã từ chối"".
+4. Cột trạng thái trên Web chuyển sang StatusBadge màu đỏ: ""Từ chối / Hủy"".",PASS,,,PASS,
+TC06.3.2,,Tự động gửi thông báo khi đơn nghỉ phép bị từ chối,Ca test TC06.3.1 thực hiện thành công.,1. Kiểm tra danh sách thông báo của tài khoản nhân viên,- Target: Nhân viên bị từ chối đơn,"1. Hệ thống tạo thông báo với type = 'LEAVE_REJECTED'.
+2. Tiêu đề: ""Leave Request Rejected"".
+3. Nội dung thông báo lý do hoặc thông tin người từ chối đến nhân viên.",PASS,,,PASS,
+TC06.4,Lọc và theo dõi trạng thái đơn nghỉ phép,,,,,,,,,,
+TC06.4.1,,Tải danh sách đơn nghỉ phép phân trang trên Web,"Đã đăng nhập tài khoản HR, DB có sẵn danh sách đơn.","1. Truy cập http://136.85.82.55/hr/leave-requests
+2. Quan sát bảng hiển thị và StatCards",- Request: GET /api/v1/leave-requests?page=0&size=10,"1. Server trả về HTTP 200 OK kèm mảng dữ liệu và metadata phân trang.
+2. StatCards hiển thị đúng số liệu: Tổng đơn nghỉ, Đang chờ duyệt, Đã xử lý.
+3. Bảng hiển thị đầy đủ: Tên nhân viên, Loại nghỉ, Từ ngày, Đến ngày, Lý do, Trạng thái.",PASS,,,PASS,
+TC06.4.2,,Lọc đơn nghỉ phép theo tab trạng thái (FilterPills),"Có các đơn ở trạng thái PENDING, APPROVED, REJECTED.","1. Bấm vào các tab: ""Chờ duyệt"", ""Đã duyệt"", ""Từ chối"" trên thanh công cụ",- Filter: PENDING / APPROVED / REJECTED,"1. Web truyền query param tương ứng: GET /api/v1/leave-requests?status=PENDING.
+2. Server truy vấn và trả về đúng tập dữ liệu khớp với trạng thái chọn.
+3. Bảng chỉ hiển thị các đơn có trạng thái tương ứng.",PASS,,,PASS,
+TC06.4.3,,Tìm kiếm đơn nghỉ phép theo Tên nhân viên hoặc Lý do,Đang ở màn hình danh sách đơn nghỉ phép.,"1. Nhập từ khóa (ví dụ tên nhân viên hoặc lý do) vào ô SearchBox
+2. Quan sát bảng kết quả",- Search keyword: nghỉ ốm hoặc tên nhân viên,"1. Bộ lọc trên Web lọc tức thời danh sách đơn.
+2. Bảng chỉ hiển thị các dòng có tên nhân viên hoặc lý do chứa từ khóa tìm kiếm.",PASS,,,PASS,

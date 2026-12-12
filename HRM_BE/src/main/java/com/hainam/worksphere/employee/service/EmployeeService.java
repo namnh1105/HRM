@@ -19,6 +19,7 @@ import com.hainam.worksphere.shared.exception.DepartmentNotFoundException;
 import com.hainam.worksphere.shared.exception.EmployeeNotFoundException;
 import com.hainam.worksphere.shared.exception.StoreNotFoundException;
 import com.hainam.worksphere.shared.exception.ValidationException;
+import com.hainam.worksphere.shared.service.CloudinaryService;
 import com.hainam.worksphere.store.domain.Store;
 import com.hainam.worksphere.store.repository.StoreRepository;
 import com.hainam.worksphere.user.domain.User;
@@ -30,6 +31,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.util.List;
@@ -45,6 +47,7 @@ public class EmployeeService {
     private final UserRepository userRepository;
     private final StoreRepository storeRepository;
     private final EmployeeMapper employeeMapper;
+    private final CloudinaryService cloudinaryService;
 
     @Cacheable(value = CacheConfig.EMPLOYEE_CACHE, key = "#employeeId.toString()")
     public EmployeeResponse getEmployeeById(UUID employeeId) {
@@ -83,20 +86,51 @@ public class EmployeeService {
     @CacheEvict(value = CacheConfig.EMPLOYEE_CACHE, allEntries = true)
     @AuditAction(type = ActionType.CREATE, entity = "EMPLOYEE")
     public EmployeeResponse createEmployee(CreateEmployeeRequest request, UUID createdBy) {
-        if (employeeRepository.existsActiveByEmployeeCode(request.getEmployeeCode())) {
-            throw ValidationException.duplicateField("employee_code", request.getEmployeeCode());
+        String firstName = request.getFirstName() != null ? request.getFirstName().trim() : "";
+        String lastName = request.getLastName() != null ? request.getLastName().trim() : "";
+        String fullName = request.getFullName() != null ? request.getFullName().trim() : "";
+
+        if (firstName.isEmpty() && lastName.isEmpty()) {
+            if (fullName.isEmpty()) {
+                throw new ValidationException("Full name or first/last name is required");
+            }
+            int lastSpace = fullName.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                lastName = fullName.substring(0, lastSpace).trim();
+                firstName = fullName.substring(lastSpace + 1).trim();
+            } else {
+                firstName = fullName;
+                lastName = "";
+            }
+        } else if (fullName.isEmpty()) {
+            fullName = (lastName + " " + firstName).trim();
+        }
+
+        String employeeCode = request.getEmployeeCode() != null ? request.getEmployeeCode().trim() : "";
+        if (employeeCode.isEmpty()) {
+            employeeCode = "NV" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+        }
+
+        if (employeeRepository.existsActiveByEmployeeCode(employeeCode)) {
+            throw ValidationException.duplicateField("employee_code", employeeCode);
         }
         if (employeeRepository.existsActiveByEmail(request.getEmail())) {
             throw ValidationException.duplicateField("email", request.getEmail());
         }
 
+        EmploymentStatus status = EmploymentStatus.ACTIVE;
+        if (request.getEmploymentStatus() != null && !request.getEmploymentStatus().isBlank()) {
+            status = EmploymentStatus.valueOf(request.getEmploymentStatus().trim().toUpperCase());
+        }
+
         Employee employee = Employee.builder()
-                .employeeCode(request.getEmployeeCode())
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
-                .fullName(request.getLastName() + " " + request.getFirstName())
+                .employeeCode(employeeCode)
+                .firstName(firstName)
+                .lastName(lastName)
+                .fullName(fullName)
                 .email(request.getEmail())
                 .phone(request.getPhone())
+                .employmentStatus(status)
                 .dateOfBirth(request.getDateOfBirth())
                 .gender(request.getGender() != null ? Gender.valueOf(request.getGender()) : null)
                 .idCardNumber(request.getIdCardNumber())
@@ -147,14 +181,26 @@ public class EmployeeService {
 
         AuditContext.snapshot(employee);
 
-        if (request.getFirstName() != null) {
-            employee.setFirstName(request.getFirstName());
-        }
-        if (request.getLastName() != null) {
-            employee.setLastName(request.getLastName());
-        }
-        if (request.getFirstName() != null || request.getLastName() != null) {
-            employee.setFullName(employee.getLastName() + " " + employee.getFirstName());
+        if (request.getFullName() != null && !request.getFullName().isBlank()) {
+            String trimmedFullName = request.getFullName().trim();
+            employee.setFullName(trimmedFullName);
+            int lastSpace = trimmedFullName.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                employee.setLastName(trimmedFullName.substring(0, lastSpace).trim());
+                employee.setFirstName(trimmedFullName.substring(lastSpace + 1).trim());
+            } else {
+                employee.setFirstName(trimmedFullName);
+            }
+        } else {
+            if (request.getFirstName() != null) {
+                employee.setFirstName(request.getFirstName());
+            }
+            if (request.getLastName() != null) {
+                employee.setLastName(request.getLastName());
+            }
+            if (request.getFirstName() != null || request.getLastName() != null) {
+                employee.setFullName((employee.getLastName() + " " + employee.getFirstName()).trim());
+            }
         }
         if (request.getEmail() != null && !request.getEmail().equals(employee.getEmail())) {
             if (employeeRepository.existsActiveByEmail(request.getEmail())) {
@@ -189,6 +235,27 @@ public class EmployeeService {
             Store store = storeRepository.findActiveById(request.getStoreId())
                     .orElseThrow(() -> StoreNotFoundException.byId(request.getStoreId().toString()));
             employee.setStore(store);
+        }
+
+        employee.setUpdatedBy(updatedBy);
+        Employee saved = employeeRepository.save(employee);
+        AuditContext.registerUpdated(saved);
+
+        return employeeMapper.toEmployeeResponse(saved);
+    }
+
+    @Transactional
+    @CacheEvict(value = CacheConfig.EMPLOYEE_CACHE, allEntries = true)
+    @AuditAction(type = ActionType.UPDATE, entity = "EMPLOYEE")
+    public EmployeeResponse updateEmployeeAvatar(UUID employeeId, MultipartFile file, UUID updatedBy) {
+        Employee employee = employeeRepository.findActiveById(employeeId)
+                .orElseThrow(() -> EmployeeNotFoundException.byId(employeeId.toString()));
+
+        AuditContext.snapshot(employee);
+
+        if (file != null && !file.isEmpty()) {
+            String uploadedUrl = cloudinaryService.upload(file, "employees");
+            employee.setAvatarUrl(uploadedUrl);
         }
 
         employee.setUpdatedBy(updatedBy);

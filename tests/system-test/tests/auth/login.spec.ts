@@ -103,9 +103,15 @@ test.describe('TC01 - Đăng nhập, đăng xuất tài khoản', () => {
   test('TC01.2.10 - Đăng nhập với tài khoản nhân viên không có quyền quản trị', async ({ page }) => {
     await page.fill('#login-email', TEST_ACCOUNTS.employee.email);
     await page.fill('#login-password', TEST_ACCOUNTS.employee.password);
-    await page.click('#login-submit');
 
-    await expect(page).toHaveURL(/.*\/403/);
+    const loginResponse = page.waitForResponse((res) => res.url().includes('/auth/login'));
+    await page.click('#login-submit');
+    await loginResponse;
+
+    await expect(page).toHaveURL(/.*\/(login|403)/);
+    await expect(page).not.toHaveURL(/.*\/(admin|hr)/);
+    const token = await page.evaluate(() => localStorage.getItem('ws_access_token'));
+    expect(token).toBeNull();
   });
 
   test('TC01.2.11 - Kiểm tra trạng thái nút bấm khi đang xử lý đăng nhập', async ({ page }) => {

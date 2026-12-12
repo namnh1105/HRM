@@ -3,16 +3,32 @@ import { PAYROLL_DATA } from '../../../src/data/payroll.data';
 
 test.describe('TC07.3 - Chốt và khóa bảng lương tháng', () => {
   let confirmedPayrollId = '';
+  let createdEmployeeId = '';
+
+  test.afterAll(async ({ request }) => {
+    if (!createdEmployeeId) return;
+    const { AuthApi } = await import('../../../src/api/AuthApi');
+    const { EmployeeApi } = await import('../../../src/api/EmployeeApi');
+    const { accessToken } = await new AuthApi(request).login('hr');
+    await new EmployeeApi(request).delete(accessToken, createdEmployeeId).catch(() => {});
+  });
 
   test('TC07.3.1 - Chốt / Xác nhận bảng lương nhân viên sang trạng thái CONFIRMED', async ({
     authApi,
+    employeeApi,
     payrollApi,
   }) => {
     const { accessToken } = await authApi.login('hr');
-    const listRes = await payrollApi.getByMonthYear(accessToken, PAYROLL_DATA.month, PAYROLL_DATA.year);
-    const draft = ((await listRes.json()).data ?? []).find((p: any) => p.status === 'DRAFT');
+    const ensured = await payrollApi.ensureDraft(
+      accessToken,
+      employeeApi,
+      PAYROLL_DATA.month,
+      PAYROLL_DATA.year
+    );
+    const draft = ensured.payroll;
+    if (ensured.createdEmployeeId) createdEmployeeId = ensured.createdEmployeeId;
 
-    test.skip(!draft, 'Không có bảng lương DRAFT nào để chốt');
+    expect(draft, 'Không tạo/tìm được bảng lương DRAFT để chốt').toBeTruthy();
 
     const res = await payrollApi.confirm(accessToken, draft.id);
     expect(res.status()).toBe(200);

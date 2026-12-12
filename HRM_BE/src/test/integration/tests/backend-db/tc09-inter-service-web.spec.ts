@@ -133,34 +133,29 @@ test.describe('TC09 - Tích hợp Giao tiếp Liên Service & Đồng bộ Web',
     const empId = empSession.user?.employee?.id;
     test.skip(!empId, 'Tài khoản employee chưa liên kết hồ sơ Employee');
 
-    // Tạo hoặc cập nhật bảng lương tháng 12/2026 cho nhân viên
-    const createRes = await request.post(`${ENDPOINTS.payrolls.me.replace('/me', '')}`, {
-      headers: authHeaders(hrSession.accessToken),
-      data: {
-        employeeId: empId,
-        month: 12,
-        year: 2026,
-        baseSalary: 14000000,
-        workingDays: 22,
-        actualWorkingDays: 22,
-      },
-    });
-
-    if (createRes.ok()) {
-      const payrollId = (await createRes.json()).data?.id;
-      if (payrollId) cleanupPayrolls.push(payrollId);
-    } else {
-      const monthRes = await request.get(ENDPOINTS.payrolls.byMonthYear(12, 2026), {
+    // Tạo bảng lương ở tháng/năm chưa tồn tại để luôn kích hoạt thông báo SALARY (tránh trùng bản ghi soft-deleted)
+    let created = false;
+    for (let attempt = 0; attempt < 5 && !created; attempt++) {
+      const targetYear = 2030 + Math.floor(Math.random() * 60);
+      const targetMonth = 1 + Math.floor(Math.random() * 12);
+      const createRes = await request.post(ENDPOINTS.payrolls.base, {
         headers: authHeaders(hrSession.accessToken),
+        data: {
+          employeeId: empId,
+          month: targetMonth,
+          year: targetYear,
+          baseSalary: 14000000,
+          workingDays: 22,
+          actualWorkingDays: 22,
+        },
       });
-      const list = (await monthRes.json()).data ?? [];
-      const existing = list.find((p: any) => p.employeeId === empId);
-      test.skip(!existing?.id, 'Không thể tạo hoặc tìm bảng lương để kích hoạt thông báo');
-      await request.put(ENDPOINTS.payrolls.byId(existing.id), {
-        headers: authHeaders(hrSession.accessToken),
-        data: { bonus: 500000 },
-      });
+      if (createRes.ok()) {
+        const payrollId = (await createRes.json()).data?.id;
+        if (payrollId) cleanupPayrolls.push(payrollId);
+        created = true;
+      }
     }
+    expect(created, 'Không tạo được bảng lương mới để kích hoạt thông báo SALARY').toBe(true);
 
     const notifRes = await leaveApi.listNotifications(empSession.accessToken);
     expect(notifRes.status()).toBe(200);

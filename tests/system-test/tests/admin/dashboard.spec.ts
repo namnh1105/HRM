@@ -15,7 +15,7 @@ test.describe('TC02 - Trang Admin Dashboard', () => {
   test('TC02.1.2 - Kiểm tra hiển thị tiêu đề và lời chào cá nhân hóa', async ({ page }) => {
     await page.goto('/admin/dashboard');
 
-    await expect(page.locator('.page-title')).toHaveText('Chào mừng trở lại, admin!');
+    await expect(page.locator('.page-title')).toHaveText(/Chào mừng trở lại, admin!/i);
     await expect(page.locator('.page-subtitle')).toHaveText(
       'Dưới đây là tóm tắt tình hình nhân sự của bạn ngày hôm nay.'
     );

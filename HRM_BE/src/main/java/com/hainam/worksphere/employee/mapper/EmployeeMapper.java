@@ -16,5 +16,6 @@ public interface EmployeeMapper {
     @Mapping(target = "storeName", expression = "java(employee.getStore() != null ? employee.getStore().getName() : null)")
     @Mapping(target = "gender", expression = "java(employee.getGender() != null ? employee.getGender().name() : null)")
     @Mapping(target = "employmentStatus", expression = "java(employee.getEmploymentStatus() != null ? employee.getEmploymentStatus().name() : null)")
+    @Mapping(target = "photoUrl", source = "avatarUrl")
     EmployeeResponse toEmployeeResponse(Employee employee);
 }

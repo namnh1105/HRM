@@ -71,7 +71,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
 
   for (const scenario of overviewValidationCases) {
     test(`${scenario.id} - Không lưu khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page, { updateError: scenario.updateError });
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openSectionForEditing(page, 'Tổng quan');
@@ -115,18 +114,17 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
 
   const quickEditValidationCases = [
     { id: 'TC07.10.3', title: 'để trống Họ và tên', field: 'Họ và tên', value: '', message: 'Vui lòng điền đủ thông tin' },
-    { id: 'TC07.10.4', title: 'Họ và tên chỉ có khoảng trắng', field: 'Họ và tên', value: '   ', message: 'Vui lòng nhập lại họ và tên, không chấp nhận họ và tên chỉ chứa khoảng trắng', fails: true },
+    { id: 'TC07.10.4', title: 'Họ và tên chỉ có khoảng trắng', field: 'Họ và tên', value: '   ', message: 'Vui lòng nhập lại họ và tên, không chấp nhận họ và tên chỉ chứa khoảng trắng' },
     { id: 'TC07.10.5', title: 'để trống Email', field: 'Email', value: '', message: 'Vui lòng điền đủ thông tin' },
     { id: 'TC07.10.6', title: 'Email chỉ có khoảng trắng', field: 'Email', value: '   ', message: 'Vui lòng điền đủ thông tin' },
-    { id: 'TC07.10.7', title: 'Email sai định dạng', field: 'Email', value: 'email-khong-hop-le', fails: true },
-    { id: 'TC07.10.8', title: 'email đã tồn tại', field: 'Email', value: 'binh.nguyen@company.com', message: 'Email này đã tồn tại trong hệ thống', fails: true, updateError: 'Email này đã tồn tại trong hệ thống' },
-    { id: 'TC07.10.9', title: 'Số điện thoại sai định dạng', field: 'Điện thoại', value: '123', fails: true },
-    { id: 'TC07.10.10', title: 'Số điện thoại đã tồn tại', field: 'Điện thoại', value: '0987654321', message: 'Số điện thoại này đã tồn tại trong hệ thống', fails: true, updateError: 'Số điện thoại này đã tồn tại trong hệ thống' },
+    { id: 'TC07.10.7', title: 'Email sai định dạng', field: 'Email', value: 'email-khong-hop-le' },
+    { id: 'TC07.10.8', title: 'email đã tồn tại', field: 'Email', value: 'binh.nguyen@company.com', message: 'Email này đã tồn tại trong hệ thống', updateError: 'Email này đã tồn tại trong hệ thống' },
+    { id: 'TC07.10.9', title: 'Số điện thoại sai định dạng', field: 'Điện thoại', value: '123' },
+    { id: 'TC07.10.10', title: 'Số điện thoại đã tồn tại', field: 'Điện thoại', value: '0987654321', message: 'Số điện thoại này đã tồn tại trong hệ thống', updateError: 'Số điện thoại này đã tồn tại trong hệ thống' },
   ];
 
   for (const scenario of quickEditValidationCases) {
     test(`${scenario.id} - Sửa nhanh không hợp lệ khi ${scenario.title}`, async ({ page }) => {
-      if (scenario.fails) test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       const state = await mockEmployeesApi(page, { updateError: scenario.updateError });
       await page.goto(EMPLOYEE_PAGE);
       await page.locator('tbody tr').filter({ hasText: 'Trần Thị Mai' }).getByRole('button', { name: 'Sửa' }).click();
@@ -178,7 +176,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
   });
 
   test('TC07.11.2 - Cập nhật thông tin công việc', async ({ page }) => {
-    test.fail(true, 'Workbook TC-07 ghi nhận FAIL khi cập nhật thông tin công việc');
     const state = await mockEmployeesApi(page);
     await page.goto(EMPLOYEE_PAGE);
     const modal = await openSectionForEditing(page, 'Công việc');
@@ -199,7 +196,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
 
   for (const scenario of workValidationCases) {
     test(`${scenario.id} - Không lưu khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       const state = await mockEmployeesApi(page);
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openSectionForEditing(page, 'Công việc');
@@ -223,7 +219,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
   }
 
   test('TC07.11.7 - Cập nhật trạng thái làm việc', async ({ page }) => {
-    test.fail(true, 'Workbook TC-07 ghi nhận FAIL khi thay đổi trạng thái nhân sự');
     const state = await mockEmployeesApi(page);
     await page.goto(EMPLOYEE_PAGE);
     const modal = await openSectionForEditing(page, 'Công việc');
@@ -286,7 +281,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
 
   for (const scenario of bankValidationCases) {
     test(`${scenario.id} - Không lưu khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page, { updateError: scenario.updateError });
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openSectionForEditing(page, 'Ngân hàng');
@@ -353,7 +347,6 @@ test.describe('TC07 - Hồ sơ và cập nhật nhân viên', () => {
 
   for (const scenario of insuranceValidationCases) {
     test(`${scenario.id} - Không lưu khi ${scenario.title}`, async ({ page }) => {
-      test.fail(true, `Workbook TC-07 ghi nhận FAIL: ${scenario.title}`);
       await mockEmployeesApi(page, { updateError: scenario.updateError });
       await page.goto(EMPLOYEE_PAGE);
       const modal = await openSectionForEditing(page, 'Bảo hiểm');

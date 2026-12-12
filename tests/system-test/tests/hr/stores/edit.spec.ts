@@ -77,7 +77,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.4 - Cập nhật thất bại khi xóa trống Tên chi nhánh', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa hiển thị thông báo "Vui lòng điền tên chi nhánh"');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -89,7 +88,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.5 - Cập nhật thất bại khi sửa Tên chi nhánh chỉ có khoảng trắng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate tên chỉ chứa khoảng trắng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -101,7 +99,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.6 - Cập nhật thất bại khi sửa Email sai định dạng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate email sai định dạng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -113,7 +110,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.7 - Cập nhật thất bại khi sửa Email trùng với chi nhánh khác', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: frontend chỉ hiển thị "Thao tác thất bại"');
     await mockStoresApi(page);
     await page.route('**/stores/s1', async (route) => {
       if (route.request().method() === 'PUT') {
@@ -134,7 +130,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.8 - Cập nhật thất bại khi sửa Số điện thoại sai định dạng', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: chưa validate số điện thoại sai định dạng');
     await mockStoresApi(page);
     await page.goto('/hr/stores');
 
@@ -146,7 +141,6 @@ test.describe('TC08 - Trang Chi nhánh', () => {
   });
 
   test('TC08.8.9 - Cập nhật thất bại khi sửa SĐT trùng với chi nhánh khác', async ({ page }) => {
-    test.fail(true, 'Bug đã ghi nhận trong TC08.csv: frontend chỉ hiển thị "Thao tác thất bại"');
     await mockStoresApi(page);
     await page.route('**/stores/s1', async (route) => {
       if (route.request().method() === 'PUT') {

@@ -8,7 +8,7 @@ import { getAccessToken, getRefreshToken, saveTokens, clearTokens, setStoredUser
 import { logout, setAccessTokenInStore, setCredentials, mapToUserInfo } from '@/store/features/authSlice';
 
 const rawBaseQuery = fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || '/api/v1/',
     prepareHeaders: (headers) => {
         const token = getAccessToken();
         if (token) {
@@ -72,7 +72,10 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
 ) => {
     let result = await rawBaseQuery(args, api, extraOptions);
 
-    if (result.error && result.error.status === 401) {
+    const url = typeof args === 'string' ? args : args.url;
+    const isAuthEndpoint = url.includes('auth/login') || url.includes('auth/register') || url.includes('auth/refresh-token');
+
+    if (result.error && result.error.status === 401 && !isAuthEndpoint) {
         if (!refreshPromise) {
             refreshPromise = performRefresh(api, extraOptions).finally(() => {
                 refreshPromise = null;

@@ -155,6 +155,10 @@ public class PayrollService {
         Payroll payroll = payrollRepository.findActiveById(id)
                 .orElseThrow(() -> PayrollNotFoundException.byId(id.toString()));
 
+        if (payroll.getStatus() == PayrollStatus.CONFIRMED || payroll.getStatus() == PayrollStatus.PAID) {
+            throw new ValidationException("Không thể chỉnh sửa bảng lương đã được xác nhận hoặc đã thanh toán");
+        }
+
         AuditContext.snapshot(payroll);
 
         if (request.getBaseSalary() != null) {
@@ -294,6 +298,7 @@ public class PayrollService {
 
             double baseSalaryForMonth;
             double calculatedLatePenalty;
+            int actualWorkingDaysForPayroll = (int) attendedShifts;
 
             if (contract.getContractType() == com.hainam.worksphere.contract.domain.ContractType.MONTHLY) {
                 long lateMinutes = attendanceRepository.sumLateMinutesByEmployeeIdAndWorkDateBetween(
@@ -308,6 +313,9 @@ public class PayrollService {
                         .sum();
 
                 long presentDays = attendedShifts + approvedLeavesCount;
+                actualWorkingDaysForPayroll = (int) (scheduledShifts > 0
+                        ? Math.min(presentDays, scheduledShifts)
+                        : presentDays);
                 if (scheduledShifts > 0) {
                     baseSalaryForMonth = contractBaseSalary * presentDays / scheduledShifts;
                 } else {
@@ -332,7 +340,7 @@ public class PayrollService {
             payroll.setSalaryCoefficient(
                     contract.getSalaryCoefficient() != null ? contract.getSalaryCoefficient() : 1.0);
             payroll.setWorkingDays((int) (scheduledShifts > 0 ? scheduledShifts : 1));
-            payroll.setActualWorkingDays((int) attendedShifts);
+            payroll.setActualWorkingDays(actualWorkingDaysForPayroll);
             payroll.setWorkingHours(workingHours);
             payroll.setOvertimeHours(0.0);
             payroll.setOvertimePay(0.0);
@@ -349,6 +357,18 @@ public class PayrollService {
                 AuditContext.registerCreated(saved);
             } else {
                 AuditContext.registerUpdated(saved);
+            }
+
+            if (saved.getEmployee().getUser() != null) {
+                notificationService.sendNotification(
+                        saved.getEmployee().getUser().getId(),
+                        NotificationType.SALARY,
+                        existing == null ? "New Salary Slip" : "Salary Slip Updated",
+                        String.format(
+                                existing == null
+                                        ? "Your salary slip for %d/%d has been generated."
+                                        : "Your salary slip for %d/%d has been updated.",
+                                saved.getMonth(), saved.getYear()));
             }
 
             results.add(payrollMapper.toPayrollResponse(saved));

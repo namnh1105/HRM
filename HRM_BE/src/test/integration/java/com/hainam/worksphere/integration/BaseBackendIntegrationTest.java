@@ -167,6 +167,8 @@ public abstract class BaseBackendIntegrationTest {
         }
 
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
+        registry.add("jwt.secret", () -> "d29ya3NwaGVyZV90ZXN0X3NlY3JldF9rZXlfbXVzdF9iZV9hdF9sZWFzdF8yNTZfYml0c19sb25nXzIwMjY=");
+        registry.add("JWT_SECRET", () -> "d29ya3NwaGVyZV90ZXN0X3NlY3JldF9rZXlfbXVzdF9iZV9hdF9sZWFzdF8yNTZfYml0c19sb25nXzIwMjY=");
         registry.add("app.rate-limit.enabled", () -> "false");
         registry.add("app.cache.fallback.enabled", () -> "true");
         registry.add("app.cache.fallback.periodic-health-check", () -> "false");

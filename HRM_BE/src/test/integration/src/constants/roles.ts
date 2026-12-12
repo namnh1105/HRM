@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'hr' | 'employee';
+export type UserRole = 'admin' | 'hr' | 'employee' | 'employeeNoShift' | 'employeeLate';
 
 export const STORAGE_KEYS = {
   accessToken: 'ws_access_token',

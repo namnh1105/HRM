@@ -66,7 +66,8 @@ public class AuthorizationInitializerService implements CommandLineRunner {
         List<RoleData> roles = Arrays.asList(
             new RoleData("SUPER_ADMIN", "Super Administrator", "Full system access with all permissions"),
             new RoleData("ADMIN", "Administrator", "Administrative access with user and role management"),
-            new RoleData("USER", "User", "Basic user with profile management permissions")
+            new RoleData("USER", "User", "Basic user with profile management permissions"),
+            new RoleData("MANAGER", "Manager", "Store/Branch manager with employee and shift management")
         );
 
         for (RoleData roleData : roles) {
@@ -156,6 +157,34 @@ public class AuthorizationInitializerService implements CommandLineRunner {
                             .build();
                     rolePermissionRepository.save(rolePermission);
                     log.debug("Assigned permission {} to USER", permission.getCode());
+                }
+            }
+        }
+
+        // MANAGER gets store, employee, work shift and attendance management
+        Role manager = roleRepository.findByCode("MANAGER").orElse(null);
+        if (manager != null) {
+            String[] managerPermissions = {
+                PermissionType.VIEW_PROFILE, PermissionType.UPDATE_PROFILE,
+                PermissionType.VIEW_USER, PermissionType.READ_USER_ROLE,
+                PermissionType.VIEW_DEPARTMENT, PermissionType.VIEW_STORE,
+                PermissionType.VIEW_EMPLOYEE, PermissionType.CREATE_EMPLOYEE, PermissionType.UPDATE_EMPLOYEE,
+                PermissionType.VIEW_ATTENDANCE, PermissionType.CREATE_ATTENDANCE, PermissionType.UPDATE_ATTENDANCE,
+                PermissionType.VIEW_WORK_SHIFT, PermissionType.CREATE_WORK_SHIFT, PermissionType.UPDATE_WORK_SHIFT, PermissionType.DELETE_WORK_SHIFT,
+                PermissionType.VIEW_LEAVE_REQUEST, PermissionType.CREATE_LEAVE_REQUEST, PermissionType.APPROVE_LEAVE_REQUEST,
+                PermissionType.VIEW_CONTRACT, PermissionType.VIEW_PAYROLL,
+                PermissionType.VIEW_DEGREE, PermissionType.VIEW_RELATIVE
+            };
+            for (String permissionCode : managerPermissions) {
+                Permission permission = permissionRepository.findByCode(permissionCode).orElse(null);
+                if (permission != null && !rolePermissionRepository.existsByRoleIdAndPermissionIdAndIsActiveTrue(manager.getId(), permission.getId())) {
+                    RolePermission rolePermission = RolePermission.builder()
+                            .role(manager)
+                            .permission(permission)
+                            .isActive(true)
+                            .build();
+                    rolePermissionRepository.save(rolePermission);
+                    log.debug("Assigned permission {} to MANAGER", permission.getCode());
                 }
             }
         }
