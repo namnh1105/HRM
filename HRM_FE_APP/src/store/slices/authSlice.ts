@@ -97,14 +97,16 @@ export const { setCredentials, setAccessTokenInStore, logout, restoreAuth } = au
 export default authSlice.reducer;
 
 import type { RootState } from '../index';
+import { hasRole } from '../../utils/roleUtils';
 
 export const selectRoles = (state: RootState) => state.auth.roles;
 export const selectPermissions = (state: RootState) => state.auth.permissions;
 export const selectHasRole = (role: string) => (state: RootState) =>
-  state.auth.roles.includes(role);
+  hasRole(state.auth.roles, role);
 export const selectHasPermission = (permission: string) => (state: RootState) =>
   state.auth.permissions.includes(permission);
 export const selectHasAnyRole = (roles: string[]) => (state: RootState) =>
-  roles.some((role) => state.auth.roles.includes(role));
+  hasRole(state.auth.roles, roles);
 export const selectHasAllPermissions = (permissions: string[]) => (state: RootState) =>
   permissions.every((perm) => state.auth.permissions.includes(perm));
+

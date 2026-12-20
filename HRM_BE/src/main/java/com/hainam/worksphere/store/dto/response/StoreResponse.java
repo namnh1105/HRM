@@ -26,6 +26,12 @@ public class StoreResponse {
 
     private String email;
 
+    private Double latitude;
+
+    private Double longitude;
+
+    private Double allowedRadiusMeters;
+
     private Boolean isActive;
 
     private Instant createdAt;

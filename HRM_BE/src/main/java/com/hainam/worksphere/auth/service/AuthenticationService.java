@@ -55,6 +55,7 @@ public class AuthenticationService {
     private final RoleRepository roleRepository;
     private final EmployeeRepository employeeRepository;
     private final AccessTokenRevocationService accessTokenRevocationService;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Transactional
     public AuthenticationResponse register(RegisterRequest request) {
@@ -158,12 +159,27 @@ public class AuthenticationService {
     }
 
     @Transactional
+    public void logout(String refreshToken) {
+        logout(refreshToken, null);
+    }
+
+    @Transactional
     public void logout(String refreshToken, String accessToken) {
-        if (accessToken != null) {
-            accessTokenRevocationService.revoke(accessToken);
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            refreshTokenService.findByToken(refreshToken)
+                    .ifPresent(refreshTokenService::revokeToken);
         }
-        refreshTokenService.findByToken(refreshToken)
-                .ifPresent(refreshTokenService::revokeToken);
+        if (accessToken != null && !accessToken.isBlank()) {
+            try {
+                java.util.Date expiration = jwtUtil.extractExpiration(accessToken);
+                long remainingMs = expiration.getTime() - System.currentTimeMillis();
+                if (remainingMs > 0) {
+                    tokenBlacklistService.blacklistToken(accessToken, remainingMs);
+                }
+            } catch (Exception e) {
+                log.debug("Access token already expired or invalid during logout: {}", e.getMessage());
+            }
+        }
     }
 
     @Transactional

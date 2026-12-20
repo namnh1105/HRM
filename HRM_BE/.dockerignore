@@ -1,0 +1,14 @@
+# Gradle & build artifacts
+.gradle/
+build/
+bin/
+.idea/
+.vscode/
+*.log
+
+# Integration test (Playwright/Node) artifacts
+src/test/integration/node_modules/
+src/test/integration/playwright-report/
+src/test/integration/test-results/
+src/test/integration/.auth/
+src/test/integration/.env

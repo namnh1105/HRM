@@ -44,8 +44,13 @@ export function buildAndroidCapabilities() {
     'appium:dontStopAppOnReset': true,
     'appium:autoGrantPermissions': false,
     'appium:ignoreHiddenApiPolicyError': true,
+    'appium:disableWindowAnimation': true,
+    'appium:uiautomator2ServerReadTimeout': 30000,
     'appium:settings[enforceXPath1]': true,
     'appium:settings[waitForIdleTimeout]': 0,
+    'appium:settings[shouldUseCompactResponses]': true,
+    'appium:settings[actionAcknowledgmentTimeout]': 500,
+    'appium:settings[scrollAcknowledgmentTimeout]': 200,
     'appium:newCommandTimeout': 180,
   };
 

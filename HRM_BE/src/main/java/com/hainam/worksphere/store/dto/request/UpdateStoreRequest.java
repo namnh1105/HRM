@@ -23,5 +23,11 @@ public class UpdateStoreRequest {
     @Size(max = 100)
     private String email;
 
+    private Double latitude;
+
+    private Double longitude;
+
+    private Double allowedRadiusMeters;
+
     private Boolean isActive;
 }

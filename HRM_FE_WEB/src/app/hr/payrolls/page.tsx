@@ -76,6 +76,17 @@ export default function PayrollsPage() {
             pushToast('Vui lòng chọn tháng/năm', 'error');
             return;
         }
+        if (
+            Number.isNaN(latePenaltyPerShift) ||
+            Number.isNaN(latePenaltyPerHour) ||
+            Number.isNaN(allowance) ||
+            latePenaltyPerShift < 0 ||
+            latePenaltyPerHour < 0 ||
+            allowance < 0
+        ) {
+            pushToast('Giá trị phạt muộn và phụ cấp phải lớn hơn hoặc bằng 0', 'error');
+            return;
+        }
         try {
             await autoGenerate({
                 month,
@@ -137,6 +148,9 @@ export default function PayrollsPage() {
                                     const [y, m] = value.split('-');
                                     setYear(Number(y));
                                     setMonth(Number(m));
+                                } else {
+                                    setYear(0);
+                                    setMonth(0);
                                 }
                             }}
                             style={{ width: 170 }}

@@ -1,0 +1,41 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC13 - Tích hợp Dịch vụ AI Nhận diện khuôn mặt (Face Recognition API Service),,,,,,,,,,,
+TC13.1,Gửi ảnh chấm công và đối soát vector khuôn mặt với AI Service (Python FastAPI),,,,,,,,,,
+TC13.1.1,,Đối soát vector khuôn mặt thành công khi nhân viên chấm công (matched = true),"1. Container AI (worksphere_face) đang hoạt động bình thường trên server.
+2. Nhân viên A đã đăng ký vector khuôn mặt từ trước (registered = true).","1. Nhân viên chụp ảnh chấm công và gửi POST /api/v1/attendances/check-in
+2. FaceApiClient chuyển tiếp ảnh sang Python Service qua POST http://worksphere_face:8000/face/verify","- File: face_an_nguyen.jpg
+- Target: employeeId nhân viên A","1. Python AI Service trích xuất đặc trưng vector khuôn mặt và so sánh với vector mẫu.
+2. AI Service trả về JSON {""data"": {""matched"": true}}.
+3. FaceApiClient.verifyFace trả về true.
+4. Backend Spring Boot tiếp tục luồng ghi nhận chấm công thành công vào DB.",PASS,,,PASS,
+TC13.1.2,,Đối soát khuôn mặt thất bại do người chấm công không khớp (matched = false),Nhân viên B nhờ người khác chụp ảnh hộ hoặc chụp ảnh người khác để chấm công.,"1. Gửi request check-in của nhân viên B nhưng file ảnh là khuôn mặt của người khác
+2. Quan sát kết quả đối soát AI","- File: face_stranger.jpg
+- Target: employeeId nhân viên B","1. AI Service trích xuất vector khuôn mặt và tính toán khoảng cách vector (Cosine Distance/Euclidean) vượt ngưỡng cho phép.
+2. AI Service trả về {""data"": {""matched"": false}}.
+3. Backend ném ValidationException: ""Khuôn mặt không khớp với nhân viên đã đăng ký"".
+4. Chặn không cho chấm công gian lận và trả về HTTP 400 Bad Request.",PASS,,,PASS,
+TC13.1.3,,Đăng ký vector khuôn mặt mới cho nhân viên bằng Video qua API,Nhân viên mới vào công ty chưa đăng ký dữ liệu khuôn mặt.,"1. Gửi request Multipart PUT http://136.85.82.55/api/v1/face/register
+2. Truyền file video quay khuôn mặt các góc (video)
+3. Kiểm tra phản hồi","- URL: /api/v1/face/register
+- File: face_record.mp4 (5MB)
+- Header: Bearer Token","1. FaceApiClient chuyển video sang AI Service qua PUT /face/register.
+2. AI Service tiếp nhận video, đưa vào hàng đợi xử lý trích xuất vector và trả về jobId.
+3. Backend trả về HTTP 200 OK message: ""Đăng ký khuôn mặt đang được xử lý"" kèm mã jobId.",PASS,,,PASS,
+TC13.1.4,,Tra cứu trạng thái đăng ký khuôn mặt của nhân viên hiện tại,Đăng nhập tài khoản nhân viên trên hệ thống.,"1. Gửi request GET http://136.85.82.55/api/v1/face/status
+2. Kiểm tra thông tin trả về","- URL: /api/v1/face/status
+- Header: Bearer Token","1. FaceApiClient gọi GET /face/status/{employeeId} sang AI Service.
+2. API trả về HTTP 200 OK kèm JSON: {""registered"": true, ""employeeId"": ""...""}.
+3. Ứng dụng di động hiển thị trạng thái ""Đã đăng ký khuôn mặt"" (cho phép chấm công).",PASS,,,PASS,
+TC13.2,Xử lý ngoại lệ khi AI Service bị ngắt kết nối hoặc ảnh không trích xuất được khuôn mặt,,,,,,,,,,
+TC13.2.1,,Xử lý ngoại lệ khi container AI Service bị ngắt kết nối hoặc ngừng hoạt động,Container Docker worksphere_face bị dừng (docker stop) hoặc gặp sự cố crash.,"1. Nhân viên bấm chụp ảnh check-in
+2. Backend gọi restTemplate.postForEntity tới AI Service nhưng bị lỗi kết nối",- Trạng thái: AI Container Offline,"1. RestTemplate ném ngoại lệ RestClientException (Connection refused).
+2. FaceApiClient bắt lỗi, ghi log log.error(""Failed to call face verification API..."").
+3. Ném RuntimeException: ""Không thể kết nối đến dịch vụ nhận diện khuôn mặt"".
+4. API trả về thông báo lỗi thân thiện cho client, không làm treo server.",PASS,,,PASS,
+TC13.2.2,,Xử lý khi ảnh chấm công quá mờ hoặc không phát hiện được khuôn mặt người,"Nhân viên chụp ảnh bị che khuất mặt, quá tối hoặc chụp vào khung cảnh không có người.",1. Gửi request chấm công với ảnh bức tường hoặc ảnh bị nhòe hoàn toàn,- File: dark_blur_photo.jpg,"1. AI Service chạy thuật toán phát hiện khuôn mặt (MTCNN/RetinaFace) nhưng không tìm thấy khuôn mặt nào.
+2. AI Service trả về mã lỗi hoặc {""data"": {""matched"": false}}.
+3. Hệ thống từ chối chấm công và thông báo: ""Không nhận diện được khuôn mặt hợp lệ, vui lòng chụp lại rõ nét"".",PASS,,,PASS,
+TC13.2.3,,Xử lý khi file ảnh gửi lên bị hỏng dữ liệu nhị phân (Corrupted File),File ảnh bị lỗi cấu trúc byte hoặc bị cắt cụt giữa chừng khi truyền tải mạng.,1. Gửi request check-in với file ảnh bị lỗi hỏng header,- File: corrupted_image.jpg,"1. FaceApiClient phát sinh IOException khi gọi photo.getBytes().
+2. Bắt lỗi và ném RuntimeException: ""Không thể đọc file ảnh khuôn mặt"".
+3. API trả về mã lỗi HTTP 400 Bad Request yêu cầu gửi lại file ảnh hợp lệ.",PASS,,,PASS,

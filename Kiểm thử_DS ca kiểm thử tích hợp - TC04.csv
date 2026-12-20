@@ -1,0 +1,71 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC04 - Tích hợp Hợp đồng Lao động (Contract API),,,,,,,,,,,
+TC04.1,Tạo mới hợp đồng lao động liên kết nhân sự,,,,,,,,,,
+TC04.1.1,,Tạo mới hợp đồng lao động thành công với thông tin hợp lệ,"1. Đã đăng nhập tài khoản HR trên hệ thống server.
+2. Nhân viên có employeeId hợp lệ đang tồn tại trong DB.","1. Truy cập http://136.85.82.55/hr/contracts
+2. Bấm nút ""+ Thêm hợp đồng""
+3. Nhập ID Nhân viên, chọn Loại hợp đồng, Từ ngày, Lương cơ bản
+4. Bấm ""Lưu""","- URL: http://136.85.82.55/hr/contracts
+- ID Nhân viên: UUID hợp lệ
+- Loại hợp đồng: PROBATION (Thử việc)
+- Từ ngày: 2026-11-15
+- Lương cơ bản: 8000000","1. Web gửi request Multipart POST http://136.85.82.55/api/v1/contracts.
+2. Server xử lý lưu dữ liệu và trả về HTTP 201 Created kèm ContractResponse.
+3. Web hiển thị Toast xanh ""Thêm mới thành công"".
+4. Bản ghi mới xuất hiện trên bảng danh sách hợp đồng với trạng thái ACTIVE (Hiệu lực).",PASS,,,PASS,
+TC04.1.2,,Tạo mới thất bại do bỏ trống ID Nhân viên,"Đang ở modal ""Thêm hợp đồng"" trên Web.","1. Để trống ô ""ID Nhân viên (UUID)""
+2. Điền lương cơ bản 10000000
+3. Bấm ""Lưu""","- ID Nhân viên: [Để trống]
+- Lương cơ bản: 10000000","1. Client Validation chặn submit.
+2. Web hiển thị thông báo Toast đỏ: ""Vui lòng điền đủ thông tin"".
+3. Không gửi request nào sang Backend server.",PASS,,,PASS,
+TC04.1.3,,Tạo mới thất bại do bỏ trống Lương cơ bản,Đang ở modal thêm mới hợp đồng.,"1. Nhập ID Nhân viên hợp lệ
+2. Bỏ trống ô ""Lương cơ bản""
+3. Bấm ""Lưu""","- ID Nhân viên: UUID
+- Lương cơ bản: [Để trống]","1. Form Validation kích hoạt.
+2. Web hiển thị Toast đỏ: ""Vui lòng nhập lương cơ bản"".
+3. Chặn submit form.",PASS,,,PASS,
+TC04.1.4,,Tạo mới thất bại do ID Nhân viên không tồn tại trong CSDL,Người dùng nhập một UUID ngẫu nhiên không có trong bảng employees.,"1. Nhập ID Nhân viên là UUID giả lập
+2. Điền đầy đủ ngày bắt đầu và lương
+3. Bấm ""Lưu""","- ID Nhân viên: 00000000-0000-0000-0000-000000000000
+- Lương: 9000000","1. Server kiểm tra DB không tìm thấy Employee.
+2. API trả về mã lỗi HTTP 400 Bad Request hoặc 404 Not Found.
+3. Web bắt lỗi và hiển thị Toast đỏ: ""Thao tác thất bại"".
+4. Không tạo bản ghi hợp đồng rác trong DB.",PASS,,,PASS,
+TC04.2,Tải lên và liên kết file scan hợp đồng (PDF),,,,,,,,,,
+TC04.2.1,,Tạo mới hợp đồng có đính kèm file scan PDF thành công,File tài liệu hợp đồng có định dạng PDF và dung lượng hợp lệ (< 50MB).,"1. Điền đầy đủ thông tin hợp đồng
+2. Tại mục ""File đính kèm"", chọn tải lên file hop_dong_lao_dong.pdf
+3. Bấm ""Lưu""","- File: hop_dong_lao_dong.pdf (2MB)
+- Request: multipart/form-data","1. Web đóng gói dữ liệu và file vào FormData gửi POST /api/v1/contracts.
+2. Server lưu trữ file, sinh URL và gán vào trường attachment_url của bản ghi trong DB.
+3. API trả về HTTP 201 Created.
+4. Trên bảng hợp đồng hiển thị link/icon xem file đính kèm.",FAIL,,,FAIL,
+TC04.2.2,,Tải lên file scan vượt quá dung lượng tối đa cho phép (>50MB),File đính kèm có kích thước lớn hơn 50MB (vượt cấu hình Nginx).,"1. Đính kèm file có kích thước 60MB
+2. Bấm ""Lưu""",- File: large_contract.pdf (60MB),"1. Nginx chặn request và trả về mã lỗi HTTP 413 Request Entity Too Large (client_max_body_size 50M).
+2. Web bắt lỗi và hiển thị thông báo ""Thao tác thất bại"" (File vượt quá giới hạn).",FAIL,,,FAIL,
+TC04.3,Gia hạn / Cập nhật trạng thái hợp đồng lao động,,,,,,,,,,
+TC04.3.1,,Cập nhật thông tin hợp đồng thành công (Gia hạn / Đổi lương),Hợp đồng đang tồn tại trong hệ thống.,"1. Bấm vào icon ""Sửa"" tại dòng hợp đồng
+2. Thay đổi ngày kết thúc (endDate) và tăng lương cơ bản
+3. Bấm ""Lưu""","- Đến ngày: 2027-11-15
+- Lương cơ bản: 12000000","1. Web gửi PUT http://136.85.82.55/api/v1/contracts/{id} dạng Multipart.
+2. Server cập nhật CSDL và trả về HTTP 200 OK.
+3. Web hiển thị thông báo ""Cập nhật thành công"".
+4. Thông tin lương mới và ngày kết thúc mới được cập nhật trên bảng danh sách.",PASS,,,PASS,
+TC04.3.2,,Chấm dứt hiệu lực hợp đồng (Chuyển trạng thái TERMINATED),Hợp đồng nhân viên nghỉ việc hoặc chấm dứt trước thời hạn.,"1. Mở modal sửa hợp đồng
+2. Đổi trạng thái sang TERMINATED (Đã chấm dứt)
+3. Bấm ""Lưu""",- Trạng thái: TERMINATED,"1. Server cập nhật trạng thái hợp đồng trong DB.
+2. API trả về HTTP 200 OK.
+3. Cột trạng thái trên Web chuyển sang StatusBadge màu vàng/cam: ""Đã chấm dứt"".",PASS,,,PASS,
+TC04.4,Lọc và tra cứu hợp đồng theo trạng thái hiệu lực,,,,,,,,,,
+TC04.4.1,,Tải danh sách hợp đồng phân trang trên Web,"Đã đăng nhập tài khoản HR, DB có sẵn danh sách hợp đồng.","1. Truy cập http://136.85.82.55/hr/contracts
+2. Quan sát Network tab và bảng hiển thị",- Request: GET /api/v1/contracts?page=0&size=10,"1. Server trả về HTTP 200 OK kèm mảng data và metadata phân trang pagination.
+2. Bảng hiển thị danh sách 10 hợp đồng đầu tiên gồm: Mã HĐ, Tên nhân viên, Loại HĐ, Thời hạn, Lương, Trạng thái.",PASS,,,PASS,
+TC04.4.2,,Tìm kiếm hợp đồng theo Mã HĐ hoặc Tên nhân viên,Đang ở màn hình danh sách hợp đồng.,"1. Gõ mã hợp đồng (ví dụ: CTR-) hoặc tên nhân viên vào ô Tìm kiếm (SearchBox)
+2. Quan sát bảng kết quả",- Search keyword: CTR- hoặc tên nhân viên,"1. Bộ lọc trên Web lập tức lọc danh sách hợp đồng khớp với từ khóa.
+2. Chỉ các dòng có mã hợp đồng hoặc tên nhân viên chứa từ khóa mới được hiển thị.",PASS,,,PASS,
+TC04.4.3,,Lọc hợp đồng theo trạng thái hiệu lực (Filter Pills),Có các hợp đồng đang hiệu lực và đã hết hạn trong DB.,"1. Bấm nút lọc ""Hiệu lực"" (active) hoặc ""Hết hạn"" (inactive) trên thanh công cụ",- Filter: active / inactive,"1. Web lọc danh sách hiển thị theo điều kiện trạng thái.
+2. Khi chọn ""Hiệu lực"", bảng chỉ hiển thị các hợp đồng có trạng thái chứa ACTIVE.",PASS,,,PASS,
+TC04.4.4,,Xóa mềm hợp đồng lao động (Soft Delete),Hợp đồng mục tiêu đang có trong CSDL.,1. Gửi request DELETE http://136.85.82.55/api/v1/contracts/{id} kèm token HR,- Header: Authorization: Bearer <token_hr>,"1. Server cập nhật cờ xóa mềm (deleted = true) vào CSDL.
+2. API trả về HTTP 200 OK message ""Contract deleted successfully"".
+3. Hợp đồng không còn xuất hiện trong danh sách truy vấn hợp đồng hoạt động.",PASS,,,PASS,

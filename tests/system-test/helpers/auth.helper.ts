@@ -10,8 +10,8 @@ export const TEST_ACCOUNTS = {
     password: process.env.HR_PASSWORD || '123456',
   },
   employee: {
-    email: process.env.EMP_EMAIL || 'tester2@worksphere.com',
-    password: process.env.EMP_PASSWORD || '123456789',
+    email: process.env.EMP_EMAIL || 'user10@gmail.com',
+    password: process.env.EMP_PASSWORD || '0123456',
   },
 };
 

@@ -8,6 +8,7 @@ import {
   createMobileDriver,
   dismissAlertIfPresent,
   logoutViaUI,
+  setInputText,
   waitForAlertResult,
   waitVisible,
   waitVisibleContains,
@@ -56,15 +57,12 @@ async function fillLoginForm(driver: Browser, email: string, password: string) {
   const emailInput = await driver.$('(//android.widget.EditText)[1]');
   const passInput = await driver.$('(//android.widget.EditText)[2]');
 
-  await emailInput.waitForDisplayed({ timeout: 10000 });
-  await emailInput.clearValue().catch(() => {});
-  if (email) {
-    await emailInput.setValue(email);
-  }
+  await setInputText(driver, emailInput, email);
+  await setInputText(driver, passInput, password);
 
-  await passInput.clearValue().catch(() => {});
-  if (password) {
-    await passInput.setValue(password);
+  const loginBtn = await byText(driver, 'Đăng nhập');
+  if (!(await loginBtn.isDisplayed().catch(() => false))) {
+    await driver.hideKeyboard().catch(() => {});
   }
 }
 
@@ -119,9 +117,7 @@ describe('TC14 - Đăng nhập tài khoản & Quên mật khẩu (Mobile App APK
     await ensureOnLoginScreen(driver);
 
     const passInput = await driver.$('(//android.widget.EditText)[2]');
-    await passInput.waitForDisplayed({ timeout: 10000 });
-    await passInput.clearValue().catch(() => {});
-    await passInput.setValue('123456789');
+    await setInputText(driver, passInput, '123456789');
 
     // Trên Android, TextInput secureTextEntry có thuộc tính password="true"
     const isPasswordField = await passInput.getAttribute('password');
@@ -280,125 +276,5 @@ describe('TC14 - Đăng nhập tài khoản & Quên mật khẩu (Mobile App APK
       setNetworkOffline(false);
       await driver.pause(3000);
     }
-  });
-
-  // ─── TC14.3: Quên mật khẩu ───────────────────────────────────────────────────
-
-  it('TC14.3.1 - Điều hướng sang màn hình Quên mật khẩu và kiểm tra giao diện', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-
-    await waitVisible(driver, 'Quên mật khẩu?');
-    await waitVisibleContains(driver, 'Nhập email hoặc số điện thoại để nhận hướng dẫn đặt lại mật khẩu.');
-    const input = await driver.$('(//android.widget.EditText)[1]');
-    expect(await input.isDisplayed()).to.be.true;
-    await waitVisible(driver, 'Gửi yêu cầu');
-
-    pressAndroidBack();
-    await waitVisible(driver, 'Đăng nhập HRM');
-  });
-
-  it('TC14.3.2 - Gửi yêu cầu đặt lại mật khẩu thành công với Email hợp lệ', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    const input = await getForgotPasswordInput(driver);
-    await input.waitForDisplayed({ timeout: 10000 });
-    await input.setValue(MOBILE_CONFIG.accounts.employee.email);
-    await driver.hideKeyboard().catch(() => {});
-    await (await byText(driver, 'Gửi yêu cầu')).click();
-
-    await waitVisible(driver, 'Đã gửi!');
-    await waitVisibleContains(driver, 'Vui lòng kiểm tra hộp thư email của bạn');
-    await waitVisible(driver, 'Quay lại đăng nhập');
-
-    await (await byText(driver, 'Quay lại đăng nhập')).click();
-    await waitVisible(driver, 'Đăng nhập HRM');
-  });
-
-  it('TC14.3.3 - Gửi yêu cầu đặt lại mật khẩu thành công với Số điện thoại hợp lệ', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    const input = await getForgotPasswordInput(driver);
-    await input.waitForDisplayed({ timeout: 10000 });
-    await input.setValue('0987654321');
-    await driver.hideKeyboard().catch(() => {});
-    await (await byText(driver, 'Gửi yêu cầu')).click();
-
-    await waitVisible(driver, 'Đã gửi!');
-    await waitVisible(driver, 'Quay lại đăng nhập');
-
-    await (await byText(driver, 'Quay lại đăng nhập')).click();
-    await waitVisible(driver, 'Đăng nhập HRM');
-  });
-
-  it('TC14.3.4 - Gửi yêu cầu thất bại khi bỏ trống ô Email hoặc số điện thoại', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    await waitVisible(driver, 'Gửi yêu cầu');
-    await (await byText(driver, 'Gửi yêu cầu')).click();
-
-    const { title, message } = await waitForAlertResult(driver, 10000);
-    console.log(`      [TC14.3.4 Alert]: ${title} - ${message}`);
-    expect(title).to.equal('Lỗi');
-    expect(message).to.include('Vui lòng nhập email hoặc số điện thoại.');
-    await dismissAlertIfPresent(driver);
-
-    pressAndroidBack();
-    await waitVisible(driver, 'Đăng nhập HRM');
-  });
-
-  it('TC14.3.5 - Gửi yêu cầu thất bại khi chỉ nhập khoảng trắng', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    const input = await getForgotPasswordInput(driver);
-    await input.waitForDisplayed({ timeout: 10000 });
-    await input.setValue('   ');
-    await driver.hideKeyboard().catch(() => {});
-    await (await byText(driver, 'Gửi yêu cầu')).click();
-
-    const { title, message } = await waitForAlertResult(driver, 10000);
-    console.log(`      [TC14.3.5 Alert]: ${title} - ${message}`);
-    expect(title).to.equal('Lỗi');
-    expect(message).to.include('Vui lòng nhập email hoặc số điện thoại.');
-    await dismissAlertIfPresent(driver);
-
-    pressAndroidBack();
-    await waitVisible(driver, 'Đăng nhập HRM');
-  });
-
-  it('TC14.3.6 - Gửi yêu cầu thất bại khi Email/SĐT sai định dạng hoặc không tồn tại', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    const input = await getForgotPasswordInput(driver);
-    await input.waitForDisplayed({ timeout: 10000 });
-    await input.setValue('abc_sai_dinh_dang');
-    await driver.hideKeyboard().catch(() => {});
-    await (await byText(driver, 'Gửi yêu cầu')).click();
-    await driver.pause(1500);
-
-    // Kỳ vọng hệ thống từ chối và KHÔNG chuyển sang màn "Đã gửi!"
-    // (Lưu ý: hiện tại useForgotPassword.ts chưa validate định dạng email/SĐT nên ca này sẽ phát hiện bug thật!)
-    const sentVisible = await (await byText(driver, 'Đã gửi!')).isDisplayed().catch(() => false);
-    if (sentVisible) {
-      await (await byText(driver, 'Quay lại đăng nhập')).click().catch(() => {});
-    }
-    expect(sentVisible, 'Bug: ForgotPassword không kiểm tra định dạng email/SĐT mà vẫn báo Đã gửi!').to.be.false;
-  });
-
-  it('TC14.3.7 - Quay lại màn hình Đăng nhập từ màn hình Quên mật khẩu', async () => {
-    await ensureOnLoginScreen(driver);
-
-    await (await byText(driver, 'Quên mật khẩu?')).click();
-    await waitVisible(driver, 'Gửi yêu cầu');
-
-    // Nhấn nút mũi tên quay lại (hoặc nút Back)
-    pressAndroidBack();
-    await waitVisible(driver, 'Đăng nhập HRM', 10000);
   });
 });

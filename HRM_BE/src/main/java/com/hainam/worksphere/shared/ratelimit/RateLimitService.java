@@ -178,10 +178,8 @@ public class RateLimitService {
             return;
         }
 
-        // Note: We'll keep this simple for now since RedisRateLimitOperations doesn't have keys() operation
-        // This method is typically used for admin operations, so it's acceptable to have limited functionality
-        // when Redis is partially available
-        log.warn("Clear all rate limits partially implemented - local caches cleared. Redis keys require manual cleanup.");
+        redisOperations.deleteByPattern("rate_limit*");
+        log.info("All rate limit keys cleared from local cache and Redis.");
     }
 
     public long getRemainingBanTime(String key) {

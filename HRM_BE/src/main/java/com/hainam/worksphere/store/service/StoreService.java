@@ -89,6 +89,15 @@ public class StoreService {
         if (request.getEmail() != null) {
             store.setEmail(request.getEmail());
         }
+        if (request.getLatitude() != null) {
+            store.setLatitude(request.getLatitude());
+        }
+        if (request.getLongitude() != null) {
+            store.setLongitude(request.getLongitude());
+        }
+        if (request.getAllowedRadiusMeters() != null) {
+            store.setAllowedRadiusMeters(request.getAllowedRadiusMeters());
+        }
         if (request.getIsActive() != null) {
             store.setIsActive(request.getIsActive());
         }

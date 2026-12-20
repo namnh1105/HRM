@@ -1,5 +1,6 @@
 package com.hainam.worksphere.auth.security;
 
+import com.hainam.worksphere.auth.service.TokenBlacklistService;
 import com.hainam.worksphere.auth.util.JwtUtil;
 import com.hainam.worksphere.auth.service.AccessTokenRevocationService;
 import jakarta.servlet.FilterChain;
@@ -27,6 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final AccessTokenRevocationService accessTokenRevocationService;
     private final UserDetailsService userDetailsService;
+    private final TokenBlacklistService tokenBlacklistService;
 
     @Override
     protected void doFilterInternal(
@@ -45,6 +47,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         jwt = authHeader.substring(7);
 
+        if (tokenBlacklistService.isBlacklisted(jwt)) {
+            log.debug("Rejected blacklisted JWT token");
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             userEmail = jwtUtil.extractUsername(jwt);
 
@@ -53,6 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 if (jwtUtil.isTokenValid(jwt, userDetails)
                         && !accessTokenRevocationService.isRevoked(jwt)) {
+                if (userDetails.isEnabled() && jwtUtil.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,

@@ -26,12 +26,12 @@ test.describe('TC03 - Trang Tài khoản', () => {
     await page.goto('/admin/accounts');
 
     // Tài khoản u3 chưa có role hiển thị "Chưa có" (TC03.9.3)
-    const u3Row = page.locator('tbody tr', { hasText: 'locked@worksphere.com' });
+    const u3Row = page.locator('tbody tr', { hasText: 'dqtlmao@gmail.com' });
     await expect(u3Row).toContainText('Chưa có');
 
     // Mở modal gán quyền
     await page.click('#manage-role-u3');
-    await expect(page.getByText('Gán quyền — locked@worksphere.com')).toBeVisible();
+    await expect(page.getByText('Gán quyền — dqtlmao@gmail.com')).toBeVisible();
 
     // Gán ROLE_HR (TC03.9.1)
     await page.click('#toggle-role-r-hr');
@@ -39,7 +39,7 @@ test.describe('TC03 - Trang Tài khoản', () => {
 
     // Đóng modal (TC03.9.5)
     await page.getByRole('button', { name: 'Đóng' }).click();
-    await expect(page.getByText('Gán quyền — locked@worksphere.com')).toHaveCount(0);
+    await expect(page.getByText('Gán quyền — dqtlmao@gmail.com')).toHaveCount(0);
   });
 
   // ─── TC03.10 & TC03.11: Khóa & Mở khóa ──────────────────────────────────────

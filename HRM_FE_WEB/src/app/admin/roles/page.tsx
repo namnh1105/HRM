@@ -64,7 +64,9 @@ function RoleFormModal({
         const codeInput = formEl.querySelector('#role-code-input') as HTMLInputElement | null;
         const nameInput = formEl.querySelector('#role-name-input') as HTMLInputElement | null;
         if (!form.code.trim()) {
-            const msg = 'Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng';
+            const msg = initial
+                ? 'Vui lòng nhập lại mã code, không chấp nhận mã code chỉ chứa khoảng trắng'
+                : 'Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng';
             codeInput?.setCustomValidity(msg);
             codeInput?.reportValidity();
             pushToast(msg, 'error');
@@ -75,9 +77,12 @@ function RoleFormModal({
             return;
         }
         if (!form.displayName.trim()) {
-            nameInput?.setCustomValidity('Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng');
+            const msg = initial
+                ? 'Vui lòng nhập lại tên hiển thị, không chấp nhận mã code chỉ chứa khoảng trắng'
+                : 'Vui lòng nhập mã code hợp lệ, mã code không được chỉ chứa khoảng trắng';
+            nameInput?.setCustomValidity(msg);
             nameInput?.reportValidity();
-            pushToast('Vui lòng nhập tên hiển thị hợp lệ, không được chỉ chứa khoảng trắng', 'error');
+            pushToast(initial ? msg : 'Vui lòng nhập tên hiển thị hợp lệ, không được chỉ chứa khoảng trắng', 'error');
             return;
         }
         const payload = {

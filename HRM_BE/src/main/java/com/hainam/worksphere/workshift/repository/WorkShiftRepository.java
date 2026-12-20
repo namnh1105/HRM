@@ -15,7 +15,7 @@ import java.util.UUID;
 @Repository
 public interface WorkShiftRepository extends JpaRepository<WorkShift, UUID> {
 
-    @Query("SELECT ws FROM WorkShift ws WHERE ws.isDeleted = false")
+    @Query("SELECT ws FROM WorkShift ws WHERE ws.isDeleted = false ORDER BY ws.createdAt DESC")
     Page<WorkShift> findAllActive(Pageable pageable);
 
     @Query("SELECT ws FROM WorkShift ws WHERE ws.id = :id AND ws.isDeleted = false")
@@ -27,7 +27,7 @@ public interface WorkShiftRepository extends JpaRepository<WorkShift, UUID> {
     @Query("SELECT CASE WHEN COUNT(ws) > 0 THEN true ELSE false END FROM WorkShift ws WHERE ws.code = :code AND ws.isDeleted = false")
     boolean existsActiveByCode(@Param("code") String code);
 
-    @Query("SELECT ws FROM WorkShift ws WHERE ws.isActive = true AND ws.isDeleted = false")
+    @Query("SELECT ws FROM WorkShift ws WHERE ws.isActive = true AND ws.isDeleted = false ORDER BY ws.createdAt DESC")
     Page<WorkShift> findAllActiveAndEnabled(Pageable pageable);
 
     @Query("SELECT ws FROM WorkShift ws WHERE ws.store.id = :storeId AND ws.isDeleted = false")

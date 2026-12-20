@@ -43,6 +43,8 @@ public class EmployeeResponse {
 
     private String avatarUrl;
 
+    private String photoUrl;
+
     private UUID departmentId;
 
     private String departmentName;

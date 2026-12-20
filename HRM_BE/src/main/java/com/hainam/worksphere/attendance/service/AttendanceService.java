@@ -52,6 +52,8 @@ public class AttendanceService {
     /** Buffer cho phép checkin sớm / checkout trễ so với ca (phút) */
     private static final int CHECKIN_EARLY_BUFFER = 240; // 4 hours
     private static final int CHECKOUT_LATE_BUFFER = 240; // 4 hours
+    /** Bán kính GPS mặc định cho phép chấm công so với chi nhánh (mét) */
+    private static final double DEFAULT_ALLOWED_RADIUS_METERS = 50.0;
 
     // ── Check-in ────────────────────────────────────────────────────
 
@@ -66,6 +68,11 @@ public class AttendanceService {
         if (!faceMatched) {
             throw new ValidationException("Khuôn mặt không khớp với nhân viên đã đăng ký");
         }
+
+        // 1b. Fetch employee & validate GPS radius <= 50m (if store has coordinates)
+        Employee emp = employeeRepository.findActiveById(employeeId)
+                .orElse(Employee.builder().id(employeeId).build());
+        validateGpsLocation(emp, request.getLatitude(), request.getLongitude());
 
         LocalDate today = LocalDate.now();
         LocalTime now = LocalTime.now();
@@ -98,10 +105,6 @@ public class AttendanceService {
             attendance.setLateMinutes(lateMinutes);
             attendance.setStatus(status);
         } else {
-            // Fetch employee to get store
-            Employee emp = employeeRepository.findActiveById(employeeId)
-                    .orElse(Employee.builder().id(employeeId).build());
-
             attendance = Attendance.builder()
                     .employee(emp)
                     .workDate(today)
@@ -135,6 +138,10 @@ public class AttendanceService {
         if (!faceMatched) {
             throw new ValidationException("Khuôn mặt không khớp với nhân viên đã đăng ký");
         }
+
+        // 1b. Validate GPS radius <= 50m (if store has coordinates)
+        employeeRepository.findActiveById(employeeId)
+                .ifPresent(emp -> validateGpsLocation(emp, request.getLatitude(), request.getLongitude()));
 
         LocalDate today = LocalDate.now();
         LocalTime now = LocalTime.now();
@@ -224,10 +231,19 @@ public class AttendanceService {
                 .map(attendanceMapper::toAttendanceResponse);
     }
 
-    @Cacheable(value = CacheConfig.ATTENDANCE_CACHE, key = "'today:' + #employeeId")
+    @Transactional(readOnly = true)
     public Optional<AttendanceResponse> getTodayAttendance(UUID employeeId) {
-        return attendanceRepository.findActiveByEmployeeIdAndWorkDate(employeeId, LocalDate.now())
-                .map(attendanceMapper::toAttendanceResponse);
+        List<Attendance> todayAttendances = attendanceRepository
+                .findAllActiveByEmployeeIdAndWorkDateOrderByCreatedAtDesc(employeeId, LocalDate.now());
+        if (todayAttendances.isEmpty()) {
+            return Optional.empty();
+        }
+        // Ưu tiên bản ghi đang mở (đã check-in, chưa check-out), nếu không có thì lấy bản ghi mới nhất trong ngày
+        Attendance target = todayAttendances.stream()
+                .filter(a -> a.getCheckInTime() != null && a.getCheckOutTime() == null)
+                .findFirst()
+                .orElse(todayAttendances.get(0));
+        return Optional.of(attendanceMapper.toAttendanceResponse(target));
     }
 
     public Page<AttendanceResponse> getAttendancesByStore(UUID storeId, Pageable pageable) {
@@ -244,6 +260,42 @@ public class AttendanceService {
     public Page<AttendanceResponse> getAttendancesByStoreAndDate(UUID storeId, LocalDate workDate, Pageable pageable) {
         return attendanceRepository.findActiveByStoreIdAndWorkDate(storeId, workDate, pageable)
                 .map(attendanceMapper::toAttendanceResponse);
+    }
+
+    // ── GPS Distance Validation (Haversine) ─────────────────────────
+
+    private void validateGpsLocation(Employee employee, Double latitude, Double longitude) {
+        if (employee == null || employee.getStore() == null) {
+            return;
+        }
+        Double storeLat = employee.getStore().getLatitude();
+        Double storeLng = employee.getStore().getLongitude();
+        if (storeLat == null || storeLng == null) {
+            return;
+        }
+        if (latitude == null || longitude == null) {
+            throw new ValidationException("Không xác định được vị trí GPS để chấm công");
+        }
+        double maxRadius = employee.getStore().getAllowedRadiusMeters() != null
+                ? employee.getStore().getAllowedRadiusMeters()
+                : DEFAULT_ALLOWED_RADIUS_METERS;
+        double distance = calculateDistanceMeters(latitude, longitude, storeLat, storeLng);
+        if (distance > maxRadius) {
+            throw new ValidationException(
+                    String.format("Vị trí nằm ngoài phạm vi cho phép (%.1fm > %.0fm)", distance, maxRadius)
+            );
+        }
+    }
+
+    private double calculateDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+        final double EARTH_RADIUS_METERS = 6371000.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return EARTH_RADIUS_METERS * c;
     }
 
     // ── Shift matching ──────────────────────────────────────────────

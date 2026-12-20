@@ -76,6 +76,25 @@ public class RedisRateLimitOperations {
     }
 
     /**
+     * Delete all keys matching a pattern in Redis
+     */
+    public void deleteByPattern(String pattern) {
+        if (!redisAvailable) {
+            return;
+        }
+
+        try {
+            java.util.Set<String> keys = redisTemplate.keys(pattern);
+            if (keys != null && !keys.isEmpty()) {
+                redisTemplate.delete(keys);
+            }
+            markRedisAvailable();
+        } catch (Exception e) {
+            handleRedisFailure("deleteByPattern", pattern, e);
+        }
+    }
+
+    /**
      * Set a value in Redis with TTL and fallback behavior
      */
     public void set(String key, Object value, Duration timeout) {

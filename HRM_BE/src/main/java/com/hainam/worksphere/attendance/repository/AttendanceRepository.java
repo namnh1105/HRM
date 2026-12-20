@@ -28,6 +28,12 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
     @Query("SELECT a FROM Attendance a WHERE a.employee.id = :employeeId AND a.workDate = :workDate AND a.isDeleted = false")
     Optional<Attendance> findActiveByEmployeeIdAndWorkDate(@Param("employeeId") UUID employeeId, @Param("workDate") LocalDate workDate);
 
+    @Query("SELECT a FROM Attendance a WHERE a.employee.id = :employeeId AND a.workDate = :workDate AND a.isDeleted = false ORDER BY a.createdAt DESC")
+    List<Attendance> findAllActiveByEmployeeIdAndWorkDateOrderByCreatedAtDesc(
+            @Param("employeeId") UUID employeeId,
+            @Param("workDate") LocalDate workDate
+    );
+
     @Query("SELECT a FROM Attendance a WHERE a.employee.id = :employeeId AND a.workDate BETWEEN :startDate AND :endDate AND a.isDeleted = false")
     Page<Attendance> findActiveByEmployeeIdAndWorkDateBetween(@Param("employeeId") UUID employeeId, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, Pageable pageable);
 

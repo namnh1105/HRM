@@ -1,0 +1,67 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC03 - Tích hợp Quản lý Nhân sự (Employee API),,,,,,,,,,,
+TC03.1,Thêm mới hồ sơ nhân sự,,,,,,,,,,
+TC03.1.1,,Thêm mới nhân viên thành công với thông tin hợp lệ,"1. Đã đăng nhập tài khoản HR trên hệ thống server.
+2. Email dự kiến tạo chưa từng tồn tại trong CSDL.","1. Mở trang http://136.85.82.55/hr/employees
+2. Bấm nút ""+ Thêm nhân viên""
+3. Điền đầy đủ: Họ tên, Email, Điện thoại, Trạng thái
+4. Bấm ""Lưu""","- URL: http://136.85.82.55/hr/employees
+- Họ và tên: Nguyễn Văn An
+- Email: an.nguyen@hrm.com
+- Điện thoại: 0987654321
+- Trạng thái: ACTIVE","1. Web gửi request POST http://136.85.82.55/api/v1/hr/employees.
+2. Server trả về HTTP 201 Created kèm thông tin nhân viên vừa tạo.
+3. Web hiển thị Toast xanh ""Thêm mới thành công"".
+4. Modal tự đóng và bảng danh sách nhân viên tự động refresh hiển thị nhân viên mới.",FAIL,,,FAIL,
+TC03.1.2,,Thêm mới thất bại do bỏ trống trường bắt buộc,"Đang mở modal ""Thêm nhân viên"" trên Web.","1. Bỏ trống ô ""Họ và tên"" hoặc ô ""Email""
+2. Nhập số điện thoại bất kỳ
+3. Bấm nút ""Lưu""","- Họ và tên: [Để trống]
+- Email: [Để trống]","1. Client Validation kích hoạt chặn submit.
+2. Web hiển thị Toast đỏ cảnh báo: ""Vui lòng điền đủ thông tin"".
+3. Không gửi request nào sang Backend server.",PASS,,,PASS,
+TC03.1.3,,Thêm mới thất bại do trùng lặp Email đã tồn tại,Email an.nguyen@hrm.com đã được gán cho một nhân viên khác trong DB.,"1. Nhập Họ tên mới nhưng nhập Email đã tồn tại trong DB
+2. Bấm nút ""Lưu""","- Họ và tên: Trần Văn Bình
+- Email: an.nguyen@hrm.com","1. Server kiểm tra DB phát hiện vi phạm Unique Email.
+2. API trả về HTTP 400 Bad Request hoặc 409 Conflict.
+3. Web bắt lỗi và hiển thị Toast đỏ: ""Thao tác thất bại"" (Email đã tồn tại).
+4. Không tạo bản ghi mới trong CSDL.",FAIL,,,FAIL,
+TC03.1.4,,Thêm mới thất bại do Email sai định dạng,Đang ở modal thêm mới nhân viên.,"1. Nhập họ tên hợp lệ
+2. Nhập email sai định dạng (ví dụ: nguyenvanan@ hoặc abc)
+3. Bấm ""Lưu""",- Email: nguyenvanan.com,"1. HTML5 Input type email kích hoạt chặn submit.
+2. Trình duyệt hiển thị cảnh báo yêu cầu nhập đúng định dạng email hợp lệ.",FAIL,,,FAIL,
+TC03.2,Tải lên và đồng bộ ảnh đại diện (Upload Avatar),,,,,,,,,,
+TC03.2.1,,Xem chi tiết hồ sơ nhân sự và thông tin liên quan,Nhân viên đã có trong DB kèm các bản ghi hợp đồng và bằng cấp.,"1. Tại bảng danh sách nhân viên, bấm vào icon Xem chi tiết (mắt) của một nhân viên
+2. Quan sát dữ liệu trong modal chi tiết",- Target: employeeId cụ thể,"1. Web đồng thời gọi: GET /api/v1/employees/{id}, GET /api/v1/contracts/employee/{id}, GET /api/v1/degrees/employee/{id}.
+2. Server trả về HTTP 200 OK cho tất cả các request.
+3. Modal hiển thị đầy đủ thông tin cá nhân, danh sách hợp đồng đã ký và văn bằng đã nộp.",PASS,,,PASS,
+TC03.3,Cập nhật thông tin hồ sơ nhân sự,,,,,,,,,,
+TC03.3.1,,Cập nhật thông tin nhân viên thành công,Nhân viên mục tiêu đang ở trạng thái ACTIVE.,"1. Bấm vào icon ""Sửa"" (bút chì) tại dòng nhân viên
+2. Thay đổi số điện thoại và họ tên
+3. Bấm nút ""Lưu""","- Họ và tên: Nguyễn Văn An (Đã sửa)
+- Điện thoại: 0911223344","1. Web gửi PUT http://136.85.82.55/api/v1/employees/{id}.
+2. Server cập nhật CSDL và trả về HTTP 200 OK.
+3. Web hiển thị thông báo ""Cập nhật thành công"".
+4. Dữ liệu trên bảng danh sách lập tức phản ánh thông tin mới sửa.",PASS,,,PASS,
+TC03.3.2,,"Cập nhật trạng thái nhân viên sang ""Đã nghỉ"" (TERMINATED)",Nhân viên đang làm việc nghỉ việc theo quy định.,"1. Mở modal sửa nhân viên
+2. Tại dropdown ""Trạng thái"", chọn Đã nghỉ (TERMINATED)
+3. Bấm ""Lưu""",- Trạng thái: TERMINATED,"1. Server cập nhật employment_status = 'TERMINATED' trong DB.
+2. API trả về HTTP 200 OK.
+3. Cột trạng thái của nhân viên trên Web đổi sang StatusBadge màu đỏ: ""Đã nghỉ"".",PASS,,,PASS,
+TC03.4,"Tìm kiếm, lọc và phân trang danh sách nhân sự",,,,,,,,,,
+TC03.4.1,,Tìm kiếm nhân viên theo từ khóa (Tên / Email),Danh sách nhân viên trong DB có nhiều bản ghi.,"1. Nhập từ khóa tìm kiếm vào ô SearchBox (ví dụ: An hoặc an.nguyen)
+2. Quan sát request mạng và bảng kết quả",- Search Keyword: An,"1. Web kích hoạt query GET /api/v1/employees/search?keyword=An&page=0&size=10.
+2. Server trả về HTTP 200 OK danh sách nhân viên có tên hoặc email chứa chữ ""An"".
+3. Bảng dữ liệu chỉ hiển thị các nhân viên khớp với từ khóa tìm kiếm.",PASS,,,PASS,
+TC03.4.2,,Lọc danh sách nhân viên theo trạng thái (Filter Pills),Đang hiển thị danh sách nhân sự trên Web.,"1. Bấm vào nút lọc ""Đang làm việc"" hoặc ""Không hoạt động"" trên thanh công cụ",- Filter: active / inactive,"1. Web lọc tức thì dữ liệu hiển thị theo giá trị employmentStatus.
+2. Bảng chỉ hiển thị các nhân viên có trạng thái tương ứng với tab lọc đang chọn.",PASS,,,PASS,
+TC03.4.3,,Phân trang danh sách nhân viên khi vượt quá PageSize,Tổng số nhân viên trong CSDL lớn hơn 10 người (totalElements > 10).,"1. Cuộn xuống cuối bảng danh sách nhân viên
+2. Bấm nút chuyển sang trang tiếp theo (Trang 2)","- Target Page: page = 1, size = 10","1. Web gửi request GET /api/v1/employees?page=1&size=10.
+2. Server trả về 10 bản ghi tiếp theo kèm metadata phân trang (totalPages, totalElements).
+3. Bảng cập nhật hiển thị danh sách của trang 2 mượt mà.",PASS,,,PASS,
+TC03.5,Xóa / Vô hiệu hóa hồ sơ nhân sự,,,,,,,,,,
+TC03.5.1,,Xóa mềm (Soft Delete) nhân viên qua API Backend,Nhân viên đang tồn tại trong hệ thống.,1. Gửi request DELETE http://136.85.82.55/api/v1/employees/{employeeId} với token Admin/HR,- Header: Authorization: Bearer <valid_token>,"1. Server cập nhật cờ xóa mềm (deleted = true hoặc deleted_at = now()) trong DB, không xóa vật lý làm mất dữ liệu lịch sử.
+2. API trả về HTTP 200 OK với message ""Employee deleted successfully"".",FAIL,,,FAIL,
+TC03.5.2,,Kiểm tra nhân viên đã xóa mềm không còn xuất hiện trong danh sách Active,Đã thực hiện ca test xóa mềm TC03.5.1.,1. Gọi lại GET /api/v1/employees hoặc mở lại trang danh sách nhân viên trên Web,- Request: GET /api/v1/employees,"1. Server chạy query findAllActiveEmployees có điều kiện WHERE deleted = false.
+2. Nhân viên vừa xóa không còn nằm trong danh sách trả về.
+3. Thẻ thống kê (StatCards) tự động giảm 1 ở mục ""Đang làm việc"" và tăng ở mục ""Đã nghỉ việc"".",FAIL,,,FAIL,

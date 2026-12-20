@@ -1,0 +1,29 @@
+{
+  "name": "hrm-integration-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Integration Tests (Client-Server, Backend-DB, Third-Party) for HRM using Playwright + TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:client-server": "playwright test --project=client-server",
+    "test:backend-db": "playwright test --project=backend-db",
+    "test:third-party": "playwright test --project=third-party",
+    "test:auth": "playwright test tests/client-server/auth",
+    "test:attendance": "playwright test tests/client-server/attendance",
+    "test:employees": "playwright test tests/client-server/employees",
+    "test:contracts": "playwright test tests/client-server/contracts",
+    "test:shifts": "playwright test tests/client-server/shifts",
+    "test:leaves": "playwright test tests/client-server/leaves",
+    "test:payroll": "playwright test tests/client-server/payroll",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.0.0",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.7.2"
+  }
+}

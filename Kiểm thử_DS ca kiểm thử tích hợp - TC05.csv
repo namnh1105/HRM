@@ -1,0 +1,63 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC05 - Tích hợp Ca làm việc (Work Shift API),,,,,,,,,,,
+TC05.1,Thiết lập cấu hình khung ca làm việc mới,,,,,,,,,,
+TC05.1.1,,Tạo mới khung ca làm việc hành chính thành công,"1. Đã đăng nhập tài khoản HR có quyền CREATE_WORK_SHIFT.
+2. Mã ca dự kiến tạo chưa từng tồn tại trong CSDL.","1. Truy cập http://136.85.82.55/hr/work-shifts
+2. Bấm nút ""+ Thêm ca""
+3. Nhập Tên ca, Mã ca, Giờ vào, Giờ ra, Giờ nghỉ
+4. Bấm ""Lưu""","- URL: http://136.85.82.55/hr/work-shifts
+- Tên ca: Ca Hành Chính
+- Mã ca: HC_DAY
+- Giờ vào: 08:00
+- Giờ ra: 17:00
+- Nghỉ giữa ca: 1.0 (tiếng)","1. Web gửi POST http://136.85.82.55/api/v1/work-shifts.
+2. Server lưu vào bảng work_shifts và trả về HTTP 201 Created kèm WorkShiftResponse.
+3. Web hiển thị thông báo Toast xanh: ""Thêm mới thành công"".
+4. Bảng ca làm việc tự động nạp lại và hiển thị ca mới với trạng thái Hoạt động.",PASS,,,PASS,
+TC05.1.2,,Tạo mới thất bại do bỏ trống Tên ca hoặc Mã ca,"Đang mở modal ""Thêm ca làm"" trên Web.","1. Bỏ trống ô ""Tên ca"" hoặc ""Mã ca""
+2. Bấm nút ""Lưu""","- Tên ca: [Để trống]
+- Mã ca: [Để trống]","1. Client Validation kích hoạt chặn submit.
+2. Web hiển thị Toast đỏ: ""Vui lòng nhập tên ca"" hoặc ""Vui lòng nhập mã ca"".
+3. Không gửi request nào sang Backend server.",PASS,,,PASS,
+TC05.1.3,,Tạo mới thất bại do trùng lặp Mã ca (Duplicate Code),Mã ca HC_DAY đã tồn tại trong CSDL.,"1. Nhập tên ca bất kỳ
+2. Nhập Mã ca trùng HC_DAY
+3. Bấm ""Lưu""","- Tên ca: Ca Sáng Mới
+- Mã ca: HC_DAY","1. Server kiểm tra DB phát hiện vi phạm Unique Code.
+2. API trả về mã lỗi HTTP 400 Bad Request hoặc 409 Conflict.
+3. Web hiển thị Toast đỏ: ""Thao tác thất bại"".
+4. Không tạo bản ghi trùng lặp trong DB.",PASS,,,PASS,
+TC05.1.4,,Cập nhật thông tin ca làm việc thành công,Ca làm việc đang tồn tại trong hệ thống.,"1. Bấm vào icon ""Sửa"" (bút chì) tại dòng ca làm
+2. Thay đổi giờ vào/ra (ví dụ 08:30 đến 17:30)
+3. Bấm ""Lưu""","- Giờ vào mới: 08:30
+- Giờ ra mới: 17:30","1. Web gửi PUT http://136.85.82.55/api/v1/work-shifts/{id}.
+2. Server cập nhật CSDL và trả về HTTP 200 OK.
+3. Web hiển thị Toast: ""Cập nhật thành công"".
+4. Khung giờ mới được cập nhật ngay lập tức trên bảng danh sách ca.",PASS,,,PASS,
+TC05.1.5,,Xóa (Soft Delete) ca làm việc từ modal xác nhận,Ca làm việc đang hiển thị trên bảng.,"1. Bấm vào icon ""Xóa"" (thùng rác) tại dòng ca làm
+2. Modal ""Xác nhận xóa"" hiện lên, bấm nút ""Xóa""",- Target: workShiftId cụ thể,"1. Web gửi DELETE http://136.85.82.55/api/v1/work-shifts/{id}.
+2. Server cập nhật deleted = true trong DB và trả về HTTP 200 OK.
+3. Web hiển thị thông báo ""Đã xóa ca làm"".
+4. Ca làm biến mất khỏi danh sách hiển thị và StatCards tự động trừ 1 ca.",PASS,,,PASS,
+TC05.2,Phân ca làm việc cho nhân viên theo tuần/tháng,,,,,,,,,,
+TC05.2.1,,Phân ca làm việc cho nhân viên thành công qua API,Nhân viên và ca làm việc hợp lệ đang tồn tại trong CSDL.,"1. Gửi request POST http://136.85.82.55/api/v1/employee-work-shifts
+2. Truyền employeeId, workShiftId, và date
+3. Kiểm tra phản hồi","- URL: /api/v1/employee-work-shifts
+- Body: {""employeeId"": ""UUID_NV"", ""workShiftId"": ""UUID_CA"", ""date"": ""2026-11-20""}","1. Server kiểm tra chưa có lịch gán ca này trong ngày.
+2. Lưu bản ghi vào bảng employee_work_shifts.
+3. API trả về HTTP 201 Created kèm EmployeeWorkShiftResponse với message ""Work shift assigned successfully"".",FAIL,,,FAIL,
+TC05.2.2,,Phân ca thất bại do ID Nhân viên không tồn tại,Người dùng truyền một employeeId không có thật trong DB.,1. Gửi request gán ca với employeeId giả lập,- employeeId: 00000000-0000-0000-0000-000000000000,"1. Server kiểm tra findActiveById không tìm thấy nhân viên.
+2. API trả về HTTP 404 Not Found (EmployeeNotFoundException).
+3. Không tạo bản ghi phân ca rác trong DB.",FAIL,,,FAIL,
+TC05.2.3,,Tra cứu lịch phân ca của nhân viên theo ngày,Nhân viên đã được phân ca làm việc trong ngày cần tra cứu.,"1. Gửi request GET /api/v1/employee-work-shifts/employee/{id}/date?date=2026-11-20
+2. Kiểm tra danh sách ca làm trả về","- Params: date=2026-11-20
+- Header: Bearer Token","1. Server truy vấn bảng employee_work_shifts theo ngày và nhân viên.
+2. Trả về HTTP 200 OK danh sách các ca làm nhân viên cần thực hiện trong ngày đó (tên ca, giờ bắt đầu, giờ kết thúc).",FAIL,,,FAIL,
+TC05.3,Kiểm tra và chặn phân trùng ca làm việc (Shift Overlap),,,,,,,,,,
+TC05.3.1,,Chặn phân trùng ca làm việc (Shift Overlap) cho cùng nhân viên trong ngày,Nhân viên A đã được phân Ca Hành Chính vào ngày 2026-11-20.,1. Tiếp tục gửi request gán Ca Hành Chính cho nhân viên A vào đúng ngày 2026-11-20,"- Body: Cùng employeeId, workShiftId, date","1. Server kiểm tra existsActiveAssignment(...) trả về true.
+2. Ném ValidationException: ""Nhân viên đã được gán ca làm việc này vào ngày 2026-11-20"".
+3. API trả về HTTP 400 Bad Request và chặn không cho ghi đè hay tạo trùng.",FAIL,,,FAIL,
+TC05.3.2,,Tìm kiếm và lọc danh sách ca làm việc trên Web,Đang mở trang http://136.85.82.55/hr/work-shifts.,"1. Nhập từ khóa tìm kiếm (ví dụ: Hành chính) vào ô SearchBox
+2. Bấm lọc ""Đang hoạt động"" hoặc ""Tạm dừng"" trên thanh công cụ","- Search: Hành chính
+- Filter: enabled / disabled","1. Danh sách ca làm việc trên Web lọc ngay tức thì theo tên khớp từ khóa.
+2. Khi chọn tab ""Đang hoạt động"", chỉ các ca có isActive = true mới được hiển thị.",PASS,,,PASS,

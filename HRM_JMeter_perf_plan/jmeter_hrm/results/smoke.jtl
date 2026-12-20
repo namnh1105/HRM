@@ -1,0 +1,402 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796468022177,303,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,4111,267,1,7,http://136.85.82.55/api/v1/auth/login,302,0,89
+1796468024259,217,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,1854,268,1,7,http://136.85.82.55/api/v1/auth/login,217,0,66
+1796468024986,209,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,1853,268,1,7,http://136.85.82.55/api/v1/auth/login,209,0,62
+1796468026297,223,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,7,http://136.85.82.55/api/v1/auth/login,223,0,69
+1796468027145,291,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,4111,267,1,7,http://136.85.82.55/api/v1/auth/login,291,0,68
+1796468027173,288,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,4111,267,1,7,http://136.85.82.55/api/v1/auth/login,288,0,75
+1796468027634,225,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,1854,268,1,7,http://136.85.82.55/api/v1/auth/login,225,0,69
+1796468030616,184,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1288,1937,1,7,http://136.85.82.55/api/v1/employees/search?keyword=Nguyen&page=0&size=10,184,0,0
+1796468030848,172,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18518,1928,1,7,http://136.85.82.55/api/v1/leave-requests/pending?page=5&size=50,104,0,0
+1796468031791,96,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/1/year/2025,96,0,0
+1796468032101,139,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,139,0,0
+1796468032272,76,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,76,0,0
+1796468033988,77,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,77,0,0
+1796468034349,88,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Tran&page=0&size=10,88,0,0
+1796468036266,87,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,87,0,0
+1796468037137,73,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,73,0,0
+1796468037190,87,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/0df38a79-a4ff-460b-910a-c2e49690060c/approve,87,0,0
+1796468038329,84,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,84,0,0
+1796468038205,235,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,1853,268,2,9,http://136.85.82.55/api/v1/auth/login,235,0,72
+1796468039684,70,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,70,0,0
+1796468039671,211,SETUP.1 POST /auth/login (1 lan/VU),200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,1853,268,2,9,http://136.85.82.55/api/v1/auth/login,211,0,63
+1796468040965,90,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1526,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Le&page=0&size=10,90,0,0
+1796468042026,172,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18475,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=12&size=50,104,0,0
+1796468043175,72,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,72,0,0
+1796468043305,75,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,75,0,0
+1796468043423,155,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,155,0,0
+1796468045273,87,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Pham&page=0&size=10,87,0,0
+1796468045864,84,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,887,740,1,9,http://136.85.82.55/api/v1/leave-requests,84,0,0
+1796468046745,86,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,86,0,0
+1796468046831,81,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,81,0,0
+1796468047043,73,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,72,0,0
+1796468049185,87,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Hoang&page=0&size=10,87,0,0
+1796468049872,78,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,78,0,0
+1796468050331,83,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/2/year/2025,83,0,0
+1796468050424,78,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,78,0,0
+1796468050540,80,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,80,0,0
+1796468050585,87,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/61f07dde-4f13-41ff-950c-d7528f637d08/approve,87,0,0
+1796468052933,68,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468053884,168,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18490,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=16&size=50,101,0,0
+1796468054396,86,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,86,0,0
+1796468054691,80,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,80,0,0
+1796468055264,155,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,154,0,0
+1796468055605,70,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,70,0,0
+1796468058028,75,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,75,0,0
+1796468058561,83,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,83,0,0
+1796468058984,89,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Huynh&page=0&size=10,89,0,0
+1796468060169,80,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,80,0,0
+1796468060219,85,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,85,0,0
+1796468060766,69,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,69,0,0
+1796468060824,88,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/003a7611-d8ff-4481-91ee-496403b555ef/approve,88,0,0
+1796468063142,84,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,84,0,0
+1796468063234,71,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,71,0,0
+1796468064086,79,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,79,0,0
+1796468064592,174,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18529,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=4&size=50,105,0,0
+1796468064982,118,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,118,0,0
+1796468066004,84,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,84,0,0
+1796468066791,71,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,71,0,0
+1796468066929,80,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Vu&page=0&size=10,80,0,0
+1796468067394,72,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,72,0,0
+1796468067763,81,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,81,0,0
+1796468068985,92,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/79a1d851-490b-45fd-a85c-3333fac78fc5/approve,92,0,0
+1796468069327,167,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,167,0,0
+1796468070172,81,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/3/year/2025,81,0,0
+1796468070776,71,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,71,0,0
+1796468071179,84,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Dang&page=0&size=10,84,0,0
+1796468072197,74,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,74,0,0
+1796468072464,83,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,83,0,0
+1796468072852,172,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18483,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=10&size=50,103,0,0
+1796468074384,103,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,103,0,0
+1796468074431,81,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,81,0,0
+1796468074950,76,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Bui&page=0&size=10,76,0,0
+1796468075084,79,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,79,0,0
+1796468075351,84,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,84,0,0
+1796468078979,80,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,80,0,0
+1796468079191,86,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/714df145-4af6-4f96-9118-a2bc590ed2c5/approve,86,0,0
+1796468079710,83,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,83,0,0
+1796468079750,73,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,73,0,0
+1796468079990,87,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,86,0,0
+1796468080993,98,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,97,0,0
+1796468080975,157,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,157,0,0
+1796468081989,97,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,887,740,1,9,http://136.85.82.55/api/v1/leave-requests,97,0,0
+1796468082735,93,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1233,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Do&page=0&size=10,93,0,0
+1796468083719,72,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,72,0,0
+1796468084623,184,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18489,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=2&size=50,117,0,0
+1796468085048,94,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,94,0,0
+1796468085080,133,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,133,0,62
+1796468085513,127,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,127,0,60
+1796468086975,134,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,134,0,64
+1796468088037,140,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,140,0,64
+1796468089004,134,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/4/year/2025,134,0,62
+1796468089564,141,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Ngo&page=0&size=10,141,0,65
+1796468089660,79,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,79,0,0
+1796468092327,87,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,87,0,0
+1796468092779,77,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,77,0,0
+1796468093030,141,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/ae41ca25-6e79-4ec6-bd93-fc5da858e0e7/approve,141,0,62
+1796468093077,166,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,166,0,0
+1796468093674,92,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,91,0,0
+1796468095034,84,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,84,0,0
+1796468095376,84,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,84,0,0
+1796468095859,71,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,71,0,0
+1796468096873,78,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,78,0,0
+1796468097059,70,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,70,0,0
+1796468098256,86,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,85,0,0
+1796468098910,70,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,70,0,0
+1796468099437,94,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Duong&page=0&size=10,93,0,0
+1796468101523,136,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,136,0,64
+1796468101789,84,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,84,0,0
+1796468102086,145,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,145,0,70
+1796468102475,169,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18526,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=1&size=50,108,0,0
+1796468102969,166,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,165,0,0
+1796468103308,90,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,90,0,0
+1796468103401,77,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Ly&page=0&size=10,77,0,0
+1796468104430,83,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,83,0,0
+1796468105319,72,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,72,0,0
+1796468105599,68,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468105817,92,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,92,0,0
+1796468106889,80,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/a52fc72c-88ed-4f2c-bd13-b79604929188/approve,79,0,0
+1796468108830,95,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1819,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=An&page=0&size=10,95,0,0
+1796468109672,74,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,74,0,0
+1796468110530,85,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,85,0,0
+1796468111213,91,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,91,0,0
+1796468111585,83,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,83,0,0
+1796468112022,85,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/5/year/2025,85,0,0
+1796468113833,173,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18502,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=15&size=50,110,0,0
+1796468113943,151,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,151,0,0
+1796468115144,94,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1231,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Binh&page=0&size=10,94,0,0
+1796468115424,83,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,83,0,0
+1796468115519,72,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,72,0,0
+1796468115566,98,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,98,0,0
+1796468117274,88,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,88,0,0
+1796468118115,83,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,83,0,0
+1796468118749,77,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Chau&page=0&size=10,77,0,0
+1796468119217,91,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,91,0,0
+1796468120735,73,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,73,0,0
+1796468120950,84,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,84,0,0
+1796468122487,90,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,90,0,0
+1796468123517,87,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,87,0,0
+1796468123517,90,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,90,0,0
+1796468123532,81,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,81,0,0
+1796468123563,92,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/8489339b-a6c6-45ab-b87c-7205f9f03daf/approve,92,0,0
+1796468124558,70,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,70,0,0
+1796468127185,84,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,84,0,0
+1796468127605,70,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,70,0,0
+1796468127697,89,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,89,0,0
+1796468127900,92,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Dung&page=0&size=10,92,0,0
+1796468128381,71,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/6/year/2025,71,0,0
+1796468128804,73,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,73,0,0
+1796468130218,91,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,91,0,0
+1796468130357,165,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,165,0,0
+1796468130808,170,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18500,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=9&size=50,108,0,0
+1796468131462,69,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,69,0,0
+1796468133375,71,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,71,0,0
+1796468134700,80,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/15ed9d98-4553-4475-aea2-be462ce74989/approve,80,0,0
+1796468134810,90,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,89,0,0
+1796468135896,92,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,92,0,0
+1796468135943,92,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1231,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Hanh&page=0&size=10,92,0,0
+1796468136223,83,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,83,0,0
+1796468136943,87,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,87,0,0
+1796468137918,157,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18495,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=11&size=50,95,0,0
+1796468138836,88,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,88,0,0
+1796468140221,90,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,90,0,0
+1796468140440,85,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,85,0,0
+1796468140767,84,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,84,0,0
+1796468141452,77,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,77,0,0
+1796468143657,94,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/0f481ccc-11a1-4b68-9093-d03529f60f45/approve,94,0,0
+1796468143719,91,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Khoa&page=0&size=10,91,0,0
+1796468143999,90,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,90,0,0
+1796468144046,83,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,83,0,0
+1796468144930,87,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,87,0,0
+1796468147105,96,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/7/year/2025,96,0,0
+1796468147043,230,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,230,0,71
+1796468149238,95,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,95,0,0
+1796468149176,161,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,161,0,74
+1796468150477,79,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,79,0,0
+1796468150414,143,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,143,0,69
+1796468151225,130,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,130,0,62
+1796468152455,154,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Linh&page=0&size=10,154,0,71
+1796468152767,86,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,86,0,0
+1796468153331,218,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18499,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=18&size=50,157,0,62
+1796468154230,75,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,75,0,0
+1796468154821,76,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,76,0,0
+1796468155541,71,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,71,0,0
+1796468155786,152,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,152,0,72
+1796468157063,172,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,172,0,0
+1796468157503,100,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,100,0,0
+1796468159559,94,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,94,0,0
+1796468159793,92,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1136,2009,1,9,http://136.85.82.55/api/v1/leave-requests/ef101137-c740-467e-9a6b-04567389883f/approve,92,0,0
+1796468160120,86,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,86,0,0
+1796468160961,99,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,99,0,0
+1796468161287,96,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Minh&page=0&size=10,96,0,0
+1796468161426,91,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,91,0,0
+1796468161504,78,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,78,0,0
+1796468162609,85,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,85,0,0
+1796468163987,158,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18491,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=9&size=50,96,0,0
+1796468164856,134,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,134,0,64
+1796468165431,101,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,101,0,0
+1796468165586,77,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,77,0,0
+1796468166721,70,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,70,0,0
+1796468167563,131,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,131,0,62
+1796468167625,93,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/8/year/2025,93,0,0
+1796468168060,172,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,172,0,0
+1796468168965,69,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,69,0,0
+1796468169011,75,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,75,0,0
+1796468169199,93,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1136,2009,1,9,http://136.85.82.55/api/v1/leave-requests/2f48c21b-15f6-44b6-9f82-3b9f06865d74/approve,93,0,0
+1796468171239,83,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1288,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Nam&page=0&size=10,83,0,0
+1796468171846,78,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,78,0,0
+1796468172438,80,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,80,0,0
+1796468174633,88,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,88,0,0
+1796468175024,80,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1937,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Phuong&page=0&size=10,80,0,0
+1796468175585,91,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,91,0,0
+1796468175601,84,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,84,0,0
+1796468175695,86,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,86,0,0
+1796468176368,157,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,157,0,0
+1796468176665,83,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,83,0,0
+1796468176835,171,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18491,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=17&size=50,110,0,0
+1796468179528,85,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,85,0,0
+1796468180394,80,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,80,0,0
+1796468180997,91,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,91,0,0
+1796468182114,72,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,72,0,0
+1796468182271,77,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,76,0,0
+1796468182643,75,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,75,0,0
+1796468183370,80,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/5b1342bd-dfbe-4bb0-98e7-0d03f8f3b42c/approve,80,0,0
+1796468183417,82,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Quang&page=0&size=10,82,0,0
+1796468185185,76,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,76,0,0
+1796468187234,80,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,80,0,0
+1796468188547,84,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/9/year/2025,84,0,0
+1796468188731,82,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Thao&page=0&size=10,82,0,0
+1796468188983,71,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,71,0,0
+1796468189663,77,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,77,0,0
+1796468189938,158,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,158,0,0
+1796468190118,69,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,69,0,0
+1796468190421,159,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18467,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=12&size=50,98,0,0
+1796468191371,71,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,71,0,0
+1796468192916,83,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,83,0,0
+1796468193870,79,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,79,0,0
+1796468195541,73,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,73,0,0
+1796468195649,81,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/1b169cfa-645d-44ef-a33f-744c57af695b/approve,81,0,0
+1796468196467,76,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,76,0,0
+1796468197387,73,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,73,0,0
+1796468197573,84,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,84,0,0
+1796468198010,82,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Trang&page=0&size=10,82,0,0
+1796468198192,70,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,70,0,0
+1796468198822,82,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,82,0,0
+1796468200389,158,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18506,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=8&size=50,96,0,0
+1796468201013,80,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,80,0,0
+1796468202426,80,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1918,1,9,http://136.85.82.55/api/v1/payrolls/month/10/year/2025,80,0,0
+1796468202798,73,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,73,0,0
+1796468203745,158,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,158,0,0
+1796468204864,76,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,76,0,0
+1796468205256,83,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Tuan&page=0&size=10,83,0,0
+1796468205594,69,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,69,0,0
+1796468205906,77,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,77,0,0
+1796468206809,81,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,81,0,0
+1796468207880,73,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,73,0,0
+1796468208381,75,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,75,0,0
+1796468208518,132,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,132,0,64
+1796468210275,82,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/f58d03e0-4ea2-4e89-a363-bdff3aacb602/approve,82,0,0
+1796468210465,136,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,136,0,63
+1796468210508,153,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,153,0,74
+1796468210729,82,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1288,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Yen&page=0&size=10,82,0,0
+1796468211963,72,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,72,0,0
+1796468212630,134,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,134,0,64
+1796468213408,217,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18502,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=14&size=50,156,0,62
+1796468213606,148,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,148,0,0
+1796468214156,74,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,74,0,0
+1796468214614,80,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,80,0,0
+1796468216231,135,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,135,0,62
+1796468217282,68,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468217404,72,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,72,0,0
+1796468217673,79,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/c9716f82-7571-46ac-a72d-8ae770f6e75d/approve,79,0,0
+1796468219352,152,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,3656,1939,1,9,http://136.85.82.55/api/v1/employees/search?keyword=perf.emp&page=0&size=10,152,0,70
+1796468219868,72,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,72,0,0
+1796468220532,73,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,73,0,0
+1796468221288,76,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,76,0,0
+1796468221229,195,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,195,0,0
+1796468221715,73,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1918,1,9,http://136.85.82.55/api/v1/payrolls/month/11/year/2025,73,0,0
+1796468223781,83,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,3610,1938,1,9,http://136.85.82.55/api/v1/employees/search?keyword=perf.hr&page=0&size=10,83,0,0
+1796468223876,80,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,80,0,0
+1796468225401,159,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18501,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=0&size=50,97,0,0
+1796468225659,153,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,153,0,74
+1796468226558,75,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,75,0,0
+1796468226635,76,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,75,0,0
+1796468228862,85,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1288,1937,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Nguyen&page=0&size=10,85,0,0
+1796468229738,76,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,887,740,1,9,http://136.85.82.55/api/v1/leave-requests,76,0,0
+1796468230069,79,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/30abbdcd-a128-4355-a9a8-d0792883c13f/approve,79,0,0
+1796468230258,80,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,80,0,0
+1796468230895,68,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468231737,73,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,73,0,0
+1796468232227,82,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,82,0,0
+1796468232634,83,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Tran&page=0&size=10,83,0,0
+1796468233005,137,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,137,0,65
+1796468233277,73,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,73,0,0
+1796468233466,72,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,72,0,0
+1796468235651,76,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,76,0,0
+1796468238253,87,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1526,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Le&page=0&size=10,87,0,0
+1796468238508,82,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,81,0,0
+1796468238538,197,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,197,0,0
+1796468239425,81,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,81,0,0
+1796468239903,157,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18495,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=9&size=50,96,0,0
+1796468241378,78,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,78,0,0
+1796468241980,67,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,67,0,0
+1796468242144,75,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,75,0,0
+1796468242561,77,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,76,0,0
+1796468242570,77,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,77,0,0
+1796468243741,73,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1918,1,9,http://136.85.82.55/api/v1/payrolls/month/12/year/2025,73,0,0
+1796468243846,82,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,82,0,0
+1796468246480,74,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,73,0,0
+1796468247094,85,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Pham&page=0&size=10,85,0,0
+1796468247345,75,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,75,0,0
+1796468248361,76,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,76,0,0
+1796468248669,81,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/4d9d5d39-ebe2-4ee2-94e5-1f67bb9f72d5/approve,81,0,0
+1796468249022,159,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,159,0,0
+1796468249267,83,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,83,0,0
+1796468249367,76,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,76,0,0
+1796468251373,80,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,80,0,0
+1796468251564,78,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,78,0,0
+1796468251979,74,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,74,0,0
+1796468252058,84,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Hoang&page=0&size=10,84,0,0
+1796468252507,75,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,75,0,0
+1796468253953,159,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18528,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=1&size=50,97,0,0
+1796468254442,69,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468255071,111,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,111,0,0
+1796468255836,83,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Huynh&page=0&size=10,83,0,0
+1796468257321,76,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,76,0,0
+1796468257456,75,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,75,0,0
+1796468258197,80,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,80,0,0
+1796468260018,80,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/483667ee-6b18-4d6a-a8a8-ed82045eca5c/approve,80,0,0
+1796468260271,84,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Vu&page=0&size=10,84,0,0
+1796468260479,151,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,151,0,0
+1796468260601,75,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,75,0,0
+1796468261918,77,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,77,0,0
+1796468262522,74,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/1/year/2026,74,0,0
+1796468264099,83,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,83,0,0
+1796468266427,77,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,77,0,0
+1796468267195,77,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,894,747,1,9,http://136.85.82.55/api/v1/leave-requests,77,0,0
+1796468267561,88,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1935,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Dang&page=0&size=10,88,0,0
+1796468267745,68,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,68,0,0
+1796468267810,83,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,82,0,0
+1796468268399,77,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,77,0,0
+1796468269541,159,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18490,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=8&size=50,97,0,0
+1796468271416,74,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,74,0,0
+1796468271502,156,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,156,0,71
+1796468271593,81,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,81,0,0
+1796468272516,74,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,74,0,0
+1796468274372,142,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1140,2009,1,9,http://136.85.82.55/api/v1/leave-requests/e9a17169-0ffc-42cc-be38-faaf087b6593/approve,142,0,63
+1796468275084,155,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,155,0,73
+1796468275661,86,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Bui&page=0&size=10,86,0,0
+1796468276081,211,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,211,0,64
+1796468276705,83,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,83,0,0
+1796468278045,76,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,76,0,0
+1796468279260,136,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,9,http://136.85.82.55/api/v1/employees/stats,136,0,62
+1796468279998,150,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,150,0,70
+1796468280393,86,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,887,740,1,9,http://136.85.82.55/api/v1/leave-requests,86,0,0
+1796468280586,138,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1233,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Do&page=0&size=10,138,0,62
+1796468280846,158,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18484,1929,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=15&size=50,97,0,0
+1796468280951,85,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,84,0,0
+1796468282363,72,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,72,0,0
+1796468283206,77,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,76,0,0
+1796468283754,81,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,81,0,0
+1796468285861,152,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,152,0,0
+1796468286159,148,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,148,0,70
+1796468286325,78,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1934,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Ngo&page=0&size=10,78,0,0
+1796468288425,73,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,9,http://136.85.82.55/api/v1/payrolls/month/2/year/2026,73,0,0
+1796468289245,86,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,86,0,0
+1796468289327,78,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,78,0,0
+1796468289555,75,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,75,0,0
+1796468289578,70,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,70,0,0
+1796468289703,79,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1138,2009,1,9,http://136.85.82.55/api/v1/leave-requests/1ff44c81-c793-4f3b-8344-28049e6a2108/approve,79,0,0
+1796468289776,88,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,87,0,0
+1796468293323,77,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,77,0,0
+1796468293662,82,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,81,0,0
+1796468294004,157,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18521,1928,1,9,http://136.85.82.55/api/v1/leave-requests/pending?page=3&size=50,96,0,0
+1796468294407,149,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,149,0,0
+1796468294690,77,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1936,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Duong&page=0&size=10,77,0,0
+1796468294948,85,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,892,745,1,9,http://136.85.82.55/api/v1/leave-requests,85,0,0
+1796468297172,83,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,83,0,0
+1796468297240,73,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,9,http://136.85.82.55/api/v1/attendances/stats,73,0,0
+1796468297198,140,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,140,0,66
+1796468298699,85,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,85,0,0
+1796468299232,69,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,9,http://136.85.82.55/api/v1/employees/me,69,0,0
+1796468299623,90,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,90,0,0
+1796468300523,93,LAPP.2 PUT /leave-requests/{id}/approve,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,1131,2009,1,9,http://136.85.82.55/api/v1/leave-requests/05b114b2-f387-4085-a8af-6e7fb9dc2f12/approve,93,0,0
+1796468301167,76,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,571,619,2,9,http://136.85.82.55/api/v1/attendances/me/today,76,0,0
+1796468301444,78,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,78,0,0
+1796468301453,77,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,645,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=Ly&page=0&size=10,77,0,0
+1796468304723,90,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,896,749,1,9,http://136.85.82.55/api/v1/leave-requests,90,0,0
+1796468305402,79,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,871,611,2,9,http://136.85.82.55/api/v1/employees/me,78,0,0
+1796468305480,88,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,581,610,2,9,http://136.85.82.55/api/v1/payrolls/me,88,0,0
+1796468305687,150,LOGIN.1 POST /auth/login,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,1853,268,1,9,http://136.85.82.55/api/v1/auth/login,150,0,0
+1796468305948,84,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,645,676,2,9,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,84,0,0
+1796468306802,80,SEARCH.1 GET /employees/search,200,,SMOKE | SEARCH | Tim kiem nhan vien 6-1,text,true,,1819,1933,1,9,http://136.85.82.55/api/v1/employees/search?keyword=An&page=0&size=10,80,0,0
+1796468307161,76,REPORT.3 GET /employees/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,687,1906,1,8,http://136.85.82.55/api/v1/employees/stats,76,0,0
+1796468309011,157,LAPP.1 GET /leave-requests/pending,200,,SMOKE | LAPP | Duyet don nghi phep 5-1,text,true,,18514,1929,1,8,http://136.85.82.55/api/v1/leave-requests/pending?page=13&size=50,95,0,0
+1796468309216,85,LSUB.1 POST /leave-requests,201,,SMOKE | LSUB | Gui don nghi phep 4-1,text,true,,887,740,1,7,http://136.85.82.55/api/v1/leave-requests,85,0,0
+1796468309461,78,ATT.2 GET /attendances/me/history,200,,SMOKE | ATT | Cham cong (tra cuu) 2-2,text,true,,645,676,2,6,http://136.85.82.55/api/v1/attendances/me/history?startDate=2026-11-05&endDate=2026-12-05&page=0&size=10,78,0,0
+1796468311516,71,REPORT.1 GET /payrolls/month/{m}/year/{y},200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,581,1917,1,5,http://136.85.82.55/api/v1/payrolls/month/3/year/2026,70,0,0
+1796468312363,85,PAY.2 GET /employees/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-1,text,true,,871,611,2,5,http://136.85.82.55/api/v1/employees/me,85,0,0
+1796468313082,81,PAY.1 GET /payrolls/me,200,,SMOKE | PAY | Xem phieu luong-ho so 3-2,text,true,,581,610,1,4,http://136.85.82.55/api/v1/payrolls/me,81,0,0
+1796468314679,73,REPORT.2 GET /attendances/stats,200,,SMOKE | REPORT | Bao cao tong hop 7-1,text,true,,684,1908,1,3,http://136.85.82.55/api/v1/attendances/stats,73,0,0
+1796468314919,80,ATT.1 GET /attendances/me/today,200,,SMOKE | ATT | Cham cong (tra cuu) 2-1,text,true,,571,619,1,2,http://136.85.82.55/api/v1/attendances/me/today,80,0,0
+1796468314963,79,LOGIN.2 GET /employees/me,200,,SMOKE | LOGIN | Dang nhap 1-1,text,true,,871,611,1,1,http://136.85.82.55/api/v1/employees/me,79,0,0

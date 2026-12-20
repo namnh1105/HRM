@@ -206,10 +206,10 @@ test.describe('TC03 - Trang Tài khoản', () => {
 
     await page.getByRole('button', { name: 'Không hoạt động', exact: true }).click();
     await expect(page.locator('tbody tr')).toHaveCount(1);
-    await expect(page.locator('tbody')).toContainText('locked@worksphere.com');
+    await expect(page.locator('tbody')).toContainText('dqtlmao@gmail.com');
 
     await page.getByRole('button', { name: 'Đã xóa', exact: true }).click();
     await expect(page.locator('tbody tr')).toHaveCount(1);
-    await expect(page.locator('tbody')).toContainText('deleted@worksphere.com');
+    await expect(page.locator('tbody')).toContainText('tester10@worksphere.com');
   });
 });

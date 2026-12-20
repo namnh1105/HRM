@@ -1,0 +1,65 @@
+Mã testcase,Tính năng,Kịch bản kiểm thử,Điều kiện tiên quyết,Các bước thực hiện,Dữ liệu kiểm thử,Kết quả mong muốn,Kết quả kiểm thử,,,,Ghi chú
+,,,,,,,Lần 1,Lần 2,Lần 3,Cuối cùng,
+TC07 - Tích hợp Quản lý Bảng lương (Payroll API),,,,,,,,,,,
+TC07.1,Khởi tạo bảng tính lương tự động từ dữ liệu công và hợp đồng,,,,,,,,,,
+TC07.1.1,,Khởi tạo bảng tính lương tự động cho toàn công ty thành công,"1. Đã đăng nhập tài khoản HR có quyền CREATE_PAYROLL.
+2. Đã có dữ liệu chấm công (attendances) và hợp đồng (contracts) còn hiệu lực trong tháng.","1. Mở trang http://136.85.82.55/hr/payrolls
+2. Chọn Tháng/Năm cần tính lương
+3. Bấm nút ""Tạo bảng lương""
+4. Quan sát Network tab và bảng hiển thị","- URL: http://136.85.82.55/hr/payrolls
+- Tháng/Năm: 10/2026
+- Payload: {""month"": 10, ""year"": 2026, ""overwriteExisting"": true}","1. Web gửi POST http://136.85.82.55/api/v1/payrolls/auto-generate.
+2. Server tổng hợp ngày công thực tế từ attendances, lương cơ bản từ contracts, tính bảo hiểm và thuế TNCN.
+3. Server trả về HTTP 200 OK danh sách bảng lương đã tạo.
+4. Web hiển thị Toast xanh: ""Đã tạo bảng lương"" và nạp danh sách lương lên bảng.",PASS,,,PASS,
+TC07.1.2,,Khởi tạo bảng lương thất bại do không chọn Tháng/Năm,Đang ở màn hình Quản lý bảng lương.,"1. Xóa trắng trường chọn Tháng/Năm
+2. Bấm nút ""Tạo bảng lương""",- Tháng/Năm: [Trống],"1. Client Validation kích hoạt chặn gọi API.
+2. Web hiển thị Toast đỏ: ""Vui lòng chọn tháng/năm"".
+3. Không gửi request nào lên server.",FAIL,,,FAIL,
+TC07.1.3,,Tự động tính lương có áp dụng mức phạt đi muộn mỗi ca và phụ cấp,Nhân viên trong tháng có bản ghi chấm công đi muộn (status = 'LATE').,"1. Nhập cấu hình: Phạt đi muộn/ca: 50.000 VNĐ, Phụ cấp: 500.000 VNĐ
+2. Bấm ""Tạo bảng lương""
+3. Kiểm tra số tiền phạt trên dòng nhân viên đi muộn","- latePenaltyPerShift: 50000
+- allowance: 500000
+- Đi muộn: 2 lần","1. Server tính tổng tiền phạt: latePenalty = 2 * 50000 = 100.000 VNĐ.
+2. Cộng phụ cấp 500.000 VNĐ vào thu nhập.
+3. Khấu trừ tiền phạt vào thực lĩnh (netSalary).
+4. Dòng nhân viên trên Web hiển thị đúng cột ""Phạt đi muộn"" là 100.000 VNĐ.",PASS,,,PASS,
+TC07.1.4,,Ghi đè bảng lương nháp cũ khi tính lại lương (overwriteExisting = true),Đã tồn tại bảng lương tháng 10 ở trạng thái Nháp (DRAFT).,"1. Chỉnh sửa bổ sung dữ liệu chấm công tháng 10
+2. Quay lại trang bảng lương, bật tùy chọn ghi đè và bấm ""Tạo bảng lương""",- overwriteExisting: true,"1. Server xóa/ghi đè các bản ghi lương DRAFT cũ của tháng 10.
+2. Tính toán lại theo dữ liệu công mới nhất.
+3. Trả về HTTP 200 OK và bảng hiển thị số liệu mới được cập nhật.",PASS,,,PASS,
+TC07.2,"Điều chỉnh các khoản phụ cấp, thưởng và phạt trên bảng lương",,,,,,,,,,
+TC07.2.1,,Tải danh sách bảng lương theo Tháng và Năm trên Web,Đã có dữ liệu bảng lương tháng 10/2026 trong DB.,"1. Truy cập http://136.85.82.55/hr/payrolls
+2. Chọn tháng 10/2026
+3. Quan sát các thẻ thống kê tổng quan và bảng lương","- URL: /hr/payrolls
+- Params: month=10&year=2026","1. Web gửi GET http://136.85.82.55/api/v1/payrolls/month/10/year/2026.
+2. Server trả về HTTP 200 OK mảng danh sách PayrollSummary.
+3. StatCards tính toán và hiển thị đúng: Tổng thực lĩnh (totalNet), Tổng phạt đi muộn, Tổng phụ cấp và Tổng số nhân viên.",PASS,,,PASS,
+TC07.2.2,,Cập nhật điều chỉnh tiền thưởng (Bonus) hoặc phụ cấp trên bảng lương,Bản ghi bảng lương của nhân viên đang ở trạng thái DRAFT.,"1. Gửi request PUT http://136.85.82.55/api/v1/payrolls/{id}
+2. Nhập thêm tiền thưởng 2.000.000 VNĐ
+3. Kiểm tra phản hồi","- URL: /api/v1/payrolls/{id}
+- Body: {""bonus"": 2000000, ""note"": ""Thưởng vượt KPI""}","1. Server cập nhật trường bonus và ghi chú vào CSDL.
+2. Server tính toán lại thực lĩnh: netSalary = netSalary + 2000000.
+3. API trả về HTTP 200 OK với thông báo ""Payroll updated successfully"".",FAIL,,,FAIL,
+TC07.2.3,,Kiểm tra tính toán lại Thực lĩnh (Net Salary) khi thay đổi các khoản giảm trừ,Nhân viên được điều chỉnh tăng tiền bảo hiểm hoặc phạt.,"1. Cập nhật tăng khoản giảm trừ phạt đi muộn hoặc bảo hiểm qua API PUT
+2. Kiểm tra giá trị netSalary trả về",- latePenalty: Tăng thêm 200000,"1. Server tự động lấy Tổng thu nhập trừ đi các khoản giảm trừ mới.
+2. netSalary giảm chính xác tương ứng với số tiền phạt tăng thêm.
+3. Đảm bảo công thức: Net = Base + Allowance + Bonus - Insurance - Tax - Penalty.",PASS,,,PASS,
+TC07.3,Chốt và khóa bảng lương tháng,,,,,,,,,,
+TC07.3.1,,Chốt / Xác nhận bảng lương nhân viên sang trạng thái CONFIRMED,Bảng lương đang ở trạng thái Nháp (DRAFT).,1. Gửi request PATCH http://136.85.82.55/api/v1/payrolls/{id}/confirm với token HR,"- URL: /api/v1/payrolls/{id}/confirm
+- Header: Bearer Token","1. Server cập nhật status = 'CONFIRMED' trong DB.
+2. Ghi nhận updated_by là tài khoản HR thực hiện chốt lương.
+3. API trả về HTTP 200 OK message ""Payroll confirmed successfully"".
+4. Trên Web đổi StatusBadge sang màu xanh: ""Đã xác nhận"".",PASS,,,PASS,
+TC07.3.2,,Chặn chỉnh sửa đối với bảng lương đã được xác nhận (Đã chốt),Bảng lương đã ở trạng thái CONFIRMED hoặc PAID.,1. Cố tình gửi request PUT /api/v1/payrolls/{id} để sửa tiền lương trên bảng lương đã chốt,- Target: payrollId có status CONFIRMED,"1. Server kiểm tra trạng thái bảng lương không còn là DRAFT.
+2. Chặn thao tác chỉnh sửa và trả về mã lỗi HTTP 400 Bad Request (ValidationException).
+3. Dữ liệu bảng lương đã chốt được bảo toàn nguyên vẹn.",PASS,,,PASS,
+TC07.4,Xuất bảng lương chi tiết ra file Excel,,,,,,,,,,
+TC07.4.1,,Nhân viên tra cứu phiếu lương cá nhân của chính mình,Tài khoản nhân viên thông thường đăng nhập vào hệ thống.,"1. Gửi request GET http://136.85.82.55/api/v1/payrolls/me
+2. Kiểm tra danh sách bảng lương trả về","- Header: Token của nhân viên
+- URL: /api/v1/payrolls/me","1. Server xác định employeeId từ token người dùng đang đăng nhập.
+2. Truy vấn và trả về HTTP 200 OK chỉ các bảng lương thuộc về chính nhân viên đó.
+3. Không để lộ thông tin bảng lương của các nhân viên khác trong công ty.",FAIL,,,FAIL,
+TC07.4.2,,Xóa mềm bản ghi bảng lương ở trạng thái Nháp,Bản ghi lương có lỗi dữ liệu và đang ở trạng thái DRAFT.,1. Gửi request DELETE http://136.85.82.55/api/v1/payrolls/{id} với token HR,- Target: payrollId hợp lệ,"1. Server cập nhật cờ xóa mềm (deleted = true) vào CSDL.
+2. API trả về HTTP 200 OK kèm message: ""Payroll deleted successfully"".
+3. Bản ghi biến mất khỏi danh sách bảng lương tháng.",FAIL,,,FAIL,

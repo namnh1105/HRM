@@ -177,9 +177,15 @@ export const hrApi = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getLeaveRequests: builder.query<unknown, { page?: number; size?: number; status?: string }>({
-            query: ({ page = 0, size = 10, status } = {}) => ({
-                url: `leave-requests?page=${page}&size=${size}${status ? `&status=${status}` : ''}`,
+        getLeaveRequests: builder.query<unknown, { page?: number; size?: number; status?: string; startDate?: string; endDate?: string }>({
+            query: ({ page = 0, size = 10, status, startDate, endDate } = {}) => ({
+                url: `leave-requests?${[
+                    `page=${page}`,
+                    `size=${size}`,
+                    status ? `status=${encodeURIComponent(status)}` : null,
+                    startDate ? `startDate=${encodeURIComponent(startDate)}` : null,
+                    endDate ? `endDate=${encodeURIComponent(endDate)}` : null,
+                ].filter(Boolean).join('&')}`,
                 method: 'GET',
             }),
             providesTags: [{ type: 'LeaveRequest', id: 'LIST' }],

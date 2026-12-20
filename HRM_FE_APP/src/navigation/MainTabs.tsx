@@ -11,15 +11,13 @@ import {
   Reports,
 } from '../screens';
 import BottomNavbar from '../components/BottomNavbar';
-
-import { useSelector } from 'react-redux';
-import { RootState } from '../store';
+import { useRole } from '../hooks/useRole';
 
 const Tab = createBottomTabNavigator();
 
 const MainTabs: React.FC = () => {
-  const { roles } = useSelector((state: RootState) => state.auth);
-  const isManager = roles.includes('MANAGER');
+  const { isManager } = useRole();
+
 
   return (
     <Tab.Navigator

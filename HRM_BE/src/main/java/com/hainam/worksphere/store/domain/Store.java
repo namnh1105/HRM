@@ -43,6 +43,16 @@ public class Store {
     @Column(name = "email", length = 100)
     private String email;
 
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
+
+    @Column(name = "allowed_radius_meters")
+    @Builder.Default
+    private Double allowedRadiusMeters = 50.0;
+
     @Column(name = "is_active")
     @Builder.Default
     private Boolean isActive = true;

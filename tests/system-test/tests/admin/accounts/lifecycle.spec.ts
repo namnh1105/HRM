@@ -53,7 +53,7 @@ test.describe('TC03 - Trang Tài khoản', () => {
 
     // Mở modal và hủy (TC03.14.1 & TC03.14.3)
     await page.click('#perm-delete-u4');
-    await expect(page.getByText('Tài khoản "deleted@worksphere.com" sẽ bị xóa VĨNH VIỄN và không thể khôi phục!')).toBeVisible();
+    await expect(page.getByText('Tài khoản "tester10@worksphere.com" sẽ bị xóa VĨNH VIỄN và không thể khôi phục!')).toBeVisible();
     await page.getByRole('button', { name: 'Hủy' }).click();
     await expect(page.locator('#confirm-action-btn')).toHaveCount(0);
 

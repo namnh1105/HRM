@@ -105,6 +105,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     );
 
     long countByIsDeletedFalse();
+    long countByDepartmentIdAndIsDeletedFalse(UUID departmentId);
     long countByEmploymentStatusAndIsDeletedFalse(EmploymentStatus status);
     long countByIsDeletedTrue();
 }

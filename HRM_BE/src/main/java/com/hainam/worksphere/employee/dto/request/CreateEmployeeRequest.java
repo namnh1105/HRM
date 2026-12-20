@@ -17,19 +17,21 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CreateEmployeeRequest {
 
-    @NotBlank(message = "Employee code is required")
     @Size(max = 20)
     private String employeeCode;
 
     private UUID userId;
 
-    @NotBlank(message = "First name is required")
     @Size(max = 50)
     private String firstName;
 
-    @NotBlank(message = "Last name is required")
     @Size(max = 50)
     private String lastName;
+
+    @Size(max = 100)
+    private String fullName;
+
+    private String employmentStatus;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
