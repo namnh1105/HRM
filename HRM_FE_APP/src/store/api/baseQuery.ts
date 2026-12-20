@@ -74,6 +74,7 @@ export const baseQuery: BaseQueryFn<
               success: boolean;
               data: {
                 accessToken: string;
+                refreshToken?: string;
                 tokenType: string;
                 expiresIn: number;
                 user?: any;
@@ -81,9 +82,8 @@ export const baseQuery: BaseQueryFn<
             };
 
             if (data.success && data.data?.accessToken) {
-              // Save new tokens securely
-              // Backend may not rotate refresh token — keep existing if not provided
-              await saveTokens(data.data.accessToken, refreshToken);
+              const rotatedRefreshToken = data.data.refreshToken ?? refreshToken;
+              await saveTokens(data.data.accessToken, rotatedRefreshToken);
 
               // Update Redux in-memory state
               const { setAccessTokenInStore, setCredentials, mapToUserInfo } = await import('../slices/authSlice');

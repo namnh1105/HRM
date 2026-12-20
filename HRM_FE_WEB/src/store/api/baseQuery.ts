@@ -47,12 +47,13 @@ const performRefresh = async (
 
         if (data.success && data.data?.accessToken) {
             const accessToken = data.data.accessToken;
-            saveTokens(accessToken, refreshToken);
+            const rotatedRefreshToken = data.data.refreshToken ?? refreshToken;
+            saveTokens(accessToken, rotatedRefreshToken);
             api.dispatch(setAccessTokenInStore(accessToken));
 
             if (data.data.user) {
                 const freshUser = mapToUserInfo(data.data.user);
-                api.dispatch(setCredentials({ accessToken, refreshToken, user: freshUser }));
+                api.dispatch(setCredentials({ accessToken, refreshToken: rotatedRefreshToken, user: freshUser }));
                 setStoredUser(freshUser);
             }
 

@@ -24,6 +24,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +92,9 @@ public class LeaveRequestService {
 
         Employee approver = employeeRepository.findActiveById(approverId)
                 .orElseThrow(() -> EmployeeNotFoundException.byId(approverId.toString()));
+        if (leaveRequest.getEmployee().getId().equals(approver.getId())) {
+            throw new ValidationException("You cannot approve your own leave request");
+        }
 
         leaveRequest.setStatus(request.getApproved() ? LeaveRequestStatus.APPROVED : LeaveRequestStatus.REJECTED);
         leaveRequest.setApprover(approver);
@@ -161,10 +165,16 @@ public class LeaveRequestService {
                 .map(leaveRequestMapper::toLeaveRequestResponse);
     }
 
-    @Cacheable(value = CacheConfig.LEAVE_REQUEST_CACHE, key = "#id.toString()")
-    public LeaveRequestResponse getLeaveRequestById(UUID id) {
+    @Transactional(readOnly = true)
+    public LeaveRequestResponse getLeaveRequestByIdForUser(UUID id, UUID userId, boolean canViewAll) {
         LeaveRequest leaveRequest = leaveRequestRepository.findActiveById(id)
                 .orElseThrow(() -> LeaveRequestNotFoundException.byId(id.toString()));
+        UUID ownerUserId = leaveRequest.getEmployee().getUser() != null
+                ? leaveRequest.getEmployee().getUser().getId()
+                : null;
+        if (!canViewAll && !userId.equals(ownerUserId)) {
+            throw new AccessDeniedException("You can only view your own leave requests");
+        }
         return leaveRequestMapper.toLeaveRequestResponse(leaveRequest);
     }
 

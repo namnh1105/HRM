@@ -20,5 +20,5 @@ public interface AuthResponseMapper {
     );
 
     @Mapping(target = "tokenType", constant = "Bearer")
-    TokenResponse toTokenResponse(String accessToken, Long expiresIn, UserWithAuthorizationResponse user);
+    TokenResponse toTokenResponse(String accessToken, String refreshToken, Long expiresIn, UserWithAuthorizationResponse user);
 }

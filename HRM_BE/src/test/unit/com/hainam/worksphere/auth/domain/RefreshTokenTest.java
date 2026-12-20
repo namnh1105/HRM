@@ -39,7 +39,7 @@ class RefreshTokenTest extends BaseUnitTest {
         // When
         RefreshToken refreshToken = RefreshToken.builder()
                 .id(refreshTokenId)
-                .token(tokenValue)
+                .tokenHash(tokenValue)
                 .user(testUser)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -49,7 +49,7 @@ class RefreshTokenTest extends BaseUnitTest {
         // Then
         assertAll(
                 () -> assertThat(refreshToken.getId()).isEqualTo(refreshTokenId),
-                () -> assertThat(refreshToken.getToken()).isEqualTo(tokenValue),
+                () -> assertThat(refreshToken.getTokenHash()).isEqualTo(tokenValue),
                 () -> assertThat(refreshToken.getUser()).isEqualTo(testUser),
                 () -> assertThat(refreshToken.getExpiresAt()).isEqualTo(expiresAt),
                 () -> assertThat(refreshToken.getIsRevoked()).isFalse(),
@@ -75,7 +75,7 @@ class RefreshTokenTest extends BaseUnitTest {
 
         // When
         RefreshToken expiredToken = RefreshToken.builder()
-                .token("expired-token")
+                .tokenHash("expired-token")
                 .user(testUser)
                 .expiresAt(pastDate)
                 .isRevoked(false)
@@ -94,7 +94,7 @@ class RefreshTokenTest extends BaseUnitTest {
     void shouldHandleTokenRevocation() {
         // Given
         RefreshToken refreshToken = RefreshToken.builder()
-                .token("revokable-token")
+                .tokenHash("revokable-token")
                 .user(testUser)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -115,7 +115,7 @@ class RefreshTokenTest extends BaseUnitTest {
 
         // When
         RefreshToken refreshToken = RefreshToken.builder()
-                .token("user-token")
+                .tokenHash("user-token")
                 .user(anotherUser)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -133,25 +133,25 @@ class RefreshTokenTest extends BaseUnitTest {
     void shouldHandleDifferentTokenValues() {
         // When
         RefreshToken shortToken = RefreshToken.builder()
-                .token("short")
+                .tokenHash("short")
                 .user(testUser)
                 .build();
 
         RefreshToken longToken = RefreshToken.builder()
-                .token("very-long-token-with-many-characters-1234567890")
+                .tokenHash("very-long-token-with-many-characters-1234567890")
                 .user(testUser)
                 .build();
 
         RefreshToken uuidToken = RefreshToken.builder()
-                .token(UUID.randomUUID().toString())
+                .tokenHash(UUID.randomUUID().toString())
                 .user(testUser)
                 .build();
 
         // Then
         assertAll(
-                () -> assertThat(shortToken.getToken()).isEqualTo("short"),
-                () -> assertThat(longToken.getToken()).isEqualTo("very-long-token-with-many-characters-1234567890"),
-                () -> assertThat(uuidToken.getToken()).matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+                () -> assertThat(shortToken.getTokenHash()).isEqualTo("short"),
+                () -> assertThat(longToken.getTokenHash()).isEqualTo("very-long-token-with-many-characters-1234567890"),
+                () -> assertThat(uuidToken.getTokenHash()).matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
         );
     }
 
@@ -163,7 +163,7 @@ class RefreshTokenTest extends BaseUnitTest {
 
         // When
         RefreshToken longLivedToken = RefreshToken.builder()
-                .token("long-lived-token")
+                .tokenHash("long-lived-token")
                 .user(testUser)
                 .expiresAt(futureDate)
                 .isRevoked(false)
@@ -181,21 +181,21 @@ class RefreshTokenTest extends BaseUnitTest {
     void shouldHandleTokenLifecycleStates() {
         // Given
         RefreshToken activeToken = RefreshToken.builder()
-                .token("active-token")
+                .tokenHash("active-token")
                 .user(testUser)
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(false)
                 .build();
 
         RefreshToken revokedToken = RefreshToken.builder()
-                .token("revoked-token")
+                .tokenHash("revoked-token")
                 .user(testUser)
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(true)
                 .build();
 
         RefreshToken expiredToken = RefreshToken.builder()
-                .token("expired-token")
+                .tokenHash("expired-token")
                 .user(testUser)
                 .expiresAt(Instant.now().minus(1, ChronoUnit.DAYS))
                 .isRevoked(false)
@@ -215,7 +215,7 @@ class RefreshTokenTest extends BaseUnitTest {
     void shouldHandleNullUserGracefully() {
         // When
         RefreshToken tokenWithoutUser = RefreshToken.builder()
-                .token("orphan-token")
+                .tokenHash("orphan-token")
                 .user(null)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -233,7 +233,7 @@ class RefreshTokenTest extends BaseUnitTest {
 
         // When
         RefreshToken timestampedToken = RefreshToken.builder()
-                .token("timestamped-token")
+                .tokenHash("timestamped-token")
                 .user(testUser)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -249,7 +249,7 @@ class RefreshTokenTest extends BaseUnitTest {
     void shouldHandleTokenUpdates() {
         // Given
         RefreshToken refreshToken = RefreshToken.builder()
-                .token("updatable-token")
+                .tokenHash("updatable-token")
                 .user(testUser)
                 .expiresAt(expiresAt)
                 .isRevoked(false)
@@ -259,12 +259,12 @@ class RefreshTokenTest extends BaseUnitTest {
         String newToken = "new-token-value";
         Instant newExpiresAt = Instant.now().plus(14, ChronoUnit.DAYS);
 
-        refreshToken.setToken(newToken);
+        refreshToken.setTokenHash(newToken);
         refreshToken.setExpiresAt(newExpiresAt);
 
         // Then
         assertAll(
-                () -> assertThat(refreshToken.getToken()).isEqualTo(newToken),
+                () -> assertThat(refreshToken.getTokenHash()).isEqualTo(newToken),
                 () -> assertThat(refreshToken.getExpiresAt()).isEqualTo(newExpiresAt)
         );
     }
@@ -278,13 +278,13 @@ class RefreshTokenTest extends BaseUnitTest {
 
         // When
         RefreshToken token1 = RefreshToken.builder()
-                .token("token-for-user1")
+                .tokenHash("token-for-user1")
                 .user(user1)
                 .expiresAt(expiresAt)
                 .build();
 
         RefreshToken token2 = RefreshToken.builder()
-                .token("token-for-user2")
+                .tokenHash("token-for-user2")
                 .user(user2)
                 .expiresAt(expiresAt)
                 .build();

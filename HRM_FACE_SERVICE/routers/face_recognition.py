@@ -8,7 +8,13 @@ from services.face_recognition import (
     get_face_status_service,
     rebuild_index
 )
-from redis_queue.queue import enqueue_face_registration, get_job_status, get_queue_length, FACE_REGISTRATION_QUEUE
+from redis_queue.queue import (
+    enqueue_face_registration,
+    get_job_status,
+    get_queue_length,
+    is_job_owned_by_employee,
+    FACE_REGISTRATION_QUEUE,
+)
 from utils.response import api_success, api_error
 
 router = APIRouter(prefix="/face", tags=["Face Recognition (Internal)"])
@@ -64,12 +70,12 @@ async def register_face(
 
 
 @router.get("/register/status/{job_id}")
-async def get_registration_status(job_id: str):
+async def get_registration_status(job_id: str, employee_id: str):
     """
     Kiểm tra trạng thái job đăng ký khuôn mặt.
     """
     status = get_job_status(job_id)
-    if status is None:
+    if not is_job_owned_by_employee(status, employee_id):
         return api_error("Không tìm thấy job với ID này")
     return api_success(data={"jobId": job_id, **status})
 

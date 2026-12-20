@@ -10,6 +10,7 @@ import com.hainam.worksphere.authorization.dto.response.PermissionResponse;
 import com.hainam.worksphere.authorization.mapper.PermissionMapper;
 import com.hainam.worksphere.authorization.mapper.RoleMapper;
 import com.hainam.worksphere.authorization.security.RequirePermission;
+import com.hainam.worksphere.authorization.service.AuthorizationService;
 import com.hainam.worksphere.authorization.service.PermissionService;
 import com.hainam.worksphere.authorization.service.RolePermissionService;
 import com.hainam.worksphere.authorization.service.RoleService;
@@ -17,6 +18,7 @@ import com.hainam.worksphere.shared.constant.PermissionType;
 import com.hainam.worksphere.shared.dto.ApiResponse;
 import com.hainam.worksphere.shared.dto.PaginatedApiResponse;
 import com.hainam.worksphere.shared.dto.ResourceStatsResponse;
+import com.hainam.worksphere.auth.security.UserPrincipal;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,6 +46,7 @@ public class RoleController {
     private final PermissionService permissionService;
     private final RoleMapper roleMapper;
     private final PermissionMapper permissionMapper;
+    private final AuthorizationService authorizationService;
 
     @PostMapping
     @RequirePermission(PermissionType.MANAGE_ROLES)
@@ -94,9 +99,11 @@ public class RoleController {
     @RequirePermission(PermissionType.MANAGE_ROLES)
     public ResponseEntity<ApiResponse<RoleResponse>> updateRole(
             @PathVariable UUID roleId,
-            @Valid @RequestBody UpdateRoleRequest request) {
+            @Valid @RequestBody UpdateRoleRequest request,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
         log.info("Updating role with ID: {}", roleId);
 
+        ensureCanMutateRole(roleId, currentUser);
         Role existingRole = roleService.getRoleById(roleId);
         roleMapper.updateEntity(existingRole, request);
         Role savedRole = roleService.updateRole(roleId, existingRole);
@@ -107,9 +114,12 @@ public class RoleController {
 
     @DeleteMapping("/{roleId}")
     @RequirePermission(PermissionType.MANAGE_ROLES)
-    public ResponseEntity<ApiResponse<Void>> deleteRole(@PathVariable UUID roleId) {
+    public ResponseEntity<ApiResponse<Void>> deleteRole(
+            @PathVariable UUID roleId,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
         log.info("Deleting role with ID: {}", roleId);
 
+        ensureCanMutateRole(roleId, currentUser);
         roleService.deleteRole(roleId);
 
         return ResponseEntity.ok(ApiResponse.success("Role deleted successfully", null));
@@ -117,10 +127,12 @@ public class RoleController {
 
     @PostMapping("/{roleId}/activate")
     @RequirePermission(PermissionType.MANAGE_ROLES)
-    public ResponseEntity<ApiResponse<Void>> activateRole(@PathVariable UUID roleId) {
+    public ResponseEntity<ApiResponse<Void>> activateRole(
+            @PathVariable UUID roleId,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
         log.info("Activating role with ID: {}", roleId);
 
-        // In RoleService, I'll need to re-add these if I removed them accidentally
+        ensureCanMutateRole(roleId, currentUser);
         Role role = roleService.getRoleById(roleId);
         role.setIsActive(true);
         roleService.updateRole(roleId, role);
@@ -130,9 +142,12 @@ public class RoleController {
 
     @PostMapping("/{roleId}/deactivate")
     @RequirePermission(PermissionType.MANAGE_ROLES)
-    public ResponseEntity<ApiResponse<Void>> deactivateRole(@PathVariable UUID roleId) {
+    public ResponseEntity<ApiResponse<Void>> deactivateRole(
+            @PathVariable UUID roleId,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
         log.info("Deactivating role with ID: {}", roleId);
 
+        ensureCanMutateRole(roleId, currentUser);
         Role role = roleService.getRoleById(roleId);
         role.setIsActive(false);
         roleService.updateRole(roleId, role);
@@ -142,16 +157,19 @@ public class RoleController {
 
     @PostMapping("/{roleId}/restore")
     @RequirePermission(PermissionType.MANAGE_ROLES)
-    public ResponseEntity<ApiResponse<Void>> restoreRole(@PathVariable UUID roleId) {
+    public ResponseEntity<ApiResponse<Void>> restoreRole(
+            @PathVariable UUID roleId,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
         log.info("Restoring role with ID: {}", roleId);
 
+        ensureCanMutateRole(roleId, currentUser);
         roleService.restoreRole(roleId);
 
         return ResponseEntity.ok(ApiResponse.success("Role restored successfully", null));
     }
 
     @PostMapping("/{roleId}/permissions")
-    @RequirePermission(PermissionType.MANAGE_ROLES)
+    @RequirePermission(PermissionType.MANAGE_PERMISSIONS)
     public ResponseEntity<ApiResponse<Void>> assignPermissionsToRole(
             @PathVariable UUID roleId,
             @Valid @RequestBody AssignPermissionsToRoleRequest request) {
@@ -175,7 +193,7 @@ public class RoleController {
     }
 
     @PutMapping("/{roleId}/permissions")
-    @RequirePermission(PermissionType.MANAGE_ROLES)
+    @RequirePermission(PermissionType.MANAGE_PERMISSIONS)
     public ResponseEntity<ApiResponse<Void>> syncPermissionsToRole(
             @PathVariable UUID roleId,
             @Valid @RequestBody AssignPermissionsToRoleRequest request) {
@@ -187,7 +205,7 @@ public class RoleController {
     }
 
     @DeleteMapping("/{roleId}/permissions")
-    @RequirePermission(PermissionType.MANAGE_ROLES)
+    @RequirePermission(PermissionType.MANAGE_PERMISSIONS)
     public ResponseEntity<ApiResponse<Void>> removePermissionsFromRole(
             @PathVariable UUID roleId,
             @RequestBody List<UUID> permissionIds) {
@@ -215,5 +233,11 @@ public class RoleController {
         log.info("Fetching role statistics");
         ResourceStatsResponse stats = roleService.getRoleStats();
         return ResponseEntity.ok(ApiResponse.success("Role statistics retrieved successfully", stats));
+    }
+
+    private void ensureCanMutateRole(UUID roleId, UserPrincipal currentUser) {
+        if (roleService.isSystemRole(roleId) && !authorizationService.isSuperAdmin(currentUser.getId())) {
+            throw new AccessDeniedException("Only a super administrator can modify a system role");
+        }
     }
 }

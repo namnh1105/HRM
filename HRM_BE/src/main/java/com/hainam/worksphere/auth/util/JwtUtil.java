@@ -12,6 +12,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -60,6 +63,42 @@ public class JwtUtil {
         }
     }
 
+    public Claims extractClaimsForRevocation(String token) {
+        try {
+            return Jwts
+                    .parserBuilder()
+                    .setSigningKey(getSignInKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+        } catch (ExpiredJwtException e) {
+            return e.getClaims();
+        } catch (UnsupportedJwtException e) {
+            log.warn("JWT token is unsupported: {}", e.getMessage());
+            throw InvalidTokenException.invalid();
+        } catch (MalformedJwtException e) {
+            log.warn("JWT token is malformed: {}", e.getMessage());
+            throw InvalidTokenException.malformed();
+        } catch (SecurityException | IllegalArgumentException e) {
+            log.warn("JWT token is invalid: {}", e.getMessage());
+            throw InvalidTokenException.invalid();
+        }
+    }
+
+    public String getTokenRevocationId(String token) {
+        String tokenId = extractClaimsForRevocation(token).getId();
+        if (tokenId != null) {
+            return tokenId;
+        }
+
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is not available", exception);
+        }
+    }
+
     private Boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
@@ -78,17 +117,22 @@ public class JwtUtil {
     }
 
     public String generateAccessToken(Map<String, Object> extraClaims, UserDetails userDetails) {
-        return buildToken(extraClaims, userDetails, jwtProperties.getAccessTokenExpiration());
+        Map<String, Object> accessClaims = new HashMap<>(extraClaims);
+        accessClaims.put("tokenType", "access");
+        return buildToken(accessClaims, userDetails, jwtProperties.getAccessTokenExpiration());
     }
 
     public String generateRefreshToken(UserDetails userDetails) {
-        return buildToken(new HashMap<>(), userDetails, jwtProperties.getRefreshTokenExpiration());
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("tokenType", "refresh");
+        return buildToken(extraClaims, userDetails, jwtProperties.getRefreshTokenExpiration());
     }
 
     private String buildToken(Map<String, Object> extraClaims, UserDetails userDetails, long expiration) {
         return Jwts
                 .builder()
                 .setClaims(extraClaims)
+                .setId(java.util.UUID.randomUUID().toString())
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))

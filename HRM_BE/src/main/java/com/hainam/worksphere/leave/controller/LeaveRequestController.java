@@ -2,6 +2,7 @@ package com.hainam.worksphere.leave.controller;
 
 import com.hainam.worksphere.auth.security.UserPrincipal;
 import com.hainam.worksphere.authorization.security.RequirePermission;
+import com.hainam.worksphere.authorization.service.AuthorizationService;
 import com.hainam.worksphere.employee.dto.response.EmployeeResponse;
 import com.hainam.worksphere.employee.service.EmployeeService;
 import com.hainam.worksphere.leave.domain.LeaveRequestStatus;
@@ -40,6 +41,7 @@ public class LeaveRequestController {
 
     private final LeaveRequestService leaveRequestService;
     private final EmployeeService employeeService;
+    private final AuthorizationService authorizationService;
 
     @PostMapping
     @Operation(summary = "Create a new leave request")
@@ -68,7 +70,7 @@ public class LeaveRequestController {
 
     @GetMapping("/me")
     @Operation(summary = "Get my leave requests")
-    @RequirePermission(PermissionType.VIEW_LEAVE_REQUEST)
+    @RequirePermission(PermissionType.VIEW_OWN_LEAVE_REQUEST)
     public ResponseEntity<PaginatedApiResponse<LeaveRequestResponse>> getMyLeaveRequests(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @PageableDefault(size = 10) Pageable pageable
@@ -90,11 +92,14 @@ public class LeaveRequestController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get leave request by ID")
-    @RequirePermission(PermissionType.VIEW_LEAVE_REQUEST)
     public ResponseEntity<ApiResponse<LeaveRequestResponse>> getLeaveRequestById(
-            @PathVariable UUID id
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        LeaveRequestResponse response = leaveRequestService.getLeaveRequestById(id);
+        boolean canViewAll = authorizationService.hasPermission(
+                userPrincipal.getId(), PermissionType.VIEW_LEAVE_REQUEST);
+        LeaveRequestResponse response = leaveRequestService.getLeaveRequestByIdForUser(
+                id, userPrincipal.getId(), canViewAll);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

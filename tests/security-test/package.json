@@ -1,0 +1,17 @@
+{
+  "name": "hrm-security-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OWASP security checks for explicitly approved HRM test environments",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "pretest": "node test-with-log.mjs prepare",
+    "test": "node test-with-log.mjs run",
+    "security:audit:npm": "node audit-npm-dependencies.mjs",
+    "security:audit:secrets": "node audit-secrets.mjs",
+    "security:sbom:npm": "node generate-npm-sbom.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

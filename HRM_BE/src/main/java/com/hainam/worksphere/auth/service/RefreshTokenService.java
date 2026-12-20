@@ -12,6 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,20 +27,42 @@ public class RefreshTokenService {
     private final JwtUtil jwtUtil;
 
     @Transactional
-    public RefreshToken createRefreshToken(User user) {
+    public String createRefreshToken(User user) {
         refreshTokenRepository.revokeAllTokensByUser(user);
+        return persistNewToken(user);
+    }
 
+    @Transactional
+    public String rotateToken(RefreshToken currentToken) {
+        if (refreshTokenRepository.revokeIfActive(currentToken.getId(), Instant.now()) != 1) {
+            throw RefreshTokenException.revoked();
+        }
+        currentToken.setIsRevoked(true);
+        return persistNewToken(currentToken.getUser());
+    }
+
+    private String persistNewToken(User user) {
+        String rawToken = UUID.randomUUID().toString();
         RefreshToken refreshToken = RefreshToken.builder()
-                .token(UUID.randomUUID().toString())
+                .tokenHash(hashToken(rawToken))
                 .user(user)
                 .expiresAt(Instant.now().plusSeconds(jwtUtil.getRefreshTokenExpiration() / 1000))
                 .build();
-
-        return refreshTokenRepository.save(refreshToken);
+        refreshTokenRepository.save(refreshToken);
+        return rawToken;
     }
 
     public Optional<RefreshToken> findByToken(String token) {
-        return refreshTokenRepository.findByTokenAndIsRevokedFalse(token);
+        return refreshTokenRepository.findByTokenHashAndIsRevokedFalse(hashToken(token));
+    }
+
+    private String hashToken(String token) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is not available", exception);
+        }
     }
 
     @Transactional

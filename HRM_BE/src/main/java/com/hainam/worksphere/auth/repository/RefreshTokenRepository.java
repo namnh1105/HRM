@@ -16,15 +16,17 @@ import java.util.UUID;
 @Repository
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
 
-    Optional<RefreshToken> findByToken(String token);
-
-    Optional<RefreshToken> findByTokenAndIsRevokedFalse(String token);
+    Optional<RefreshToken> findByTokenHashAndIsRevokedFalse(String tokenHash);
 
     List<RefreshToken> findByUserAndIsRevokedFalse(User user);
 
     @Modifying
     @Query("UPDATE RefreshToken rt SET rt.isRevoked = true WHERE rt.user = :user")
     void revokeAllTokensByUser(@Param("user") User user);
+
+    @Modifying
+    @Query("UPDATE RefreshToken rt SET rt.isRevoked = true WHERE rt.id = :id AND rt.isRevoked = false AND rt.expiresAt > :now")
+    int revokeIfActive(@Param("id") UUID id, @Param("now") Instant now);
 
     @Modifying
     @Query("UPDATE RefreshToken rt SET rt.isRevoked = true WHERE rt.expiresAt < :now")

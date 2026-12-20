@@ -51,7 +51,11 @@ def enqueue_task(queue_name: str, task: dict) -> str:
     # Lưu trạng thái job
     client.set(
         f"{JOB_STATUS_PREFIX}{job_id}",
-        json.dumps({"status": STATUS_PENDING, "created_at": job_data["created_at"]}),
+        json.dumps({
+            "status": STATUS_PENDING,
+            "created_at": job_data["created_at"],
+            **({"employee_id": task["employee_id"]} if task.get("employee_id") else {}),
+        }),
         ex=3600,  # TTL 1 giờ
     )
 
@@ -79,7 +83,7 @@ def dequeue_task(queue_name: str, timeout: int = 0) -> Optional[Dict[str, Any]]:
     return None
 
 
-def update_job_status(job_id: str, status: str, result: dict = None):
+def update_job_status(job_id: str, status: str, result: dict = None, employee_id: str = None):
     """Cập nhật trạng thái của job."""
     client = get_redis_client()
 
@@ -87,6 +91,8 @@ def update_job_status(job_id: str, status: str, result: dict = None):
         "status": status,
         "updated_at": now_local().isoformat(),
     }
+    if employee_id:
+        status_data["employee_id"] = employee_id
     if result:
         status_data["result"] = result
 
@@ -104,6 +110,10 @@ def get_job_status(job_id: str) -> Optional[Dict[str, Any]]:
     if data:
         return json.loads(data.decode("utf-8"))
     return None
+
+
+def is_job_owned_by_employee(status: Optional[Dict[str, Any]], employee_id: str) -> bool:
+    return status is not None and status.get("employee_id") == employee_id
 
 
 def get_queue_length(queue_name: str) -> int:
