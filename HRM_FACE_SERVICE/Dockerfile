@@ -14,23 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 
 # Install Python dependencies
-RUN pip install --no-cache-dir --user \
-    fastapi \
-    uvicorn[standard] \
-    sqlalchemy[asyncio] \
-    asyncpg \
-    pydantic[email] \
-    pydantic-settings \
-    python-multipart \
-    opencv-python-headless \
-    numpy \
-    geopy \
-    insightface \
-    onnxruntime \
-    faiss-cpu \
-    redis \
-    psycopg2-binary \
-    tzdata
+RUN pip install --no-cache-dir --user -r requirements.txt
 
 # Runtime stage  
 FROM python:3.10-slim

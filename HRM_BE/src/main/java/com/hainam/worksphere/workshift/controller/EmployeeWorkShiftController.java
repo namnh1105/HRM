@@ -2,6 +2,8 @@ package com.hainam.worksphere.workshift.controller;
 
 import com.hainam.worksphere.auth.security.UserPrincipal;
 import com.hainam.worksphere.authorization.security.RequirePermission;
+import com.hainam.worksphere.authorization.service.AuthorizationService;
+import com.hainam.worksphere.employee.service.EmployeeService;
 import com.hainam.worksphere.shared.constant.PermissionType;
 import com.hainam.worksphere.shared.dto.ApiResponse;
 import com.hainam.worksphere.workshift.dto.request.AssignWorkShiftRequest;
@@ -31,93 +33,130 @@ import java.util.UUID;
 public class EmployeeWorkShiftController {
 
     private final EmployeeWorkShiftService employeeWorkShiftService;
+    private final EmployeeService employeeService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping
     @Operation(summary = "Get all work shift assignments")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
-    public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getAllActive() {
-        List<EmployeeWorkShiftResponse> response = employeeWorkShiftService.getAllActive();
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
+    public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getAllActive(
+            @AuthenticationPrincipal UserPrincipal userPrincipal
+    ) {
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        List<EmployeeWorkShiftResponse> response = managerId == null
+                ? employeeWorkShiftService.getAllActive()
+                : employeeWorkShiftService.getAllActiveForManager(managerId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/employee/{employeeId}")
     @Operation(summary = "Get all work shift assignments for an employee")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getByEmployeeId(
-            @PathVariable UUID employeeId
+            @PathVariable UUID employeeId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        List<EmployeeWorkShiftResponse> response = employeeWorkShiftService.getByEmployeeId(employeeId);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        List<EmployeeWorkShiftResponse> response = managerId == null
+                ? employeeWorkShiftService.getByEmployeeId(employeeId)
+                : employeeWorkShiftService.getByEmployeeIdForManager(managerId, employeeId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/employee/{employeeId}/date")
     @Operation(summary = "Get work shift assignments for an employee on a specific date")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getByEmployeeIdAndDate(
             @PathVariable UUID employeeId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        List<EmployeeWorkShiftResponse> response = employeeWorkShiftService.getByEmployeeIdAndDate(employeeId, date);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        List<EmployeeWorkShiftResponse> response = managerId == null
+                ? employeeWorkShiftService.getByEmployeeIdAndDate(employeeId, date)
+                : employeeWorkShiftService.getByEmployeeIdAndDateForManager(managerId, employeeId, date);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/work-shift/{workShiftId}")
     @Operation(summary = "Get all employees assigned to a work shift")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getByWorkShiftId(
-            @PathVariable UUID workShiftId
+            @PathVariable UUID workShiftId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        List<EmployeeWorkShiftResponse> response = employeeWorkShiftService.getByWorkShiftId(workShiftId);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        List<EmployeeWorkShiftResponse> response = managerId == null
+                ? employeeWorkShiftService.getByWorkShiftId(workShiftId)
+                : employeeWorkShiftService.getByWorkShiftIdForManager(managerId, workShiftId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get work shift assignment by ID")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<EmployeeWorkShiftResponse>> getById(
-            @PathVariable UUID id
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        EmployeeWorkShiftResponse response = employeeWorkShiftService.getById(id);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        EmployeeWorkShiftResponse response = managerId == null
+                ? employeeWorkShiftService.getById(id)
+                : employeeWorkShiftService.getByIdForManager(managerId, id);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @PostMapping
     @Operation(summary = "Assign a work shift to an employee")
-    @RequirePermission(PermissionType.CREATE_WORK_SHIFT)
+    @RequirePermission(PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<EmployeeWorkShiftResponse>> assignWorkShift(
             @Valid @RequestBody AssignWorkShiftRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        EmployeeWorkShiftResponse response = employeeWorkShiftService.assignWorkShift(request, userPrincipal.getId());
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        EmployeeWorkShiftResponse response = managerId == null
+                ? employeeWorkShiftService.assignWorkShift(request, userPrincipal.getId())
+                : employeeWorkShiftService.assignWorkShiftForManager(
+                        request, userPrincipal.getId(), managerId);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Work shift assigned successfully", response));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update a work shift assignment")
-    @RequirePermission(PermissionType.UPDATE_WORK_SHIFT)
+    @RequirePermission(PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<EmployeeWorkShiftResponse>> updateAssignment(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateAssignWorkShiftRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        EmployeeWorkShiftResponse response = employeeWorkShiftService.updateAssignment(id, request, userPrincipal.getId());
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        EmployeeWorkShiftResponse response = managerId == null
+                ? employeeWorkShiftService.updateAssignment(id, request, userPrincipal.getId())
+                : employeeWorkShiftService.updateAssignmentForManager(
+                        id, request, userPrincipal.getId(), managerId);
         return ResponseEntity.ok(ApiResponse.success("Work shift assignment updated successfully", response));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Remove a work shift assignment")
-    @RequirePermission(PermissionType.DELETE_WORK_SHIFT)
+    @RequirePermission(PermissionType.MANAGE_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<Void>> deleteAssignment(
             @PathVariable UUID id,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        employeeWorkShiftService.softDelete(id, userPrincipal.getId());
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        if (managerId == null) {
+            employeeWorkShiftService.softDelete(id, userPrincipal.getId());
+        } else {
+            employeeWorkShiftService.softDeleteForManager(id, userPrincipal.getId(), managerId);
+        }
         return ResponseEntity.ok(ApiResponse.success("Work shift assignment removed successfully", null));
     }
 
     @GetMapping("/my-shifts")
     @Operation(summary = "Get current user's work shift assignments for today")
+    @RequirePermission(PermissionType.VIEW_OWN_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getMyShiftsToday(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
@@ -129,6 +168,7 @@ public class EmployeeWorkShiftController {
 
     @GetMapping("/me")
     @Operation(summary = "Get all work shift assignments for current user")
+    @RequirePermission(PermissionType.VIEW_OWN_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getMyAllShifts(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
@@ -140,11 +180,22 @@ public class EmployeeWorkShiftController {
 
     @GetMapping("/store/{storeId}")
     @Operation(summary = "Get all work shift assignments in a store")
-    @RequirePermission(PermissionType.VIEW_WORK_SHIFT)
+    @RequirePermission(PermissionType.VIEW_EMPLOYEE_WORK_SHIFT)
     public ResponseEntity<ApiResponse<List<EmployeeWorkShiftResponse>>> getByStoreId(
-            @PathVariable UUID storeId
+            @PathVariable UUID storeId,
+            @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        List<EmployeeWorkShiftResponse> response = employeeWorkShiftService.getByStoreId(storeId);
+        UUID managerId = getManagerScopeId(userPrincipal.getId());
+        List<EmployeeWorkShiftResponse> response = managerId == null
+                ? employeeWorkShiftService.getByStoreId(storeId)
+                : employeeWorkShiftService.getByStoreIdForManager(managerId, storeId);
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    private UUID getManagerScopeId(UUID userId) {
+        if (authorizationService.hasPermission(userId, PermissionType.CREATE_WORK_SHIFT)) {
+            return null;
+        }
+        return employeeService.getEmployeeByUserId(userId).getId();
     }
 }

@@ -37,7 +37,8 @@ public interface PermissionRepository extends JpaRepository<Permission, UUID> {
            "JOIN p.rolePermissions rp " +
            "JOIN rp.role r " +
            "JOIN UserRole ur ON ur.role.id = r.id " +
-           "WHERE ur.userId = :userId AND ur.isActive = true AND rp.isActive = true AND p.isActive = true AND p.isDeleted = false")
+           "WHERE ur.userId = :userId AND ur.isActive = true AND r.isActive = true AND r.isDeleted = false " +
+           "AND rp.isActive = true AND p.isActive = true AND p.isDeleted = false")
     List<Permission> findByUserId(@Param("userId") UUID userId);
 
     List<Permission> findByCodeInAndIsDeletedFalse(Set<String> codes);

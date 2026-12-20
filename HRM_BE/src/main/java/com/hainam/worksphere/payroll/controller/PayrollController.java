@@ -50,7 +50,7 @@ public class PayrollController {
 
     @GetMapping("/me")
     @Operation(summary = "Get current employee's payrolls")
-    @RequirePermission(PermissionType.VIEW_PAYROLL)
+    @RequirePermission(PermissionType.VIEW_OWN_PAYROLL)
     public ResponseEntity<ApiResponse<List<PayrollResponse>>> getMyPayrolls(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {

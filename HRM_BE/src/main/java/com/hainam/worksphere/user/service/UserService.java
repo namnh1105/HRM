@@ -1,6 +1,7 @@
 package com.hainam.worksphere.user.service;
 
 import com.hainam.worksphere.auth.security.UserPrincipal;
+import com.hainam.worksphere.authorization.service.UserRoleService;
 import com.hainam.worksphere.shared.audit.annotation.AuditAction;
 import com.hainam.worksphere.shared.audit.domain.ActionType;
 import com.hainam.worksphere.shared.audit.util.AuditContext;
@@ -39,6 +40,7 @@ public class UserService {
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final UserRoleService userRoleService;
 
     public UserResponse getCurrentUser(UserPrincipal userPrincipal) {
         User user = userRepository.findActiveById(userPrincipal.getId())
@@ -112,6 +114,7 @@ public class UserService {
     public UserResponse deactivateUser(UUID userId, UUID updatedBy) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> UserNotFoundException.byId(userId.toString()));
+        ensureNotLastPrivilegedAccount(user);
         user.setIsEnabled(false);
         user.setUpdatedBy(updatedBy);
         User savedUser = userRepository.save(user);
@@ -183,6 +186,7 @@ public class UserService {
         User user = userRepository.findActiveById(userPrincipal.getId())
                 .orElseThrow(() -> UserNotFoundException.byId(userPrincipal.getId().toString()));
 
+        ensureNotLastPrivilegedAccount(user);
         user.setIsEnabled(false);
         user.setUpdatedBy(userPrincipal.getId());
         userRepository.save(user);
@@ -200,6 +204,7 @@ public class UserService {
         User user = userRepository.findActiveById(userId)
                 .orElseThrow(() -> UserNotFoundException.byId(userId.toString()));
 
+        ensureNotLastPrivilegedAccount(user);
         AuditContext.registerDeleted(user);
 
         user.setIsDeleted(true);
@@ -213,6 +218,12 @@ public class UserService {
     @Transactional
     public void softDeleteCurrentUser(UserPrincipal userPrincipal) {
         softDeleteUser(userPrincipal.getId(), userPrincipal.getId());
+    }
+
+    private void ensureNotLastPrivilegedAccount(User user) {
+        if (Boolean.TRUE.equals(user.getIsEnabled()) && !Boolean.TRUE.equals(user.getIsDeleted())) {
+            userRoleService.ensureUserIsNotLastPrivilegedAccount(user.getId());
+        }
     }
 
     @Transactional
@@ -241,6 +252,7 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> UserNotFoundException.byId(userId.toString()));
 
+        ensureNotLastPrivilegedAccount(user);
         userRepository.delete(user);
     }
 

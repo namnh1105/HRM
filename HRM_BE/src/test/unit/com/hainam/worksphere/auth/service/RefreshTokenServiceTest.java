@@ -15,6 +15,8 @@ import org.mockito.Mock;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,18 +54,21 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         // Given
         long refreshTokenExpiration = 604800000L; // 7 days in milliseconds
         when(jwtUtil.getRefreshTokenExpiration()).thenReturn(refreshTokenExpiration);
-        when(refreshTokenRepository.save(any(RefreshToken.class))).thenReturn(testRefreshToken);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        RefreshToken result = refreshTokenService.createRefreshToken(testUser);
+        String result = refreshTokenService.createRefreshToken(testUser);
 
         // Then
         assertAll(
             () -> assertThat(result).isNotNull(),
-            () -> assertThat(result.getUser()).isEqualTo(testUser),
-            () -> assertThat(result.getToken()).isNotNull(),
+            () -> assertThat(result).isNotEqualTo(testRefreshToken.getTokenHash()),
+            () -> assertThat(testRefreshToken.getTokenHash()).isNotNull(),
             () -> verify(refreshTokenRepository).revokeAllTokensByUser(testUser),
-            () -> verify(refreshTokenRepository).save(any(RefreshToken.class))
+            () -> verify(refreshTokenRepository).save(argThat(token ->
+                    token.getUser().equals(testUser)
+                            && token.getTokenHash().equals(sha256(result))
+                            && !token.getTokenHash().equals(result)))
         );
     }
 
@@ -72,7 +77,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
     void shouldFindRefreshTokenByTokenSuccessfully() {
         // Given
         String tokenValue = "test-refresh-token";
-        when(refreshTokenRepository.findByTokenAndIsRevokedFalse(tokenValue))
+        when(refreshTokenRepository.findByTokenHashAndIsRevokedFalse(sha256(tokenValue)))
                 .thenReturn(Optional.of(testRefreshToken));
 
         // When
@@ -82,7 +87,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         assertAll(
             () -> assertThat(result).isPresent(),
             () -> assertThat(result.get()).isEqualTo(testRefreshToken),
-            () -> verify(refreshTokenRepository).findByTokenAndIsRevokedFalse(tokenValue)
+            () -> verify(refreshTokenRepository).findByTokenHashAndIsRevokedFalse(sha256(tokenValue))
         );
     }
 
@@ -91,7 +96,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
     void shouldReturnEmptyWhenRefreshTokenNotFound() {
         // Given
         String nonExistentToken = "non-existent-token";
-        when(refreshTokenRepository.findByTokenAndIsRevokedFalse(nonExistentToken))
+        when(refreshTokenRepository.findByTokenHashAndIsRevokedFalse(sha256(nonExistentToken)))
                 .thenReturn(Optional.empty());
 
         // When
@@ -100,7 +105,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         // Then
         assertAll(
             () -> assertThat(result).isEmpty(),
-            () -> verify(refreshTokenRepository).findByTokenAndIsRevokedFalse(nonExistentToken)
+            () -> verify(refreshTokenRepository).findByTokenHashAndIsRevokedFalse(sha256(nonExistentToken))
         );
     }
 
@@ -124,7 +129,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         // Given
         RefreshToken expiredToken = RefreshToken.builder()
                 .id(UUID.randomUUID())
-                .token("expired-token")
+                .tokenHash("expired-token")
                 .user(testUser)
                 .expiresAt(Instant.now().minus(1, ChronoUnit.HOURS))
                 .isRevoked(false)
@@ -145,7 +150,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         // Given
         RefreshToken revokedToken = RefreshToken.builder()
                 .id(UUID.randomUUID())
-                .token("revoked-token")
+                .tokenHash("revoked-token")
                 .user(testUser)
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(true)
@@ -174,7 +179,7 @@ class RefreshTokenServiceTest extends BaseUnitTest {
     @DisplayName("Should revoke specific token successfully")
     void shouldRevokeSpecificTokenSuccessfully() {
         // Given
-        when(refreshTokenRepository.save(any(RefreshToken.class))).thenReturn(testRefreshToken);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
         refreshTokenService.revokeToken(testRefreshToken);
@@ -202,10 +207,10 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         // Given
         long refreshTokenExpiration = 604800000L;
         when(jwtUtil.getRefreshTokenExpiration()).thenReturn(refreshTokenExpiration);
-        when(refreshTokenRepository.save(any(RefreshToken.class))).thenReturn(testRefreshToken);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        RefreshToken result = refreshTokenService.createRefreshToken(testUser);
+        String result = refreshTokenService.createRefreshToken(testUser);
 
         // Then
         assertAll(
@@ -245,14 +250,14 @@ class RefreshTokenServiceTest extends BaseUnitTest {
         when(jwtUtil.getRefreshTokenExpiration()).thenReturn(refreshTokenExpiration);
 
         RefreshToken token1 = RefreshToken.builder()
-                .token("token-1")
+                .tokenHash("token-hash-1")
                 .user(testUser)
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(false)
                 .build();
 
         RefreshToken token2 = RefreshToken.builder()
-                .token("token-2")
+                .tokenHash("token-hash-2")
                 .user(testUser)
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(false)
@@ -263,10 +268,55 @@ class RefreshTokenServiceTest extends BaseUnitTest {
                 .thenReturn(token2);
 
         // When
-        RefreshToken result1 = refreshTokenService.createRefreshToken(testUser);
-        RefreshToken result2 = refreshTokenService.createRefreshToken(testUser);
+        String result1 = refreshTokenService.createRefreshToken(testUser);
+        String result2 = refreshTokenService.createRefreshToken(testUser);
 
         // Then
-        assertThat(result1.getToken()).isNotEqualTo(result2.getToken());
+        assertThat(result1).isNotEqualTo(result2);
+    }
+
+    @Test
+    @DisplayName("Should rotate refresh tokens once and persist only the replacement hash")
+    void shouldRotateRefreshTokenOnce() {
+        testRefreshToken.setId(UUID.randomUUID());
+        testRefreshToken.setIsRevoked(false);
+        testRefreshToken.setExpiresAt(Instant.now().plus(7, ChronoUnit.DAYS));
+        when(jwtUtil.getRefreshTokenExpiration()).thenReturn(604800000L);
+        when(refreshTokenRepository.revokeIfActive(eq(testRefreshToken.getId()), any(Instant.class))).thenReturn(1);
+        when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        String replacement = refreshTokenService.rotateToken(testRefreshToken);
+
+        assertAll(
+                () -> assertThat(replacement).isNotEqualTo(testRefreshToken.getTokenHash()),
+                () -> assertThat(testRefreshToken.getIsRevoked()).isTrue(),
+                () -> verify(refreshTokenRepository).revokeIfActive(eq(testRefreshToken.getId()), any(Instant.class)),
+                () -> verify(refreshTokenRepository).save(argThat(token ->
+                        token.getTokenHash().equals(sha256(replacement))
+                                && !token.getTokenHash().equals(replacement)))
+        );
+    }
+
+    @Test
+    @DisplayName("Should reject a refresh token that has already been consumed")
+    void shouldRejectAlreadyUsedRefreshToken() {
+        testRefreshToken.setId(UUID.randomUUID());
+        when(refreshTokenRepository.revokeIfActive(eq(testRefreshToken.getId()), any(Instant.class))).thenReturn(0);
+
+        assertThatThrownBy(() -> refreshTokenService.rotateToken(testRefreshToken))
+                .isInstanceOf(RefreshTokenException.class)
+                .hasMessageContaining("revoked");
+
+        verify(refreshTokenRepository, never()).save(any(RefreshToken.class));
+    }
+
+    private static String sha256(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (Exception exception) {
+            throw new AssertionError(exception);
+        }
     }
 }

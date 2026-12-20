@@ -86,7 +86,7 @@ public class TestFixtures {
     public static RefreshToken createTestRefreshToken() {
         return RefreshToken.builder()
                 .id(UUID.randomUUID())
-                .token("test-refresh-token")
+                .tokenHash("e1e3f6b58cdd0bcfb4d592e86dfd6ed781f099d4b8af4426be7d4a0f4e76200a")
                 .user(createTestUser())
                 .expiresAt(Instant.now().plus(7, ChronoUnit.DAYS))
                 .isRevoked(false)

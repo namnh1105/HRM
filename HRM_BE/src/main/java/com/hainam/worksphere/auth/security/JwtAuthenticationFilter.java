@@ -2,6 +2,7 @@ package com.hainam.worksphere.auth.security;
 
 import com.hainam.worksphere.auth.service.TokenBlacklistService;
 import com.hainam.worksphere.auth.util.JwtUtil;
+import com.hainam.worksphere.auth.service.AccessTokenRevocationService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,6 +26,7 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final AccessTokenRevocationService accessTokenRevocationService;
     private final UserDetailsService userDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
 
@@ -57,6 +59,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
+                if (jwtUtil.isTokenValid(jwt, userDetails)
+                        && !accessTokenRevocationService.isRevoked(jwt)) {
                 if (userDetails.isEnabled() && jwtUtil.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,

@@ -172,6 +172,7 @@ public class RolePermissionService {
     }
 
     @Transactional
+    @CacheEvict(value = CacheConfig.USER_PERMISSIONS_CACHE, allEntries = true)
     public void assignPermissionsToRole(UUID roleId, List<UUID> permissionIds) {
         for (UUID permissionId : permissionIds) {
             try {
@@ -183,6 +184,7 @@ public class RolePermissionService {
     }
 
     @Transactional
+    @CacheEvict(value = CacheConfig.USER_PERMISSIONS_CACHE, allEntries = true)
     public void removePermissionsFromRole(UUID roleId, List<UUID> permissionIds) {
         for (UUID permissionId : permissionIds) {
             removePermissionFromRole(roleId, permissionId);

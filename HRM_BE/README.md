@@ -30,14 +30,15 @@ DB_NAME=worksphere_db
 DB_USERNAME=postgres
 DB_PASSWORD=your_password
 
-# JWT Configuration (Generate your own secret)
-JWT_SECRET=your_base64_encoded_secret
+# JWT Configuration (generate a unique secret with `openssl rand -base64 32`)
+JWT_SECRET=<paste-generated-base64-value>
 JWT_ACCESS_TOKEN_EXPIRATION=900000
 JWT_REFRESH_TOKEN_EXPIRATION=604800000
 
 # Server Configuration
 SERVER_PORT=8080
 ```
+Generate the JWT key before starting the application with `openssl rand -base64 32`.
 
 ### 2. Database Setup
 
@@ -61,7 +62,7 @@ redis-server
 
 ## API Documentation
 
-Once the application is running, access Swagger UI at:
+Swagger UI and OpenAPI are disabled by default. For local development only, enable them with `SPRINGDOC_ENABLED=true`:
 - **Swagger UI**: http://localhost:8080/swagger-ui.html
 - **API Docs**: http://localhost:8080/v3/api-docs
 
@@ -97,6 +98,10 @@ Once the application is running, access Swagger UI at:
 | `REDIS_HOST` | Redis host | localhost | - |
 | `REDIS_PORT` | Redis port | 6379 | - |
 | `JWT_SECRET` | JWT signing secret (base64) | - | - |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated exact browser origins | `http://localhost:3000` | - |
+| `RATE_LIMIT_ENABLED` | Enable request rate limiting | `true` | `true`, `false` |
+| `SPRINGDOC_ENABLED` | Enable Swagger/OpenAPI (development only) | `false` | `true`, `false` |
+| `RBAC_ENABLED` | Enforce role permissions | `true` | `true`, `false` |
 | `JWT_ACCESS_TOKEN_EXPIRATION` | Access token expiration (ms) | 900000 | - |
 | `JWT_REFRESH_TOKEN_EXPIRATION` | Refresh token expiration (ms) | 604800000 | - |
 | `SERVER_PORT` | Server port | 8080 | - |
@@ -166,6 +171,8 @@ src/main/java/com/hainam/worksphere/
 - **Token Revocation**: Support for logout and logout-all functionality
 - **CORS**: Configurable CORS policy
 - **Input Validation**: Jakarta Bean Validation
+- **RBAC**: Permission enforcement is enabled by default; startup synchronizes permissions for the built-in roles
+- **Manager scope**: Employee and work-shift access is limited to active departments assigned through `Department.manager`
 
 ## Development
 
@@ -211,9 +218,9 @@ docker-compose down
 # Build the Docker image
 docker build -t worksphere:latest .
 
-# Run the container
+# Set JWT_SECRET to the output of `openssl rand -base64 32` before running.
 docker run -p 8080:8080 \
-  -e JWT_SECRET=your-secret \
+  -e JWT_SECRET="$JWT_SECRET" \
   -e GOOGLE_OAUTH2_CLIENT_ID=your-client-id \
   worksphere:latest
 ```

@@ -93,7 +93,7 @@ public class AttendanceController {
 
     @GetMapping("/me/today")
     @Operation(summary = "Get current employee's today attendance")
-    @RequirePermission(PermissionType.VIEW_ATTENDANCE)
+    @RequirePermission(PermissionType.VIEW_OWN_ATTENDANCE)
     public ResponseEntity<ApiResponse<AttendanceResponse>> getTodayAttendance(
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
@@ -104,7 +104,7 @@ public class AttendanceController {
 
     @GetMapping("/me/history")
     @Operation(summary = "Get current employee's attendance history")
-    @RequirePermission(PermissionType.VIEW_ATTENDANCE)
+    @RequirePermission(PermissionType.VIEW_OWN_ATTENDANCE)
     public ResponseEntity<PaginatedApiResponse<AttendanceResponse>> getMyAttendanceHistory(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestParam("startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,

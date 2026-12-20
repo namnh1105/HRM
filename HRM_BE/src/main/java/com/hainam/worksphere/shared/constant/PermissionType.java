@@ -51,12 +51,16 @@ public final class PermissionType {
 
     // Attendance management permissions
     public static final String VIEW_ATTENDANCE = "VIEW_ATTENDANCE";
+    public static final String VIEW_OWN_ATTENDANCE = "VIEW_OWN_ATTENDANCE";
     public static final String CREATE_ATTENDANCE = "CREATE_ATTENDANCE";
     public static final String UPDATE_ATTENDANCE = "UPDATE_ATTENDANCE";
     public static final String DELETE_ATTENDANCE = "DELETE_ATTENDANCE";
 
     // Work shift management permissions
     public static final String VIEW_WORK_SHIFT = "VIEW_WORK_SHIFT";
+    public static final String VIEW_OWN_WORK_SHIFT = "VIEW_OWN_WORK_SHIFT";
+    public static final String VIEW_EMPLOYEE_WORK_SHIFT = "VIEW_EMPLOYEE_WORK_SHIFT";
+    public static final String MANAGE_EMPLOYEE_WORK_SHIFT = "MANAGE_EMPLOYEE_WORK_SHIFT";
     public static final String CREATE_WORK_SHIFT = "CREATE_WORK_SHIFT";
     public static final String UPDATE_WORK_SHIFT = "UPDATE_WORK_SHIFT";
     public static final String DELETE_WORK_SHIFT = "DELETE_WORK_SHIFT";
@@ -77,9 +81,11 @@ public final class PermissionType {
 
     // Leave request permissions
     public static final String VIEW_LEAVE_REQUEST = "VIEW_LEAVE_REQUEST";
+    public static final String VIEW_OWN_LEAVE_REQUEST = "VIEW_OWN_LEAVE_REQUEST";
     public static final String CREATE_LEAVE_REQUEST = "CREATE_LEAVE_REQUEST";
     public static final String APPROVE_LEAVE_REQUEST = "APPROVE_LEAVE_REQUEST";
     public static final String DELETE_LEAVE_REQUEST = "DELETE_LEAVE_REQUEST";
+    public static final String VIEW_REPORT = "VIEW_REPORT";
 
     // Contract management permissions
     public static final String VIEW_CONTRACT = "VIEW_CONTRACT";
@@ -89,6 +95,7 @@ public final class PermissionType {
 
     // Payroll management permissions
     public static final String VIEW_PAYROLL = "VIEW_PAYROLL";
+    public static final String VIEW_OWN_PAYROLL = "VIEW_OWN_PAYROLL";
     public static final String CREATE_PAYROLL = "CREATE_PAYROLL";
     public static final String UPDATE_PAYROLL = "UPDATE_PAYROLL";
     public static final String DELETE_PAYROLL = "DELETE_PAYROLL";
@@ -177,11 +184,15 @@ public final class PermissionType {
             new PermissionDef(DELETE_EMPLOYEE_SALARY, "Delete employee salaries", "EMPLOYEE_SALARY", "DELETE"),
 
             new PermissionDef(VIEW_ATTENDANCE, "View attendance records", "ATTENDANCE", "VIEW"),
+            new PermissionDef(VIEW_OWN_ATTENDANCE, "View own attendance records", "ATTENDANCE", "VIEW_OWN"),
             new PermissionDef(CREATE_ATTENDANCE, "Create attendance records", "ATTENDANCE", "CREATE"),
             new PermissionDef(UPDATE_ATTENDANCE, "Update attendance records", "ATTENDANCE", "UPDATE"),
             new PermissionDef(DELETE_ATTENDANCE, "Delete attendance records", "ATTENDANCE", "DELETE"),
 
             new PermissionDef(VIEW_WORK_SHIFT, "View work shifts", "WORK_SHIFT", "VIEW"),
+            new PermissionDef(VIEW_OWN_WORK_SHIFT, "View own work shift assignments", "WORK_SHIFT", "VIEW_OWN"),
+            new PermissionDef(VIEW_EMPLOYEE_WORK_SHIFT, "View employee work shift assignments", "EMPLOYEE_WORK_SHIFT", "VIEW"),
+            new PermissionDef(MANAGE_EMPLOYEE_WORK_SHIFT, "Manage employee work shift assignments", "EMPLOYEE_WORK_SHIFT", "MANAGE"),
             new PermissionDef(CREATE_WORK_SHIFT, "Create work shifts", "WORK_SHIFT", "CREATE"),
             new PermissionDef(UPDATE_WORK_SHIFT, "Update work shifts", "WORK_SHIFT", "UPDATE"),
             new PermissionDef(DELETE_WORK_SHIFT, "Delete work shifts", "WORK_SHIFT", "DELETE"),
@@ -198,9 +209,11 @@ public final class PermissionType {
             new PermissionDef(SUPER_ADMIN, "Super administrator privileges", "SYSTEM", "SUPER_ADMIN"),
 
             new PermissionDef(VIEW_LEAVE_REQUEST, "View leave requests", "LEAVE_REQUEST", "VIEW"),
+            new PermissionDef(VIEW_OWN_LEAVE_REQUEST, "View own leave requests", "LEAVE_REQUEST", "VIEW_OWN"),
             new PermissionDef(CREATE_LEAVE_REQUEST, "Create leave requests", "LEAVE_REQUEST", "CREATE"),
             new PermissionDef(APPROVE_LEAVE_REQUEST, "Approve leave requests", "LEAVE_REQUEST", "APPROVE"),
             new PermissionDef(DELETE_LEAVE_REQUEST, "Delete leave requests", "LEAVE_REQUEST", "DELETE"),
+            new PermissionDef(VIEW_REPORT, "View reports", "REPORT", "VIEW"),
 
             new PermissionDef(VIEW_CONTRACT, "View contracts", "CONTRACT", "VIEW"),
             new PermissionDef(CREATE_CONTRACT, "Create contracts", "CONTRACT", "CREATE"),
@@ -208,6 +221,7 @@ public final class PermissionType {
             new PermissionDef(DELETE_CONTRACT, "Delete contracts", "CONTRACT", "DELETE"),
 
             new PermissionDef(VIEW_PAYROLL, "View payrolls", "PAYROLL", "VIEW"),
+            new PermissionDef(VIEW_OWN_PAYROLL, "View own payrolls", "PAYROLL", "VIEW_OWN"),
             new PermissionDef(CREATE_PAYROLL, "Create payrolls", "PAYROLL", "CREATE"),
             new PermissionDef(UPDATE_PAYROLL, "Update payrolls", "PAYROLL", "UPDATE"),
             new PermissionDef(DELETE_PAYROLL, "Delete payrolls", "PAYROLL", "DELETE"),
