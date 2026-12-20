@@ -39,6 +39,7 @@ export const ENDPOINTS = {
     base: `${API_BASE_URL}/work-shifts`,
     byId: (id: string) => `${API_BASE_URL}/work-shifts/${id}`,
     assign: `${API_BASE_URL}/employee-work-shifts`,
+    assignById: (id: string) => `${API_BASE_URL}/employee-work-shifts/${id}`,
     byEmployeeDate: (employeeId: string, date: string) =>
       `${API_BASE_URL}/employee-work-shifts/employee/${employeeId}/date?date=${date}`,
   },

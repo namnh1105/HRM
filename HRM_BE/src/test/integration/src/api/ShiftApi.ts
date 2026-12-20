@@ -26,6 +26,12 @@ export class ShiftApi {
     });
   }
 
+  async deleteAssignment(token: string, id: string) {
+    return this.request.delete(ENDPOINTS.workShifts.assignById(id), {
+      headers: authHeaders(token),
+    });
+  }
+
   async getByEmployeeDate(token: string, employeeId: string, date: string) {
     return this.request.get(ENDPOINTS.workShifts.byEmployeeDate(employeeId, date), {
       headers: authHeaders(token),

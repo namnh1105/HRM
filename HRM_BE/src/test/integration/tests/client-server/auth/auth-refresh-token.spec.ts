@@ -5,7 +5,7 @@ test.describe('TC01.2 - Quản lý phiên làm việc & Tự động gia hạn T
   test('TC01.2.1 - Tự động gia hạn Access Token khi đã hết hạn (Refresh Token)', async ({ page, loginPage }) => {
     await loginPage.loginAs('hr');
     await page.goto(ROUTES.hrEmployees);
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Nhân viên' })).toBeVisible();
 
     const oldTokens = await loginPage.getTokens();
     expect(oldTokens.refreshToken).toBeTruthy();
@@ -22,15 +22,18 @@ test.describe('TC01.2 - Quản lý phiên làm việc & Tự động gia hạn T
     expect(refreshRes.status()).toBe(200);
 
     await expect(page).toHaveURL(/\/hr\/employees/);
+    await expect
+      .poll(async () => (await loginPage.getTokens()).accessToken, { timeout: 5_000 })
+      .not.toBe('expired.access.token');
+
     const newTokens = await loginPage.getTokens();
     expect(newTokens.accessToken).toBeTruthy();
-    expect(newTokens.accessToken).not.toBe('expired.access.token');
   });
 
   test('TC01.2.2 - Phiên đăng nhập hết hạn hoàn toàn (Cả 2 Token đều hết hạn)', async ({ page, loginPage }) => {
     await loginPage.loginAs('hr');
     await page.goto(ROUTES.hrEmployees);
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: 'Nhân viên' })).toBeVisible();
 
     await loginPage.setTokens('expired.access.token', 'expired.refresh.token');
     await page.reload();
