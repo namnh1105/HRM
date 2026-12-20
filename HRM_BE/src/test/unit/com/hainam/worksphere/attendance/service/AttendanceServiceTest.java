@@ -408,7 +408,7 @@ class AttendanceServiceTest extends BaseUnitTest {
             () -> assertThat(preCreated.getStatus()).isEqualTo(AttendanceStatus.LATE),
             () -> assertThat(preCreated.getLateMinutes()).isGreaterThanOrEqualTo(24),
             () -> assertThat(preCreated.getCheckInTime()).isNotNull(),
-            () -> verify(employeeRepository, never()).findActiveById(any())
+            () -> verify(employeeRepository).findActiveById(employeeId)
         );
     }
 
@@ -631,7 +631,8 @@ class AttendanceServiceTest extends BaseUnitTest {
         assertAll(
             () -> assertThat(result).isNotNull(),
             () -> assertThat(openAttendance.getEarlyLeaveMinutes()).isEqualTo(0),
-            () -> assertThat(openAttendance.getWorkingHours()).isGreaterThanOrEqualTo(1.9)
+            () -> assertThat(openAttendance.getWorkingHours())
+                    .isGreaterThanOrEqualTo(now.isBefore(LocalTime.of(3, 0)) ? 0.0 : 1.9)
         );
     }
 

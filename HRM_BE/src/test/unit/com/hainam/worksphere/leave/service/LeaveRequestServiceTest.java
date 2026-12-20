@@ -532,12 +532,12 @@ class LeaveRequestServiceTest extends BaseUnitTest {
 
         assertThatThrownBy(() -> leaveRequestService.cancelLeaveRequest(missingId, employeeId))
                 .isInstanceOf(LeaveRequestNotFoundException.class);
-        assertThatThrownBy(() -> leaveRequestService.getLeaveRequestById(missingId))
+        assertThatThrownBy(() -> leaveRequestService.getLeaveRequestByIdForUser(missingId, employeeId, true))
                 .isInstanceOf(LeaveRequestNotFoundException.class);
 
         when(leaveRequestRepository.findActiveById(leaveRequestId)).thenReturn(Optional.of(testLeaveRequest));
         when(leaveRequestMapper.toLeaveRequestResponse(testLeaveRequest)).thenReturn(testLeaveRequestResponse);
-        assertThat(leaveRequestService.getLeaveRequestById(leaveRequestId)).isNotNull();
+        assertThat(leaveRequestService.getLeaveRequestByIdForUser(leaveRequestId, employeeId, true)).isNotNull();
     }
 
     @Test

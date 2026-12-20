@@ -147,7 +147,7 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
         when(jwtUtil.generateAccessToken(any(UserPrincipal.class))).thenReturn("access-token");
         when(jwtUtil.getAccessTokenExpiration()).thenReturn(3600000L);
-        when(refreshTokenService.createRefreshToken(testUser)).thenReturn(testRefreshToken);
+        when(refreshTokenService.createRefreshToken(testUser)).thenReturn("refresh-token");
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));
         when(authResponseMapper.toAuthenticationResponse(anyString(), anyString(), any(Long.class), any()))
@@ -196,7 +196,7 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
         when(jwtUtil.generateAccessToken(any(UserPrincipal.class))).thenReturn("access-token");
         when(jwtUtil.getAccessTokenExpiration()).thenReturn(3600000L);
-        when(refreshTokenService.createRefreshToken(testUser)).thenReturn(testRefreshToken);
+        when(refreshTokenService.createRefreshToken(testUser)).thenReturn("refresh-token");
         when(employeeRepository.findActiveByUserId(testUser.getId())).thenReturn(Optional.of(testEmployee));
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));
@@ -250,7 +250,7 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
         when(jwtUtil.generateAccessToken(any(UserPrincipal.class))).thenReturn("access-token");
         when(jwtUtil.getAccessTokenExpiration()).thenReturn(3600000L);
-        when(refreshTokenService.createRefreshToken(testUser)).thenReturn(testRefreshToken);
+        when(refreshTokenService.createRefreshToken(testUser)).thenReturn("refresh-token");
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));
         when(authResponseMapper.toAuthenticationResponse(anyString(), anyString(), any(Long.class), any()))
@@ -284,12 +284,14 @@ class AuthenticationServiceTest extends BaseUnitTest {
     void shouldRefreshTokenSuccessfully() {
         // Given
         testRefreshToken.setUser(testUser);
+        String rawRefreshToken = "raw-refresh-token";
         RefreshTokenRequest request = new RefreshTokenRequest();
-        request.setRefreshToken(testRefreshToken.getToken());
+        request.setRefreshToken(rawRefreshToken);
         TokenResponse tokenResponse = TokenResponse.builder().accessToken("new-access").expiresIn(3600L).build();
 
-        when(refreshTokenService.findByToken(testRefreshToken.getToken())).thenReturn(Optional.of(testRefreshToken));
+        when(refreshTokenService.findByToken(rawRefreshToken)).thenReturn(Optional.of(testRefreshToken));
         when(refreshTokenService.verifyExpiration(testRefreshToken)).thenReturn(testRefreshToken);
+        when(refreshTokenService.rotateToken(testRefreshToken)).thenReturn("rotated-refresh-token");
         when(userRepository.findActiveById(testUser.getId())).thenReturn(Optional.of(testUser));
         when(authorizationService.getUserRoles(testUser.getId())).thenReturn(Collections.emptyList());
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
@@ -298,7 +300,8 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(employeeRepository.findActiveByUserId(testUser.getId())).thenReturn(Optional.of(testEmployee));
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));
-        when(authResponseMapper.toTokenResponse(eq("new-access"), eq(3600L), any())).thenReturn(tokenResponse);
+        when(authResponseMapper.toTokenResponse(eq("new-access"), eq("rotated-refresh-token"), eq(3600L), any()))
+                .thenReturn(tokenResponse);
 
         // When
         TokenResponse result = authenticationService.refreshToken(request);
@@ -323,10 +326,11 @@ class AuthenticationServiceTest extends BaseUnitTest {
     @DisplayName("Should throw RefreshTokenException when user deactivated during refresh")
     void shouldThrowRefreshTokenExceptionWhenUserDeactivated() {
         testRefreshToken.setUser(testUser);
+        String rawRefreshToken = "raw-refresh-token";
         RefreshTokenRequest request = new RefreshTokenRequest();
-        request.setRefreshToken(testRefreshToken.getToken());
+        request.setRefreshToken(rawRefreshToken);
 
-        when(refreshTokenService.findByToken(testRefreshToken.getToken())).thenReturn(Optional.of(testRefreshToken));
+        when(refreshTokenService.findByToken(rawRefreshToken)).thenReturn(Optional.of(testRefreshToken));
         when(refreshTokenService.verifyExpiration(testRefreshToken)).thenReturn(testRefreshToken);
         when(userRepository.findActiveById(testUser.getId())).thenReturn(Optional.empty());
 
@@ -390,7 +394,7 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
         when(jwtUtil.generateAccessToken(any(UserPrincipal.class))).thenReturn("access-token");
         when(jwtUtil.getAccessTokenExpiration()).thenReturn(3600000L);
-        when(refreshTokenService.createRefreshToken(any(User.class))).thenReturn(testRefreshToken);
+        when(refreshTokenService.createRefreshToken(any(User.class))).thenReturn("refresh-token");
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));
         when(authResponseMapper.toAuthenticationResponse(anyString(), anyString(), any(Long.class), any()))
@@ -414,7 +418,7 @@ class AuthenticationServiceTest extends BaseUnitTest {
         when(authorizationService.getUserPermissions(testUser.getId())).thenReturn(Collections.emptyList());
         when(jwtUtil.generateAccessToken(any(UserPrincipal.class))).thenReturn("access-token");
         when(jwtUtil.getAccessTokenExpiration()).thenReturn(3600000L);
-        when(refreshTokenService.createRefreshToken(testUser)).thenReturn(testRefreshToken);
+        when(refreshTokenService.createRefreshToken(testUser)).thenReturn("refresh-token");
         when(employeeRepository.findActiveByUserId(testUser.getId())).thenReturn(Optional.of(testEmployee));
         when(userAuthorizationMapper.toUserWithAuthorizationResponse(any(), any(), any(), any()))
                 .thenReturn(mock(UserWithAuthorizationResponse.class));

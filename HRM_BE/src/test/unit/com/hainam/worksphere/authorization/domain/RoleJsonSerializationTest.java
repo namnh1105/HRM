@@ -2,11 +2,10 @@ package com.hainam.worksphere.authorization.domain;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hainam.worksphere.BaseUnitTest;
+import com.hainam.worksphere.shared.config.JacksonConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -14,13 +13,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
-@SpringBootTest
-@ActiveProfiles("test")
 @DisplayName("Role JSON Serialization Tests")
 class RoleJsonSerializationTest extends BaseUnitTest {
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new JacksonConfig().objectMapper(new Jackson2ObjectMapperBuilder());
 
     @Test
     @DisplayName("Should serialize Role with Instant fields to JSON")

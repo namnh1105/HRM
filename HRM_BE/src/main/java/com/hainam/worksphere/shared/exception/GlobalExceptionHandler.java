@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import java.nio.charset.StandardCharsets;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.LockedException;
@@ -77,30 +76,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleInvalidQuery(InvalidDataAccessApiUsageException ex) {
         log.warn("Invalid query parameters", ex);
         return ResponseEntity.badRequest().body(ApiResponse.error("Invalid query parameters"));
+    }
+
     @ExceptionHandler({DisabledException.class, LockedException.class})
     public ResponseEntity<ApiResponse<Void>> handleAccountDisabledOrLocked(Exception ex) {
         log.warn("Account disabled or locked: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .contentType(new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8))
                 .body(ApiResponse.error("Tài khoản đã bị khóa"));
-    }
-
-    @ExceptionHandler(InternalAuthenticationServiceException.class)
-    public ResponseEntity<ApiResponse<Void>> handleInternalAuthException(InternalAuthenticationServiceException ex) {
-        Throwable cause = ex.getCause();
-        if (cause instanceof UserNotFoundException) {
-            log.warn("Login failed - user not found: {}", cause.getMessage());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.error("Tài khoản không tồn tại trên hệ thống"));
-        }
-        if (cause instanceof BaseException baseEx) {
-            log.warn("Authentication business exception: {}", baseEx.getMessage());
-            return ResponseEntity.status(baseEx.getStatus())
-                    .body(ApiResponse.error(baseEx.getMessage()));
-        }
-        log.warn("Internal authentication exception: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(ApiResponse.error("Invalid email or password"));
     }
 
     @ExceptionHandler({ExpiredJwtException.class})

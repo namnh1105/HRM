@@ -1,12 +1,11 @@
 /**
- * Cross-platform Token Storage Service
+ * Secure Token Storage Service
  *
- * - Native (iOS/Android): SecureStore (Keychain / Keystore) with AsyncStorage fallback
- * - Web: localStorage / AsyncStorage (SecureStore not available on web)
+ * - Native (iOS/Android): SecureStore (Keychain / Keystore)
+ * - Web: in-memory only (no plaintext localStorage/AsyncStorage persistence)
  */
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SECURE_KEYS = {
   ACCESS_TOKEN: 'secure_access_token',
@@ -15,71 +14,21 @@ const SECURE_KEYS = {
 
 const isWeb = Platform.OS === 'web';
 
-const safeSetItem = async (key: string, value: string): Promise<void> => {
-  if (isWeb) {
-    try {
-      localStorage.setItem(key, value);
-    } catch {}
-    try {
-      await AsyncStorage.setItem(key, value);
-    } catch {}
-  } else {
-    try {
-      await SecureStore.setItemAsync(key, value);
-    } catch (e) {
-      console.warn(`[TokenStorage] SecureStore setItem failed, falling back to AsyncStorage`, e);
-      try {
-        await AsyncStorage.setItem(key, value);
-      } catch {}
-    }
-  }
-};
-
-const safeGetItem = async (key: string): Promise<string | null> => {
-  if (isWeb) {
-    try {
-      const val = localStorage.getItem(key);
-      if (val !== null) return val;
-    } catch {}
-    return await AsyncStorage.getItem(key);
-  } else {
-    try {
-      const val = await SecureStore.getItemAsync(key);
-      if (val !== null) return val;
-    } catch (e) {
-      console.warn(`[TokenStorage] SecureStore getItem failed, falling back to AsyncStorage`, e);
-    }
-    return await AsyncStorage.getItem(key);
-  }
-};
-
-const safeDeleteItem = async (key: string): Promise<void> => {
-  if (isWeb) {
-    try {
-      localStorage.removeItem(key);
-    } catch {}
-  }
-  try {
-    await SecureStore.deleteItemAsync(key);
-  } catch {}
-  try {
-    await AsyncStorage.removeItem(key);
-  } catch {}
-};
-
-// ─── In-memory token (fast, no I/O) ───────────────────────────────────
+// ─── In-memory tokens (fast, no I/O) ──────────────────────────────────
 let inMemoryAccessToken: string | null = null;
+let inMemoryRefreshToken: string | null = null;
 
 // ─── Access Token ─────────────────────────────────────────────────────
 
 /** Get access token from memory (instant, no async) */
 export const getAccessToken = (): string | null => inMemoryAccessToken;
 
-/** Set access token in memory + persist for restore */
+/** Set access token in memory + persist securely */
 export const setAccessToken = async (token: string): Promise<void> => {
   inMemoryAccessToken = token;
+  if (isWeb) return;
   try {
-    await safeSetItem(SECURE_KEYS.ACCESS_TOKEN, token);
+    await SecureStore.setItemAsync(SECURE_KEYS.ACCESS_TOKEN, token);
   } catch (error) {
     console.error('[TokenStorage] Failed to persist access token:', error);
   }
@@ -87,8 +36,9 @@ export const setAccessToken = async (token: string): Promise<void> => {
 
 /** Restore access token into memory (call on app start) */
 export const restoreAccessToken = async (): Promise<string | null> => {
+  if (isWeb) return inMemoryAccessToken;
   try {
-    const token = await safeGetItem(SECURE_KEYS.ACCESS_TOKEN);
+    const token = await SecureStore.getItemAsync(SECURE_KEYS.ACCESS_TOKEN);
     if (token) {
       inMemoryAccessToken = token;
     }
@@ -103,18 +53,21 @@ export const restoreAccessToken = async (): Promise<string | null> => {
 
 /** Get refresh token */
 export const getRefreshToken = async (): Promise<string | null> => {
+  if (isWeb) return inMemoryRefreshToken;
   try {
-    return await safeGetItem(SECURE_KEYS.REFRESH_TOKEN);
+    return await SecureStore.getItemAsync(SECURE_KEYS.REFRESH_TOKEN);
   } catch (error) {
     console.error('[TokenStorage] Failed to get refresh token:', error);
     return null;
   }
 };
 
-/** Save refresh token */
+/** Save refresh token securely */
 export const setRefreshToken = async (token: string): Promise<void> => {
+  inMemoryRefreshToken = token;
+  if (isWeb) return;
   try {
-    await safeSetItem(SECURE_KEYS.REFRESH_TOKEN, token);
+    await SecureStore.setItemAsync(SECURE_KEYS.REFRESH_TOKEN, token);
   } catch (error) {
     console.error('[TokenStorage] Failed to save refresh token:', error);
   }
@@ -128,10 +81,12 @@ export const saveTokens = async (
   refreshToken: string
 ): Promise<void> => {
   inMemoryAccessToken = accessToken;
+  inMemoryRefreshToken = refreshToken;
+  if (isWeb) return;
   try {
     await Promise.all([
-      safeSetItem(SECURE_KEYS.ACCESS_TOKEN, accessToken),
-      safeSetItem(SECURE_KEYS.REFRESH_TOKEN, refreshToken),
+      SecureStore.setItemAsync(SECURE_KEYS.ACCESS_TOKEN, accessToken),
+      SecureStore.setItemAsync(SECURE_KEYS.REFRESH_TOKEN, refreshToken),
     ]);
     console.log('[TokenStorage] Tokens saved successfully');
   } catch (error) {
@@ -142,10 +97,12 @@ export const saveTokens = async (
 /** Clear all tokens (logout) */
 export const clearTokens = async (): Promise<void> => {
   inMemoryAccessToken = null;
+  inMemoryRefreshToken = null;
+  if (isWeb) return;
   try {
     await Promise.all([
-      safeDeleteItem(SECURE_KEYS.ACCESS_TOKEN),
-      safeDeleteItem(SECURE_KEYS.REFRESH_TOKEN),
+      SecureStore.deleteItemAsync(SECURE_KEYS.ACCESS_TOKEN),
+      SecureStore.deleteItemAsync(SECURE_KEYS.REFRESH_TOKEN),
     ]);
     console.log('[TokenStorage] Tokens cleared');
   } catch (error) {
